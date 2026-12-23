@@ -1,0 +1,59 @@
+NEXORA 3D STUDIO uses these open-source parts. All are free for commercial use.
+
+three.js r147 (viewport, GLB exporter and loader, PLY loader, RGBE (.hdr) loader, orbit and transform controls)
+  MIT License, Copyright 2010-2022 three.js authors. Full text: vendor/THREE-LICENSE.txt
+
+manifold-3d 3.5.5 (solid geometry engine, WebAssembly)
+  Apache License 2.0, Copyright The Manifold Authors. https://github.com/elalish/manifold
+
+cannon-es 0.20.0 (physics engine for the physics drop)
+  MIT License, Copyright (c) 2015 cannon.js Authors. Full text: vendor/CANNON-LICENSE.txt
+
+ONNX Runtime Web 1.31.1 (runs the AI models in the browser, WebAssembly; vendor/ort/)
+  MIT License, Copyright (c) Microsoft Corporation. https://github.com/microsoft/onnxruntime
+
+U-2-Net small, u2netp (finds the subject in a photo; models/u2netp.onnx)
+  Apache License 2.0, Copyright (c) Xuebin Qin. https://github.com/xuebinqin/U-2-Net
+  ONNX file from the rembg project (MIT), https://github.com/danielgatis/rembg
+
+Depth Anything V2 Small (how near each pixel of a photo is; models/depth-anything-v2-small-q8.onnx)
+  Apache License 2.0 (the Small model only; the Base, Large and Giant models are not used and have a non-commercial licence).
+  https://github.com/DepthAnything/Depth-Anything-V2
+  ONNX export by fabio-sim/Depth-Anything-ONNX (Apache License 2.0); weights reduced to 8 bits by NEXORA.
+
+TensorFlow.js 4.22.0 (runs the motion-from-video AI in the browser; vendor/tfjs/tf.min.js, loaded only when you use Motion from a video)
+  Apache License 2.0, Copyright Google LLC. https://github.com/tensorflow/tfjs
+
+MoveNet SinglePose Lightning v4 (finds 17 body points in a video frame; models/movenet-lightning, stored in models/pose.0.js and models/posegraph.0.js)
+  Apache License 2.0, Copyright Google LLC. https://tfhub.dev/google/movenet/singlepose/lightning/4
+  TensorFlow.js graph files as packed in the Human project by Vladimir Mandic (MIT), https://github.com/vladmandic/human
+
+Fonts loaded from Google Fonts: Fredoka, Inter, Pacifico, Bebas Neue, Lobster
+  SIL Open Font License 1.1. Text shapes made from them may be sold as part of your products.
+
+Ray tracer, cloth and particles (nx-trace.js, nx-trace-worker.js, nx-cloth.js, nx-particles.js) are NEXORA's own code, written from published methods:
+  ACES filmic tone curve fit (Krzysztof Narkowicz, 2015); visible-normal sampling for GGX (Eric Heitz, 2018);
+  closest point on a triangle (Christer Ericson, Real-Time Collision Detection, 2005); position-based dynamics (Matthias Müller et al., 2007);
+  edge-avoiding à-trous denoising (Dammertz et al., 2010). No code was copied from these papers' sources.
+
+occt-import-js 0.0.23 (STEP, IGES and BREP reading; vendor/occt/occt-import-js.js and occt-import-js.wasm)
+  GNU Lesser General Public License 2.1. Includes Open CASCADE Technology (LGPL 2.1 with the Open CASCADE exception).
+  Licence texts: vendor/occt/license.occt-import-js.txt and vendor/occt/license.occt.txt.
+  It ships as two separate files that the app loads only when you open a CAD file, so you can replace them with your own build.
+  Source code: https://github.com/kovacsv/occt-import-js and https://www.npmjs.com/package/occt-import-js (Open CASCADE: https://dev.opencascade.org).
+
+Print tools (nx-print.js: units, measuring, print orientation, bed split with pegs, voxel remesh) are NEXORA's own code.
+
+AI Studio (nx-gen.js) is NEXORA's own code. It contains no AI model. When you press its buttons it sends your words, or a photo
+you chose, to the service you picked (Hugging Face Spaces or fal.ai) under your own token or key, and that service's terms apply.
+The models it can use, and their licences for what they make:
+  TRELLIS and TRELLIS.2 (Microsoft): MIT.  FLUX.1 schnell (Black Forest Labs): Apache 2.0.  TripoSR (Stability AI and Tripo): MIT.
+  Hunyuan3D-2 (Tencent): Tencent Hunyuan 3D Community Licence, not licensed in the EU, the UK or South Korea.
+  Meshy retexture and TRELLIS.2 retexture on fal.ai: fal.ai's terms.
+Etsy asks sellers to say when an item was made with the help of AI.
+
+NEXORA Agent (nx-agent.js) is NEXORA's own code and contains no AI model. It sends your messages, and the design brief, to the
+language model service you pick (Google Gemini, Anthropic, OpenAI, Groq, Hugging Face or OpenRouter) with your own key, and that
+service's terms apply. Voice input uses your browser's own speech recognition, which in Chrome is processed by Google.
+
+Models you make with NEXORA 3D STUDIO are yours. The app adds no licence of its own to them.

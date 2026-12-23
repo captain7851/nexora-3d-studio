@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEXORA 3D STUDIO</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#14141c">
+<meta name="claude:search" content="NEXORA 3D STUDIO: a browser 3D creation studio. Describe an object (for example a teddy bear holding a heart) and get real editable 3D parts; change proportions, colours and materials; move, rotate and scale; save and reopen projects; check printability for FDM printers (watertight, bed fit, flat base, overhangs, walls); export GLB, OBJ, STL, 3MF and multi-colour STL sets; make Etsy listing photos and text. Like a beginner-friendly mix of a 3D modeller, a character maker and a 3D print preparation tool.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Pacifico&family=Bebas+Neue&family=Lobster&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0d14;--pan:rgba(22,26,40,.82);--pan2:#151a29;--line:#262d45;--ink:#eef1fb;--mut:#9aa4c4;--acc:#7c5cff;--acc2:#21d4fd;--ok:#3ddc97;--warn:#ffbf47;--bad:#ff6b7a;--glow:0 0 0 1px rgba(124,92,255,.5),0 8px 30px rgba(124,92,255,.25)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,#1b1640 0,transparent 60%),var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{margin:0;font-weight:600}
+h2{font-size:15px;letter-spacing:.02em;margin:0 0 8px}
+h3{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;margin:14px 0 6px}
+p{margin:0 0 8px}
+.app{display:grid;grid-template-rows:52px minmax(0,1fr) 28px;height:100vh}
+.top{display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid var(--line);background:rgba(11,13,20,.7);backdrop-filter:blur(10px)}
+.logo{display:flex;align-items:center;gap:8px;font:700 15px Inter;letter-spacing:.12em;white-space:nowrap;flex-shrink:0}
+.top>.ib{flex-shrink:0;white-space:nowrap}
+#cmdBtn{flex-shrink:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#qualitySel{max-width:150px;width:auto}
+@media (max-width:1400px){.logo small{display:none}}
+.logo i{width:22px;height:22px;border-radius:7px;background:conic-gradient(from 210deg,var(--acc),var(--acc2),#ff4fd8,var(--acc));box-shadow:var(--glow)}
+.logo small{font-weight:500;color:var(--mut);letter-spacing:.04em;font-size:11px}
+#projName{background:transparent;border:1px solid transparent;border-radius:8px;padding:5px 8px;width:min(260px,26vw);min-width:90px;flex-shrink:1;font-weight:500}
+#projName:hover,#projName:focus{border-color:var(--line);background:var(--pan2);outline:none}
+.sp{flex:1}
+.ib{background:var(--pan2);border:1px solid var(--line);border-radius:9px;padding:6px 10px;cursor:pointer;min-height:34px;white-space:nowrap}
+.ib:hover{border-color:#3a4366}.ib:disabled{opacity:.4;cursor:not-allowed}
+.ib.on,.ib[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.main{display:grid;grid-template-columns:240px minmax(0,1fr) 360px;min-height:0}
+@media(max-width:1100px){.main{grid-template-columns:200px minmax(0,1fr) 320px}}
+@media(max-width:820px){body{overflow:auto}.app{height:auto;grid-template-rows:auto auto 28px}.main{grid-template-columns:1fr}.stage{height:60vh}.left{max-height:240px}}
+.left,.right{background:var(--pan);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.right{border-right:0;border-left:1px solid var(--line)}
+.paneHead{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.paneHead b{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);flex:1}
+#outSearch{width:100%;background:var(--pan2);border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin:8px 12px 4px;width:calc(100% - 24px)}
+.tree{overflow:auto;padding:4px 6px 10px;flex:1}
+.node{display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:7px;cursor:pointer;user-select:none}
+.node:hover{background:#1c2236}.node.sel{background:rgba(124,92,255,.25);box-shadow:inset 0 0 0 1px rgba(124,92,255,.6)}
+.node .dot{width:10px;height:10px;border-radius:3px;flex:none;border:1px solid rgba(255,255,255,.25)}
+.node .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.node .eye{opacity:.55;border:0;background:none;cursor:pointer;padding:0 2px}
+.node.hid .nm{opacity:.45}
+.node .tw{width:12px;color:var(--mut);font-size:10px;flex:none;text-align:center}
+.stage{position:relative;min-height:0}
+#view{width:100%;height:100%;display:block;touch-action:none;outline:none}
+.vtools{position:absolute;top:10px;left:10px;display:flex;gap:6px;flex-wrap:wrap}
+.vtools .ib{background:rgba(21,26,41,.85);backdrop-filter:blur(8px)}
+.vpStats{position:absolute;right:10px;top:44px;background:rgba(21,26,41,.78);border:1px solid var(--line);border-radius:10px;padding:4px 9px;font-size:11.5px;color:#dfe6ff;pointer-events:none}
+.vpStats:empty{display:none}
+.vpModes{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:4px;align-items:center;background:rgba(21,26,41,.88);border:1px solid var(--line);border-radius:14px;padding:4px 6px;flex-wrap:nowrap;max-width:calc(100% - 20px);overflow-x:auto;z-index:4;scrollbar-width:none}
+.vpModes .ib{min-height:28px;padding:3px 8px;font-size:12px;flex-shrink:0}
+.stage.building .empty{display:none!important}
+.vpModes .vpSep{width:1px;height:20px;background:var(--line);margin:0 3px}
+.genStage{z-index:5;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(380px,88%);background:rgba(16,20,34,.92);border:1px solid #7c5cff;border-radius:16px;padding:14px 16px;color:#eef;box-shadow:0 12px 40px rgba(0,0,0,.35);pointer-events:none}
+.genStage.low{top:auto;bottom:52px;transform:translateX(-50%);width:min(320px,80%);padding:9px 12px}.genStage.low ol{display:none}.genStage.low .gsBar{margin:6px 0 0}
+.genStage b{display:block;font-size:14px;margin-bottom:4px}
+.genStage .gsNote{font-size:12px;color:#b9c2e6;min-height:16px}
+.genStage .gsBar{height:6px;border-radius:4px;background:#2a3150;margin:8px 0;overflow:hidden}
+.genStage .gsBar i{display:block;height:100%;background:linear-gradient(90deg,#7c5cff,#21d4fd,#ff5fa2);transition:width .4s}
+.genStage ol{display:flex;gap:6px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+.genStage li{font-size:11px;padding:2px 7px;border-radius:9px;background:#232a45;color:#9aa6d6}
+.genStage li.done{background:#1f4d3a;color:#bff5d8}.genStage li.now{background:#4b3aa8;color:#fff}
+.genStage img{width:64px;height:64px;object-fit:cover;border-radius:10px;float:right;margin-left:10px}
+.assets{position:absolute;right:10px;top:72px;bottom:62px;width:168px;overflow:auto;background:rgba(21,26,41,.92);border:1px solid var(--line);border-radius:12px;padding:8px}
+.assets h4{margin:0 0 6px;font-size:12px;color:#dfe6ff}
+.assets .aItem{display:block;width:100%;text-align:left;background:#1b2136;border:1px solid var(--line);border-radius:10px;padding:4px;margin:0 0 6px;color:#dfe6ff;font-size:11px;cursor:pointer}
+.assets .aItem img{width:100%;height:92px;object-fit:cover;border-radius:7px;background:#eee8df;display:block;margin-bottom:3px}
+.assets .aItem small{color:#9aa6d6;display:block}
+.vinfo{position:absolute;right:10px;top:10px;background:rgba(21,26,41,.85);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:12px;color:var(--mut);max-width:50%}
+.busy{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(21,26,41,.95);border:1px solid var(--acc);border-radius:12px;padding:8px 14px;box-shadow:var(--glow);display:none}
+.busy.on{display:block}
+.lookPop{position:absolute;top:52px;left:10px;z-index:15;width:250px;background:rgba(21,26,41,.96);border:1px solid var(--acc);border-radius:12px;padding:10px 12px;box-shadow:var(--glow)}
+.lookPop[hidden]{display:none}.lookPop b{display:block;margin-bottom:4px}
+.texOpts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+.texOpt{background:var(--pan2);border:1px solid var(--line);border-radius:10px;padding:4px;cursor:pointer;display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--mut)}
+.texOpt img{width:100%;aspect-ratio:1;border-radius:7px;object-fit:cover}
+.texOpt.on,.texOpt:hover{border-color:var(--acc);color:var(--ink)}
+
+.v3box{position:absolute;border:1px dashed var(--acc);background:rgba(124,58,237,.12);pointer-events:none;z-index:5}
+.v3line{position:absolute;height:0;border-top:2px dashed #ff9f2e;transform-origin:0 0;pointer-events:none;z-index:5}
+.uvView{width:100%;max-width:256px;aspect-ratio:1;border-radius:8px;border:1px solid rgba(255,255,255,.15);touch-action:none;cursor:grab;display:block}
+.btn.sm.on{border-color:var(--acc)}
+.empty{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;text-align:center;color:var(--mut)}
+.empty div{max-width:420px;padding:20px}
+.empty b{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
+.start{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px;pointer-events:auto}
+.start button{background:rgba(21,26,41,.9);border:1px solid var(--line);border-radius:14px;padding:14px 10px;color:var(--ink);cursor:pointer;text-align:center;min-height:96px}
+.start button:hover,.start button:focus-visible{border-color:var(--acc);box-shadow:var(--glow)}
+.start button b{font-size:13px;letter-spacing:.06em;margin:4px 0}
+.start button small{display:block;color:var(--mut);font-size:12px;line-height:1.35}
+.start svg{width:26px;height:26px;stroke:var(--acc);fill:none;stroke-width:1.7}
+@media(max-width:560px){.start{grid-template-columns:1fr}}
+.dropOv{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:rgba(10,12,22,.72);pointer-events:none}
+.dropOv.on{display:grid}
+.dropOv div{border:2px dashed var(--acc);border-radius:18px;padding:30px 40px;background:rgba(21,26,41,.92);color:var(--ink);text-align:center;max-width:460px}
+.refZone{border:1.5px dashed var(--line);border-radius:12px;padding:10px;margin:8px 0;color:var(--mut);font-size:13px}
+.refZone.hot{border-color:var(--acc);background:rgba(124,92,255,.12)}
+.refZone button.link{background:none;border:0;color:var(--acc);text-decoration:underline;cursor:pointer;padding:0;font:inherit}
+.refList{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:8px}
+.ref{background:var(--pan2);border:1px solid var(--line);border-radius:10px;padding:5px;display:flex;flex-direction:column;gap:4px}
+.ref img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:6px;background:repeating-conic-gradient(#2a3148 0 25%,#1f2537 0 50%) 0 0/12px 12px}
+.ref select{padding:3px 4px;font-size:12px}
+.ref .row{gap:4px}
+.ref button{font-size:12px;padding:2px 6px;min-height:28px}
+.seen{background:var(--pan2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0;font-size:13px}
+.seen .sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;border:1px solid rgba(255,255,255,.25);margin-right:3px}
+.chooser{position:absolute;z-index:20;background:rgba(21,26,41,.97);border:1px solid var(--acc);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;min-width:220px;box-shadow:var(--glow)}
+.chat{max-height:220px;overflow:auto;display:flex;flex-direction:column;gap:6px;margin:6px 0}
+.chat .u,.chat .n{border-radius:10px;padding:6px 9px;font-size:13px;max-width:92%}
+.chat .u{align-self:flex-end;background:rgba(124,92,255,.25)}
+.agLog{max-height:340px}.agSteps li.done{opacity:.65}.agSteps li.now{font-weight:600}
+.chat .n{align-self:flex-start;background:var(--pan2);border:1px solid var(--line)}
+.bar{height:6px;border-radius:4px;background:var(--pan2);overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--acc);width:0}
+.tag{font-size:10px;border:1px solid #ff9f2e;color:#ffb85c;border-radius:5px;padding:0 4px;margin-left:4px}
+.tabs{display:flex;gap:2px;padding:6px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tab{flex:1 1 auto;background:none;border:0;border-radius:8px;padding:7px 8px;cursor:pointer;color:var(--mut);font-weight:500;font-size:13px}
+.tab:hover{color:var(--ink);background:#1c2236}.tab[aria-selected=true]{background:var(--pan2);color:var(--ink);box-shadow:inset 0 -2px 0 var(--acc)}
+.panel{overflow:auto;padding:12px 14px 30px;flex:1}
+.panel[hidden]{display:none}
+textarea,input[type=text],input[type=number],select{width:100%;background:var(--pan2);border:1px solid var(--line);border-radius:9px;padding:8px 10px}
+textarea{resize:vertical;min-height:84px}
+textarea:focus,input:focus,select:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.btn{background:linear-gradient(135deg,var(--acc),#5a3cf0);border:0;color:#fff;border-radius:10px;padding:9px 14px;font-weight:600;cursor:pointer;min-height:38px}
+.btn:hover{filter:brightness(1.1)}.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.btn.ghost{background:var(--pan2);border:1px solid var(--line);color:var(--ink);font-weight:500}
+.btn.sm{padding:4px 8px;min-height:28px;font-size:12px}
+.modCard{border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;background:rgba(255,255,255,.02)}
+.seg .btn{flex:1}
+.btn.danger{background:#3a1720;border:1px solid #6b2433;color:#ffb3bd}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>*{flex:0 0 auto}.grow{flex:1 1 auto!important}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{background:var(--pan2);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer}
+.chip:hover{border-color:var(--acc)}
+.moList{display:flex;flex-wrap:wrap;gap:6px;max-height:190px;overflow:auto;margin:6px 0;padding:2px}
+.moList .chip.on{background:linear-gradient(135deg,#ff4fd8,#7c5cff);border-color:transparent;color:#fff}
+.chip.info{cursor:default;background:rgba(33,212,253,.1);border-color:rgba(33,212,253,.35)}
+.note{font-size:12px;color:var(--mut)}
+.msg{font-size:13px;margin:8px 0;min-height:18px}
+.msg.err{color:var(--bad)}.msg.ok{color:var(--ok)}
+.card{background:var(--pan2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}
+.field{margin:6px 0}
+.field .lab{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-bottom:2px}
+.field output{color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--acc);height:22px;margin:0}
+input[type=color]{width:38px;height:30px;border:1px solid var(--line);border-radius:8px;background:none;padding:2px;cursor:pointer}
+.xyz{display:grid;grid-template-columns:18px repeat(3,1fr);gap:4px;align-items:center;margin:3px 0}
+.xyz span{font-size:11px;color:var(--mut)}
+.xyz input{padding:5px 6px;font-size:12px}
+.mats{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.mat{display:flex;align-items:center;gap:8px;background:var(--pan2);border:1px solid var(--line);border-radius:9px;padding:6px 8px;cursor:pointer;text-align:left;font-size:12px}
+.mat i{width:18px;height:18px;border-radius:50%;flex:none}
+.mat.on{border-color:var(--acc);box-shadow:var(--glow)}
+.sw{width:24px;height:24px;border-radius:7px;border:1px solid rgba(255,255,255,.2);cursor:pointer;padding:0}
+.checks{list-style:none;margin:0;padding:0}
+.checks li{display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
+.checks li small{display:block;color:var(--mut);font-size:12px}
+.checks .i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12px;flex:none}
+.checks .ok .i{background:rgba(61,220,151,.18);color:var(--ok)}.checks .warn .i{background:rgba(255,191,71,.18);color:var(--warn)}.checks .bad .i{background:rgba(255,107,122,.18);color:var(--bad)}
+.score{font:700 34px Inter;background:linear-gradient(135deg,var(--acc2),var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
+.stat{background:var(--pan2);border:1px solid var(--line);border-radius:9px;padding:6px 8px}
+.stat b{display:block;font-size:15px}.stat span{font-size:11px;color:var(--mut)}
+.lib{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.libItem{background:var(--pan2);border:1px solid var(--line);border-radius:10px;padding:8px;cursor:pointer;text-align:left}
+.libItem:hover{border-color:var(--acc)}.libItem b{display:block;font-size:13px}.libItem small{color:var(--mut);font-size:11px}
+.plan{list-style:none;padding:0;margin:6px 0;max-height:220px;overflow:auto;font-size:12px}
+.plan li{padding:3px 0;border-bottom:1px dashed var(--line)}
+pre,code{font:12px ui-monospace,Menlo,monospace}
+#scriptCode{min-height:180px;font:12px ui-monospace,Menlo,monospace;white-space:pre}
+.matrix{width:100%;border-collapse:collapse;font-size:12px}
+.matrix td{padding:5px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+.tag{display:inline-block;border-radius:6px;padding:1px 6px;font-size:11px;font-weight:600}
+.tag.done{background:rgba(61,220,151,.15);color:var(--ok)}.tag.part{background:rgba(255,191,71,.15);color:var(--warn)}.tag.later{background:rgba(154,164,196,.15);color:var(--mut)}
+.status{display:flex;align-items:center;gap:14px;padding:0 12px;border-top:1px solid var(--line);font-size:12px;color:var(--mut);background:rgba(11,13,20,.8);white-space:nowrap;overflow:hidden}
+.status b{color:var(--ink);font-weight:500}
+.cmd{position:fixed;inset:0;background:rgba(5,6,10,.55);display:none;align-items:flex-start;justify-content:center;padding-top:12vh;z-index:20}
+.cmd.on{display:flex}
+.cmdBox{width:min(620px,92vw);background:#121625;border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 80px rgba(0,0,0,.6),var(--glow);overflow:hidden}
+.cmdBox input{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:14px 16px;font-size:16px;background:transparent}
+.cmdList{max-height:50vh;overflow:auto;padding:6px}
+.cmdItem{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer}
+.cmdItem.on,.cmdItem:hover{background:rgba(124,92,255,.2)}
+.cmdItem small{color:var(--mut)}
+.banner{position:absolute;left:50%;top:56px;transform:translateX(-50%);background:#121625;border:1px solid var(--acc);border-radius:12px;padding:10px 14px;z-index:10;box-shadow:var(--glow);display:none;gap:10px;align-items:center}
+.banner.on{display:flex}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:6px}.photos img{width:100%;border-radius:8px;border:1px solid var(--line)}
+.pro-only{display:none!important}body.pro .pro-only{display:revert!important}
+.kv{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:12px;max-height:200px;overflow:auto}
+.ned{position:absolute;left:8px;right:8px;bottom:8px;height:46%;min-height:220px;z-index:6;display:flex;flex-direction:column;background:rgba(14,17,28,.96);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.5);overflow:hidden}
+.ned[hidden]{display:none}
+.nedBar{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--line)}
+.nedBar select{background:var(--pan2);border:1px solid var(--line);border-radius:8px;padding:4px 6px}
+.nedBar .msg{margin:0}
+.nedArea{position:relative;flex:1;overflow:hidden;cursor:grab;touch-action:none;background:radial-gradient(circle,rgba(255,255,255,.06) 1px,transparent 1px) 0 0/22px 22px}
+.nedWorld{position:absolute;left:0;top:0;transform-origin:0 0}
+.nedLinks{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.nlink{fill:none;stroke:#8f7bff;stroke-width:2.5}.nlink.temp{stroke:var(--acc2);stroke-dasharray:6 4}
+.nnode{position:absolute;background:var(--pan2);border:1px solid #333c5c;border-radius:10px;font-size:12px;cursor:default;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.nnode.nout{border-color:var(--ok)}.nnode.nerr{border-color:var(--bad);box-shadow:0 0 0 2px rgba(255,107,122,.35)}.nnode.narm{border-color:var(--acc2)}
+.nhead{display:flex;align-items:center;gap:6px;height:28px;padding:0 8px;border-radius:10px 10px 0 0;background:rgba(124,92,255,.22);font-weight:600;cursor:move;position:relative}
+.nout .nhead{background:rgba(61,220,151,.18)}
+.nx{background:none;border:0;color:var(--mut);cursor:pointer;padding:0 2px}.nx:hover{color:var(--bad)}
+.nsock{display:inline-block;width:13px;height:13px;border-radius:50%;border:2px solid #8f7bff;background:var(--bg);cursor:crosshair;flex:none}
+.nsock.out{position:absolute;right:-8px;top:7px;background:#8f7bff}
+.nsock.in{position:absolute;left:-8px;top:4px}.nsock.linked{background:#8f7bff}
+.nin{position:relative;height:22px;line-height:22px;padding-left:12px;color:var(--mut)}
+.nf{display:flex;align-items:center;gap:6px;padding:2px 8px;color:var(--mut)}.nf span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nf input[type=number],.nf select{width:84px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 4px;color:var(--ink)}
+.nnode>.nf:last-child{padding-bottom:6px}
+.rnPrev{width:100%;border-radius:10px;margin-top:8px;border:1px solid var(--line);background:repeating-conic-gradient(#2a2f45 0 25%,#1f2335 0 50%) 0 0/16px 16px}
+
+/* ---------- version 11: side rail and hub pages ---------- */
+:root{--rail:76px;--hot1:#ff4fd8;--hot2:#7c5cff;--hot3:#21d4fd;--lime:#c6ff3d}
+body{padding-left:var(--rail)}
+.rail{position:fixed;left:0;top:0;bottom:0;width:var(--rail);z-index:60;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;background:linear-gradient(180deg,#120f24,#0b0d14 60%);border-right:1px solid var(--line);overflow-y:auto;scrollbar-width:none}
+.railLogo{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;margin-bottom:8px;background:conic-gradient(from 200deg,var(--hot2),var(--hot3),var(--hot1),var(--hot2));box-shadow:0 0 22px rgba(124,92,255,.55)}
+.railLogo i{width:16px;height:16px;border-radius:5px;background:#0b0d14}
+.railBtn{width:64px;border:0;background:none;color:var(--mut);border-radius:12px;padding:7px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;font-size:10px;line-height:1.15;text-align:center}
+.railBtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.railBtn:hover{color:var(--ink);background:#1a1d30}
+.railBtn.on{color:#fff;background:linear-gradient(135deg,rgba(124,92,255,.45),rgba(255,79,216,.3));box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 6px 18px rgba(124,92,255,.35)}
+.railBtn.on svg{stroke:#fff;filter:drop-shadow(0 0 6px rgba(33,212,253,.8))}
+.railSp{flex:1}.railVer{color:#59627f;font-size:10px}
+.hub{position:fixed;left:var(--rail);top:0;right:0;bottom:0;z-index:55;overflow-y:auto;background:radial-gradient(900px 500px at 85% -5%,rgba(255,79,216,.18),transparent 60%),radial-gradient(900px 600px at 10% 0%,rgba(124,92,255,.25),transparent 60%),#0a0b13}
+.hubIn{max-width:1280px;margin:0 auto;padding:28px 34px 60px}
+.hubH{font:700 22px Inter;margin:34px 0 14px;display:flex;align-items:center;gap:12px;letter-spacing:0}
+.hubHead{margin:8px 0 22px}.hubHead.center{text-align:center}
+.hubHead h1{font:800 34px/1.1 Inter;display:flex;align-items:center;gap:12px;letter-spacing:-.01em}.hubHead.center h1{justify-content:center}
+.hubHead h1 svg{width:34px;height:34px;fill:none;stroke:var(--hot3);stroke-width:1.8;filter:drop-shadow(0 0 8px rgba(33,212,253,.6))}
+.hubHead p{color:#b8c0dc;font-size:16px;margin-top:8px}
+.hubNote{color:var(--mut);font-size:12.5px;margin-top:18px}
+.hubBtn{display:inline-flex;align-items:center;gap:8px;border:1px solid #3a3f62;background:#191c30;color:#fff;border-radius:12px;padding:11px 18px;font-weight:600;cursor:pointer}
+.hubBtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9}
+.hubBtn:hover{border-color:#6b72a8}.hubBtn:disabled{opacity:.55;cursor:not-allowed}
+.hubBtn.hot{border:0;background:linear-gradient(100deg,var(--hot2),var(--hot1) 55%,#ff8a5b);box-shadow:0 8px 26px rgba(255,79,216,.4)}
+.hubBtn.hot:hover{filter:brightness(1.1)}
+.hubBtn.ghost{background:transparent}.hubBtn.sm{padding:7px 13px;font-size:13px;border-radius:10px}
+.pill{display:inline-block;padding:5px 12px;border-radius:99px;background:rgba(198,255,61,.12);color:var(--lime);border:1px solid rgba(198,255,61,.35);font-size:12px;font-weight:600}
+.pill.sm{padding:2px 9px;font-size:11px}
+.lnk{border:0;background:none;color:var(--hot3);cursor:pointer;font-size:14px;font-weight:600}
+.hchip{border:1px solid #33395a;background:#151829;color:#d7dcf3;border-radius:99px;padding:6px 13px;cursor:pointer;font-size:13px}
+.hchip:hover,.hchip.on{border-color:transparent;background:linear-gradient(100deg,var(--hot2),var(--hot1));color:#fff}
+.hero{position:relative;display:grid;grid-template-columns:1.15fr 1fr;gap:20px;align-items:center;min-height:440px;border-radius:28px;padding:44px;overflow:hidden;background:linear-gradient(135deg,#1a1240,#0f1a3a 55%,#2a0f33);border:1px solid rgba(255,255,255,.08)}
+.aur{position:absolute;border-radius:50%;filter:blur(60px);opacity:.75;animation:aur 14s ease-in-out infinite alternate}
+.a1{width:420px;height:420px;background:#7c5cff;left:-120px;top:-140px}.a2{width:360px;height:360px;background:#ff4fd8;right:-80px;bottom:-160px;animation-delay:-5s}.a3{width:300px;height:300px;background:#21d4fd;right:30%;top:-120px;opacity:.45;animation-delay:-9s}
+@keyframes aur{0%{transform:translate(0,0) scale(1)}50%{transform:translate(60px,30px) scale(1.15)}100%{transform:translate(-30px,60px) scale(.95)}}
+.heroTxt{position:relative;z-index:1}
+.hero h1{font:800 52px/1.04 Inter;letter-spacing:-.02em;margin:16px 0 14px}
+.hero h1 em{font-style:normal;background:linear-gradient(100deg,var(--lime),var(--hot3) 40%,var(--hot1));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{font-size:17px;color:#cfd5ee;max-width:560px}
+.heroAsk{display:flex;gap:8px;margin:22px 0 12px;background:rgba(10,11,19,.7);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:6px;max-width:600px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.heroAsk input{flex:1;border:0;background:transparent;padding:10px 12px;font-size:16px;outline:none}
+.heroChips{display:flex;flex-wrap:wrap;gap:8px;max-width:620px}
+.heroRow{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.heroArt{position:relative;height:380px;z-index:1}
+.float{position:absolute;width:46%;border-radius:20px;box-shadow:0 18px 50px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.1);animation:flt 7s ease-in-out infinite}
+.f0{left:2%;top:4%}.f1{left:52%;top:0;animation-delay:-2s}.f2{left:27%;top:30%;width:50%;z-index:2;animation-delay:-4s}.f3{left:0;top:58%;animation-delay:-1s}.f4{left:54%;top:56%;animation-delay:-3s}.f5{display:none}
+@keyframes flt{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-14px) rotate(1.5deg)}}
+.paths{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.pathCard{text-align:left;border:0;border-radius:18px;padding:18px 20px;color:#fff;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-height:150px}
+.pathCard b{font-size:20px}.pathCard span{font-size:13.5px;line-height:1.45;opacity:.92}.pathCard em{font-style:normal;font-weight:700;margin-top:auto}
+.pathCard.pc1{background:linear-gradient(135deg,#3b5bff,#7c5cff)}.pathCard.pc2{background:linear-gradient(135deg,#ff7a3d,#ff4f8b)}
+.pathCard:hover,.pathCard:focus-visible{filter:brightness(1.08);outline:2px solid #fff}
+@media(max-width:820px){.paths{grid-template-columns:1fr}}
+.facts{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:18px}
+.facts div{background:#12152a;border:1px solid #242a47;border-radius:16px;padding:14px 16px}
+.facts b{display:block;font:800 26px Inter;background:linear-gradient(100deg,var(--hot3),var(--hot1));-webkit-background-clip:text;background-clip:text;color:transparent}
+.facts span{color:var(--mut);font-size:13px}
+.feats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.feat{text-align:left;border:1px solid #262c4a;background:linear-gradient(160deg,#171a31,#10121f);border-radius:18px;padding:18px;cursor:pointer;display:flex;flex-direction:column;gap:6px;color:var(--ink);transition:transform .15s,border-color .15s}
+.feat:hover{transform:translateY(-3px);border-color:#7c5cff;box-shadow:0 12px 30px rgba(124,92,255,.25)}
+.feat svg{width:30px;height:30px;fill:none;stroke:var(--hot3);stroke-width:1.7;margin-bottom:4px}
+.feat:nth-child(3n+2) svg{stroke:var(--hot1)}.feat:nth-child(3n) svg{stroke:var(--lime)}
+.feat b{font-size:16px}.feat span{color:var(--mut);font-size:13px}
+.marq{overflow:hidden;border-radius:18px;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.marqIn{display:flex;gap:12px;width:max-content;animation:mq 60s linear infinite}
+.marq:hover .marqIn{animation-play-state:paused}
+@keyframes mq{to{transform:translateX(-50%)}}
+.mq{border:0;padding:0;background:none;cursor:pointer;border-radius:16px;overflow:hidden;flex:none}
+.mq img{width:220px;height:165px;object-fit:cover;display:block}
+.gBar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.gBar input{background:#12152a;border:1px solid #2a3050;border-radius:12px;padding:10px 14px;width:280px}
+.gTags{display:flex;gap:8px;flex-wrap:wrap}
+.gGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.gCard{background:#11131f;border:1px solid #232846;border-radius:18px;overflow:hidden;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.gCard:hover,.gCard:focus{transform:translateY(-3px);box-shadow:0 14px 34px rgba(255,79,216,.22);border-color:#ff4fd8;outline:none}
+.gImg{position:relative;aspect-ratio:4/3;background:linear-gradient(135deg,#221a4a,#12152a)}
+.gImg img{width:100%;height:100%;object-fit:cover;display:block}
+.gGo{position:absolute;inset:auto 10px 10px auto;background:rgba(10,11,19,.8);border:1px solid rgba(255,255,255,.2);border-radius:99px;padding:5px 12px;font-size:12px;opacity:0;transition:opacity .15s}
+.gCard:hover .gGo,.gCard:focus .gGo{opacity:1}
+.gTxt{padding:11px 13px 13px}.gTxt b{display:block;font-size:14px}.gTxt small{color:var(--mut)}
+.labGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.labCard{display:flex;flex-direction:column;background:linear-gradient(160deg,#181b33,#0f111d);border:1px solid #262c4a;border-radius:20px;overflow:hidden}
+.labTxt{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.labTxt b{font-size:17px}.labTxt p{color:var(--mut);font-size:13px;margin:0 0 6px}
+.toggle{display:inline-flex;background:#12152a;border:1px solid #2a3050;border-radius:99px;padding:4px;margin-top:16px}
+.toggle button{border:0;background:none;color:var(--mut);padding:7px 16px;border-radius:99px;cursor:pointer;font-weight:600}
+.toggle button.on{background:linear-gradient(100deg,var(--hot2),var(--hot1));color:#fff}
+.toggle small{color:var(--lime);font-weight:600;margin-left:4px}
+.honest{max-width:820px;margin:0 auto 20px;background:rgba(255,191,71,.08);border:1px solid rgba(255,191,71,.35);color:#ffe0a3;border-radius:14px;padding:12px 16px;font-size:13.5px;text-align:center}
+.plans{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;align-items:stretch}
+.plan{background:#11131f;border:1px solid #262c4a;border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.plan.hi{background:linear-gradient(170deg,#2a1a55,#141026 70%);border-color:#7c5cff;box-shadow:0 18px 50px rgba(124,92,255,.3)}
+.plan.live{border-color:rgba(198,255,61,.5)}
+.plan h3{font:800 22px Inter;color:#fff;text-transform:none;letter-spacing:0;margin:4px 0 0}
+.price b{font:800 38px Inter}.price span{color:var(--mut);margin-left:6px}
+.plan ul{list-style:none;padding:0;margin:4px 0 10px;display:flex;flex-direction:column;gap:7px;flex:1}
+.plan li{padding-left:24px;position:relative;color:#d6dbf0;font-size:13.5px}
+.plan li:before{content:'';position:absolute;left:2px;top:5px;width:12px;height:7px;border-left:2px solid var(--lime);border-bottom:2px solid var(--lime);transform:rotate(-45deg)}
+.faq{display:flex;flex-direction:column;gap:10px;max-width:900px}
+.faq details{background:#11131f;border:1px solid #262c4a;border-radius:14px;padding:12px 16px}
+.faq summary{cursor:pointer;font-weight:600}.faq p{color:#c2c8e2;margin:8px 0 0}
+.helpGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.helpCard{background:linear-gradient(160deg,#171a31,#10121f);border:1px solid #262c4a;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.helpCard svg{width:28px;height:28px;fill:none;stroke:var(--hot1);stroke-width:1.8}
+.helpCard b{font-size:16px}.helpCard ol{margin:0;padding-left:18px;color:#c9cfe8;font-size:13.5px;display:flex;flex-direction:column;gap:5px;flex:1}
+.keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.keys div{display:flex;gap:12px;align-items:center;background:#11131f;border:1px solid #262c4a;border-radius:12px;padding:10px 12px}
+kbd{background:#1f2440;border:1px solid #3a4170;border-bottom-width:3px;border-radius:8px;padding:3px 8px;font:600 12px Inter;white-space:nowrap}
+@media(max-width:1100px){.hero{grid-template-columns:1fr}.heroArt{display:none}.feats{grid-template-columns:repeat(2,1fr)}.plans{grid-template-columns:repeat(2,1fr)}.facts{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:820px){:root{--rail:0px}body{padding-left:0;padding-bottom:64px}.rail{top:auto;right:0;width:auto;height:64px;flex-direction:row;padding:4px 6px;overflow-x:auto;border-right:0;border-top:1px solid var(--line)}.railLogo,.railSp,.railVer{display:none}.railBtn{flex:none;width:68px}.hub{left:0;bottom:64px}.hubIn{padding:18px 14px 40px}.hero{padding:26px}.hero h1{font-size:36px}.feats,.plans,.facts{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.aur,.float,.marqIn{animation:none}}
+</style>
+</head>
+<body>
+<nav class="rail" id="rail" aria-label="NEXORA sections"></nav>
+<div class="hub" id="hub" hidden></div>
+<div class="app">
+  <header class="top">
+    <div class="logo"><i></i><span>NEXORA <small>3D STUDIO</small></span></div>
+    <input id="projName" aria-label="Project name" value="Untitled project">
+    <button class="ib" id="undoBtn" title="Undo (Ctrl+Z)" disabled>↶ Undo</button>
+    <button class="ib" id="redoBtn" title="Redo (Ctrl+Shift+Z)" disabled>↷ Redo</button>
+    <button class="ib" id="saveBtn" title="Save in this browser (Ctrl+S)">Save</button>
+    <div class="sp"></div>
+    <button class="ib" id="cmdBtn" title="Command bar (Ctrl+K)">⌘ Search tools or type a command</button>
+    <select class="ib" id="qualitySel" aria-label="Quality for this computer" title="How hard NEXORA works this computer. Picked from its memory and processor; change it if the view feels slow."><option value="performance">Performance</option><option value="balanced">Balanced</option><option value="high">High</option></select>
+    <button class="ib" id="modeBtn" aria-pressed="false" title="Beginner shows the essentials. Pro adds exact numbers, scripts and scene data.">Beginner</button>
+  </header>
+  <div class="main">
+    <aside class="left" aria-label="Scene">
+      <div class="paneHead"><b>Scene</b><button class="ib" id="addGroupBtn" title="New empty group">+ Group</button></div>
+      <input id="outSearch" type="text" placeholder="Search objects" aria-label="Search objects">
+      <div class="tree" id="tree" role="tree"></div>
+    </aside>
+    <section class="stage" aria-label="3D viewport">
+      <canvas id="view" tabindex="0" aria-label="3D view. Drag to orbit, right-drag to pan, scroll to zoom."></canvas>
+      <div class="vtools">
+        <button class="ib" data-gizmo="translate" aria-pressed="true" title="Move (W)">✥ Move</button>
+        <button class="ib" data-gizmo="rotate" aria-pressed="false" title="Rotate (E)">⟳ Rotate</button>
+        <button class="ib" data-gizmo="scale" aria-pressed="false" title="Scale (R)">⤡ Scale</button>
+        <button class="ib" id="focusBtn" title="Frame the selection (F)">◎ Frame</button>
+        <button class="ib" id="bedBtn" aria-pressed="true" title="Show the printer bed">Bed</button>
+        <button class="ib" id="printViewBtn" aria-pressed="false" title="Show the merged print mesh with overhangs in red">Print view</button>
+        <button class="ib" id="lookBtn" aria-pressed="false" title="Colour look, light, background and brightness of the view">🎨 Look</button>
+        <button class="ib" id="turnBtn" aria-pressed="false" title="Turn the view slowly around the model, like a turntable (T)">↻ Turn</button>
+        <button class="ib" id="wireBtn" aria-pressed="false" title="Show the triangle lines over the shaded model">▦ Wire</button>
+        <button class="ib" id="statsBtn" aria-pressed="false" title="Show triangles, corners and parts of what is on screen">ⓘ Stats</button>
+      </div>
+      <div class="lookPop" id="lookPop" hidden></div>
+      <div class="vpStats" id="vpStats" title="What is on screen now"></div>
+      <div class="vpModes" id="vpModes" role="toolbar" aria-label="How the model looks in the view">
+        <button class="ib" data-vmode="colour" aria-pressed="true" title="Full colour with materials">● Colour</button>
+        <button class="ib" data-vmode="clay" aria-pressed="false" title="Plain grey clay, to judge the shape">◐ Clay</button>
+        <button class="ib" data-vmode="wire" aria-pressed="false" title="Clay with the triangle lines">▦ Mesh</button>
+        <span class="vpSep"></span>
+        <button class="ib" id="vpPrint" title="Open the 3D Print tools for this model">🖨 3D Print</button>
+        <button class="ib" id="vpExport" title="Download the model (STL, 3MF, GLB, OBJ)">⤓ Export</button>
+        <button class="ib" id="assetsBtn" aria-pressed="false" title="Every model you made, with a picture; click one to bring it back">🗂 My models</button>
+      </div>
+      <div class="genStage" id="genStage" hidden aria-live="polite"></div>
+      <div class="assets" id="assets" hidden></div>
+      <div class="vinfo" id="vinfo">No selection</div>
+      <div class="empty" id="empty"><div style="max-width:620px"><b>What do you want to make?</b>Start with words, a photo or a 3D file. Photos stay in your browser.
+        <div class="start">
+          <button id="startDescribe"><svg viewBox="0 0 24 24"><path d="M4 20h4l10-10-4-4L4 16z"/><path d="M13 7l4 4"/></svg><b>DESCRIBE YOUR IDEA</b><small>Type it, for example a teddy bear holding a heart</small></button>
+          <button id="startImage"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg><b>DROP AN IMAGE</b><small>Drop, paste or pick a photo; AI in your browser turns it into 3D</small></button>
+          <button id="startImport"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><b>IMPORT A 3D MODEL</b><small>GLB, glTF, OBJ, STL or PLY, as editable parts</small></button>
+        </div></div></div>
+      <div class="busy" id="busy"></div>
+      <div class="banner" id="restoreBanner"><span id="restoreText">Your last session was not saved as a project.</span><button class="btn" id="restoreYes" title="Open the work that was not saved last time">Restore it</button><button class="btn ghost" id="restoreNo" title="Ignore the unsaved work and start with an empty project">Start fresh</button></div>
+    </section>
+    <aside class="right" aria-label="Tools">
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" data-tab="create" aria-selected="true">AI Create</button>
+        <button class="tab" role="tab" data-tab="model" aria-selected="false">Model</button>
+        <button class="tab" role="tab" data-tab="materials" aria-selected="false">Materials</button>
+        <button class="tab" role="tab" data-tab="texture" aria-selected="false">AI Texture</button>
+        <button class="tab" role="tab" data-tab="animate" aria-selected="false">Animate</button>
+        <button class="tab" role="tab" data-tab="print" aria-selected="false">3D Print</button>
+        <button class="tab" role="tab" data-tab="library" aria-selected="false">Library</button>
+        <button class="tab" role="tab" data-tab="projects" aria-selected="false">Projects</button>
+        <button class="tab" role="tab" data-tab="roadmap" aria-selected="false">Roadmap</button>
+      </div>
+
+      <div class="panel" data-panel="create">
+        <h2>NEXORA AI</h2>
+        <label for="prompt" class="note">Describe what to make</label>
+        <textarea id="prompt" placeholder="Create a cute teddy bear holding a red heart, with expressive eyes and a small ribbon around its neck"></textarea>
+        <div class="chips" id="examples"></div>
+        <div class="refZone" id="refZone" tabindex="0" aria-label="Reference photos">Drop photos here, paste one (Ctrl+V) or <button class="link" id="refBrowse" title="Choose pictures from your computer">pick files</button>. PNG, JPG or WebP. A front photo is enough; side, back and top photos make it better. Photos stay in your browser.
+          <input type="file" id="refFile" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" multiple hidden>
+          <div class="refList" id="refList"></div></div>
+        <div id="refSeen"></div>
+        <div class="field"><div class="lab"><span>How to make it</span></div>
+          <select id="method">
+            <option value="ai" selected>AI 3D model, like Meshy: words or photo → coloured, detailed model (AI Studio), exact products → NEXORA Agent</option>
+            <option value="auto">Auto: photo → 3D with in-browser AI; words → free template, otherwise the brain</option>
+            <option value="photo3d">Photo → 3D with in-browser AI (photo never leaves your computer)</option>
+            <option value="photoplan">Claude builds editable parts from your photo and words (photo goes to your Claude)</option>
+            <option value="local">Free templates only (works offline, no AI cost)</option>
+            <option value="plan">Claude builds it from parts (you review first)</option>
+            <option value="script">Claude writes a product script (you review first)</option>
+            <option value="puff">Photo → puffed shape (no AI, quick)</option>
+            <option value="cutout">Photo → flat cut-out of even thickness (no AI)</option>
+            <option value="relief">Photo → relief from brightness (no AI)</option>
+            <option value="litho">Photo → lithophane panel (no AI)</option>
+          </select></div>
+        <details class="card" id="createSettings"><summary>Creation settings</summary>
+          <div class="field"><div class="lab"><span>Quality</span></div><select id="quality"></select></div>
+          <div id="ctlSliders"></div>
+          <h3>Photo shape</h3>
+          <div class="field"><div class="lab"><span>Height</span><span id="pHeightV">100 mm</span></div><input type="range" id="pHeight" min="20" max="300" step="1" value="100"></div>
+          <div class="field"><div class="lab"><span>Front-to-back size</span><span id="pThickV">60%</span></div><input type="range" id="pThick" min="5" max="150" step="1" value="60"></div>
+          <div class="field"><div class="lab"><span>Front detail from the photo</span><span id="pReliefV">70%</span></div><input type="range" id="pRelief" min="0" max="100" step="1" value="70"></div>
+          <div class="field"><div class="lab"><span>Hidden back</span></div><select id="pBack"><option value="rounded">Rounded (guessed)</option><option value="mirror">Same as the front (for symmetric things)</option><option value="flat">Flat (wall plaque or magnet)</option></select></div>
+          <label class="row note"><input type="checkbox" id="pFlat" checked> Flat base so it stands and prints</label>
+          <label class="row note"><input type="checkbox" id="pTex" checked> Put the photo on the front as its colours</label>
+        </details>
+        <div class="field"><div class="lab"><label for="newMode">A new model</label></div><select id="newMode"><option value="replace">Replaces what is in the scene (Undo brings it back)</option><option value="add">Is added next to what is there</option></select></div>
+        <div class="row"><button class="btn grow" id="genBtn" title="Make a 3D model from what you typed or the pictures you added">Generate</button><button class="btn ghost" id="varBtn" title="Make 3 variations of the selected template">3 variations</button></div>
+        <div class="msg" id="genMsg"></div>
+        <div id="understood"></div>
+        <div class="card" id="planBox" hidden>
+          <h2 id="planTitle">Claude's plan</h2>
+          <p class="note" id="planSummary"></p>
+          <ul class="plan" id="planList"></ul>
+          <div class="row"><button class="btn" id="planApply" title="Put this plan into the scene. You can undo it.">Apply to scene</button><button class="btn ghost" id="planDiscard" title="Throw this plan away. Nothing in the scene changes.">Discard</button></div>
+        </div>
+        <div class="card" id="scriptBox" hidden>
+          <h2 id="scriptTitle">Claude's script</h2>
+          <p class="note">This code builds the shape. It only runs when you press Run. Read it or change it first if you like.</p>
+          <textarea id="scriptCode" spellcheck="false"></textarea>
+          <div class="row"><button class="btn" id="scriptRun" title="Run this script on the scene. You can undo it.">Run script</button><button class="btn ghost" id="scriptDiscard" title="Throw this script away without running it">Discard</button></div>
+        </div>
+        <h3>Change it</h3>
+        <div class="chat" id="chatLog" aria-live="polite"></div>
+        <div class="row"><input id="editText" type="text" class="grow" placeholder="make the head bigger, pink ribbon, remove the tail" aria-label="Describe a change"><button class="btn" id="editBtn" title="Change the scene the way you described, for example: make the head bigger">Apply</button></div>
+        <div class="msg" id="editMsg"></div>
+        <h3>Prompt history</h3>
+        <div id="historyList" class="note">Nothing yet.</div>
+        <p class="note" id="aiNote" style="margin-top:12px"></p>
+      </div>
+
+      <div class="panel" data-panel="model" hidden>
+        <h2>Add a shape</h2>
+        <div class="grid3" id="primBtns"></div>
+        <div class="row" style="margin-top:8px"><button class="btn ghost" id="importBtn" title="Open a 3D file from your computer (STL, OBJ, GLB, 3MF, STEP and more)">Import 3D file</button><input type="file" id="importFile" accept=".stl,.obj,.glb,.gltf,.ply,.step,.stp,.iges,.igs,.brep" hidden></div>
+        <div id="selPanel"></div>
+      </div>
+
+      <div class="panel" data-panel="materials" hidden>
+        <div id="matPanel"></div>
+      </div>
+
+      <div class="panel" data-panel="texture" hidden><div id="texPanel"></div></div>
+      <div class="panel" data-panel="animate" hidden><div id="animPanel"></div></div>
+      <div class="panel" data-panel="print" hidden>
+        <h2>Prepare for 3D printing</h2>
+        <div class="field"><div class="lab"><span>Printer</span></div>
+          <select id="printer">
+            <option value="256,256,256">Bambu Lab A1 / P1S / X1C (256 mm)</option>
+            <option value="180,180,180">Bambu Lab A1 mini (180 mm)</option>
+            <option value="250,210,220">Prusa MK4 (250 × 210 mm)</option>
+            <option value="220,220,250">Creality Ender 3 (220 mm)</option>
+            <option value="350,350,350">Large format (350 mm)</option>
+          </select></div>
+        <div class="field"><div class="lab"><span>Print height (0 keeps the modelled size)</span><output id="phOut">as modelled</output></div><input type="range" id="printHeight" min="0" max="250" step="1" value="0"></div>
+        <div class="field"><div class="lab"><span>Flat base cut</span><output id="fcOut">1.5 mm</output></div><input type="range" id="flatCut" min="0" max="8" step="0.1" value="1.5"></div>
+        <button class="btn" id="checkBtn" title="Join all parts into one solid and check that it can be printed" style="width:100%">Run print check</button>
+        <button class="btn ghost" id="repairAllBtn" style="width:100%;margin-top:6px" title="Close holes, join loose corners, fix flipped and doubled triangles in imported or edited meshes">Repair meshes for printing</button>
+        <div class="msg" id="printMsg"></div>
+        <h3>Measure, orient, split, remesh</h3>
+        <div class="field"><div class="lab"><span>Units</span></div><select id="units"><option value="mm">Millimetres (mm)</option><option value="cm">Centimetres (cm)</option><option value="in">Inches (in)</option></select></div>
+        <div class="grid2"><button class="btn ghost" id="measureBtn" aria-pressed="false" title="Click two points on the model to measure between them">Measure</button><button class="btn ghost" id="orientBtn" title="Turn the selected object so it needs the fewest supports and sits flat">Best print orientation</button></div>
+        <div class="grid2" style="margin-top:6px"><button class="btn ghost" id="splitBtn" title="Cut the selected object into pieces that each fit the printer, with pegs and holes to join them">Split to fit the bed</button><button class="btn ghost" id="remeshBtn" title="Rebuild a broken or messy mesh as one even, closed solid">Remesh as one solid</button></div>
+        <div class="grid2" style="margin-top:6px"><button class="btn ghost" id="piecesBtn" title="Save every visible part of the selected group as its own STL, each flat on the bed, in one zip">Download pieces (STL each)</button></div>
+        <p class="note" id="measureOut"></p>
+        <div class="field"><div class="lab"><span>Peg size for split pieces (0 = none)</span><output id="pegOut">5 mm</output></div><input type="range" id="pegD" min="0" max="12" step="0.5" value="5"></div>
+        <div class="field"><div class="lab"><span>Peg fit gap</span><output id="gapOut">0.2 mm</output></div><input type="range" id="pegGap" min="0.05" max="0.8" step="0.05" value="0.2"></div>
+        <div class="field"><div class="lab"><span>Remesh detail (smaller is finer)</span><output id="rmOut">1 mm</output></div><input type="range" id="remeshCell" min="0.2" max="5" step="0.1" value="1"></div>
+        <div class="row"><label for="remeshFaces" class="note" style="margin:0">Remesh to</label><select id="remeshFaces" title="Rebuild with about this many triangles instead of a detail size"><option value="0">the detail size above</option><option value="3000">about 3,000 triangles (games, web)</option><option value="10000">about 10,000 triangles</option><option value="30000">about 30,000 triangles</option><option value="100000">about 100,000 triangles (printing detail)</option></select></div>
+        <div class="row" style="margin-top:6px"><select id="baseShape" aria-label="Base shape"><option value="round">Round base</option><option value="square">Square base</option><option value="hex">Hexagon base</option><option value="star">Star base</option></select><input type="number" id="baseH" min="1" max="40" step="0.5" value="4" aria-label="Base height in mm" style="width:5em"><button class="btn ghost" id="baseBtn" title="Stand the selected model on a plinth and lift it on top">Add a base</button></div>
+        <div class="msg" id="prepMsg"></div>
+        <div id="printReport" hidden>
+          <div class="row"><span class="score" id="pScore">–</span><span class="note grow" id="pVerdict"></span></div>
+          <div class="stats"><div class="stat"><b id="pSize">–</b><span id="pSizeU">Size mm</span></div><div class="stat"><b id="pGrams">–</b><span>PLA est.</span></div><div class="stat"><b id="pTris">–</b><span>Triangles</span></div></div>
+          <ul class="checks" id="pChecks"></ul>
+          <p class="note" id="pSkipped"></p>
+        </div>
+        <h3>Export for printing</h3>
+        <div class="grid2"><button class="btn ghost" id="stlBtn" title="Download one STL file for your slicer">STL</button><button class="btn ghost" id="mf3Btn" title="Download a 3MF file (keeps the size and units) in a zip">3MF (zip)</button></div>
+        <button class="btn ghost" id="mf3PlateBtn" title="One 3MF with each colour as its own part, centred on your printer bed, ready to open in Bambu Studio, PrusaSlicer, Orca or Cura">Slicer 3MF: colours on the plate</button>
+        <div class="grid2" style="margin-top:6px"><button class="btn ghost" id="colorsBtn" title="One STL per colour, overlaps given to the smaller parts. Load them together in Bambu Studio as one object with parts.">Multi-colour STL set</button><button class="btn" id="bundleBtn" title="Download STL, 3MF, photos and a print guide together, ready for an Etsy listing">Etsy bundle</button></div>
+        <div class="msg" id="expMsg"></div>
+        <h3>Etsy listing</h3>
+        <div class="field"><div class="lab"><span>Buyer licence</span></div><select id="license"><option>Personal use only</option><option>Personal use, and buyers may sell up to 50 prints a year</option><option>Commercial: buyers may sell unlimited prints, no file resale</option></select></div>
+        <button class="btn" id="packBtn" style="width:100%;margin-bottom:6px" title="7 square photos at 2000 px, an 8-second turntable video, the title, 13 tags and description, STL, 3MF and the licence, in one zip">📦 Make the whole Etsy pack</button>
+        <div class="row"><button class="btn ghost grow" id="photosBtn" title="Render 4 product photos at Etsy size">Make 4 product photos</button><button class="btn ghost" id="kitBtn" title="Ask Claude to write the Etsy title, tags and description">Write listing with Claude</button></div>
+        <div class="photos" id="photos"></div>
+        <div id="kit"></div>
+        <h3>Studio render</h3>
+        <div id="renderPanel"></div>
+      </div>
+
+      <div class="panel" data-panel="library" hidden>
+        <h2>Characters</h2>
+        <div class="lib" id="libChars"></div>
+        <h2 style="margin-top:14px">Product templates</h2>
+        <p class="note">Print-ready designs with their own sliders. They are the same tested designs as before.</p>
+        <div class="lib" id="libProducts"></div>
+        <h2 style="margin-top:14px">My materials</h2>
+        <div id="libMats" class="note">Save a material from the Materials tab and it appears here.</div>
+      </div>
+
+      <div class="panel" data-panel="projects" hidden>
+        <h2>Project</h2>
+        <div class="grid2"><button class="btn ghost" id="newBtn" title="Start an empty project. Your current one stays saved.">New project</button><button class="btn ghost" id="saveAsBtn" title="Save a second copy of this project under a new name">Save as copy</button></div>
+        <div class="grid2" style="margin-top:6px"><button class="btn ghost" id="dlProjBtn" title="Download the whole project as a file, as a backup">Download project file</button><button class="btn ghost" id="openFileBtn" title="Open a project file you downloaded before">Open project file</button></div>
+        <input type="file" id="openFile" accept=".json,application/json" hidden>
+        <div class="msg" id="projMsg"></div>
+        <h3>Saved in this browser</h3>
+        <div class="row" id="savedBar"><input type="search" id="savedQ" placeholder="Search saved" aria-label="Search saved projects" class="grow"><select id="savedF" aria-label="Show folder"><option value="*">All folders</option></select></div>
+        <div class="row" style="margin-top:4px"><input type="text" id="newFolder" maxlength="40" placeholder="New folder name" class="grow" aria-label="New folder name"><button class="btn ghost" id="newFolderBtn" title="Make a folder to sort your saved projects">Add folder</button></div>
+        <div id="savedList" class="note">None yet.</div>
+        <p class="note" id="storeInfo"></p>
+        <button class="btn ghost" id="installBtn" hidden title="Add NEXORA to your computer or phone like an app">Install NEXORA as an app</button>
+        <p class="note" id="pwaInfo"></p>
+        <h3>Versions of this project</h3>
+        <div class="row"><input id="verName" type="text" class="grow" placeholder="Version name, for example Before colours"><button class="btn ghost" id="verBtn" title="Save this moment as a version you can go back to">Save version</button></div>
+        <div id="verList" class="note" style="margin-top:6px">No versions yet.</div>
+        <h3>Export</h3>
+        <div class="grid2"><button class="btn ghost" id="glbBtn" title="Download a GLB file with colours and animation, for games and the web">GLB (zip)</button><button class="btn ghost" id="objBtn" title="Download OBJ + MTL files for other 3D programs">OBJ + MTL (zip)</button></div>
+        <div class="grid2" style="margin-top:6px"><button class="btn ghost" id="usdzBtn" title="Download a USDZ file to see the model in your room with an iPhone or iPad (AR Quick Look)">USDZ (iPhone AR)</button><button class="btn ghost" id="slicerOpenBtn" title="How to open your files in Bambu Studio, PrusaSlicer, Orca or Cura">Open in a slicer</button></div>
+        <div class="grid2" style="margin-top:6px"><button class="btn ghost" id="pngBtn" title="Download a picture of the view">PNG render</button><button class="btn ghost pro-only" id="jsonView" title="Show the scene as text (for advanced users)">Show scene data</button></div>
+        <div class="msg" id="exp2Msg"></div>
+        <pre class="kv pro-only" id="sceneJson" hidden></pre>
+      </div>
+
+      <div class="panel" data-panel="roadmap" hidden>
+        <h2>What works now, and what comes later</h2>
+        <p class="note">This is version 10 (big projects: million-triangle sculpting, print check in a helper so the screen keeps moving, projects saved in the browser database, slicer 3MF with colours, install as an app when hosted on your own website). Everything marked Works is real, working code with automated tests. Nothing here is a dummy button.</p>
+        <table class="matrix" id="matrix"></table>
+        <p class="note">Built with three.js (MIT), manifold-3d (Apache-2.0), ONNX Runtime Web (MIT), U-2-Net (Apache-2.0), Depth Anything V2 Small (Apache-2.0) and Google Fonts (OFL), all free for commercial use. See <a href="THIRD_PARTY_LICENSES.txt" target="_blank" rel="noopener">THIRD_PARTY_LICENSES.txt</a>. Models you make are yours.</p>
+      </div>
+    </aside>
+  </div>
+  <footer class="status"><span id="stMode">Object mode</span><span id="stSel">Nothing selected</span><span id="stCount"></span><span id="stSave"></span><span class="sp"></span><span>Tab edit mesh · W/E/R move, rotate, scale · F frame · Del delete · Ctrl+D duplicate · Ctrl+Z undo</span></footer>
+</div>
+<div class="cmd" id="cmd" role="dialog" aria-label="Command bar"><div class="cmdBox"><input id="cmdInput" type="text" placeholder="Search tools, or type a change like “make the heart bigger”" aria-label="Command"><div class="cmdList" id="cmdList"></div></div></div>
+<input type="color" id="hiddenColor" hidden>
+<div class="dropOv" id="dropOv"><div><b id="dropWhat">Drop to add</b><p class="note" id="dropHint">Photos become references, 3D files become editable parts, pictures dropped on a part can become its texture, .hdr files light the scene.</p></div></div>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script src="vendor/TransformControls.js"></script>
+<script src="vendor/BufferGeometryUtils.js"></script>
+<script src="vendor/GLTFExporter.js"></script>
+<script src="vendor/RoomEnvironment.js"></script>
+<script src="vendor/GLTFLoader.js"></script>
+<script src="vendor/PLYLoader.js"></script>
+<script src="vendor/RGBELoader.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

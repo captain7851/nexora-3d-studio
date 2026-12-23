@@ -1,0 +1,13 @@
+{
+  "name": "NEXORA 3D Studio",
+  "short_name": "NEXORA",
+  "description": "Free 3D studio in the browser: prompt or photo to 3D, sculpting, and print-ready files.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#14141c",
+  "theme_color": "#14141c",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
