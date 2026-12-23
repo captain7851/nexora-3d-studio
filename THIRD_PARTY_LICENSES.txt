@@ -56,4 +56,7 @@ NEXORA Agent (nx-agent.js) is NEXORA's own code and contains no AI model. It sen
 language model service you pick (Google Gemini, Anthropic, OpenAI, Groq, Hugging Face or OpenRouter) with your own key, and that
 service's terms apply. Voice input uses your browser's own speech recognition, which in Chrome is processed by Google.
 
+acorn 8.19.2 (vendor/acorn/acorn.js), the JavaScript parser the design helper uses to check scripts.
+MIT License, Copyright (C) 2012-2022 by various contributors. Full text: vendor/acorn/LICENSE.
+
 Models you make with NEXORA 3D STUDIO are yours. The app adds no licence of its own to them.

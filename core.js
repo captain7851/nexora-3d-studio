@@ -305,8 +305,27 @@ export function codeOnly(code) {
   }
   return out;
 }
+// v17j.2: where a real JavaScript parser is set (the design helper sets acorn), the script is read as code and
+// every import() or import.meta is found exactly, with no false alarms from text. Otherwise the text check is used.
+let SCRIPT_PARSER = null;
+export function setScriptParser(parse) { SCRIPT_PARSER = typeof parse === 'function' ? parse : null; }
+function findImport(node, depth = 0) {
+  if (!node || typeof node !== 'object' || depth > 4000) return false;
+  if (Array.isArray(node)) { for (const n of node) if (findImport(n, depth + 1)) return true; return false; }
+  if (node.type === 'ImportExpression' || (node.type === 'MetaProperty' && node.meta && node.meta.name === 'import')) return true;
+  for (const k in node) { if (k === 'loc' || k === 'start' || k === 'end') continue; const v = node[k]; if (v && typeof v === 'object' && findImport(v, depth + 1)) return true; }
+  return false;
+}
 export function checkScript(code) {
-  if (/\bimport\s*(\(|\.)/.test(codeOnly(code))) throw new Error('This design script tries to load code from outside, so it was not run.');
+  const BAD = 'This design script tries to load code from outside, so it was not run.';
+  if (SCRIPT_PARSER) {
+    let ast;
+    try { ast = SCRIPT_PARSER('(function (P, lib) {"use strict";\n' + code + '\n})', { ecmaVersion: 'latest', sourceType: 'script' }); }
+    catch (e) { throw new Error('The design script has a mistake and could not be read: ' + String(e?.message || e).slice(0, 160)); }
+    if (findImport(ast)) throw new Error(BAD);
+    return;
+  }
+  if (/\bimport\s*(\(|\.)/.test(codeOnly(code))) throw new Error(BAD);
 }
 // Turn the AI's (or a preset's) code into a manifold. code is a function body using P (params) and lib.
 export function runCode(code, P, lib, part) {
@@ -459,24 +478,37 @@ export function wallCheck(man, minWall = 1.2) {
 // edges are reported so the user is told the file may not print, instead of getting it silently.
 export function meshCheck(mesh) {
   const pos = mesh && mesh.pos, idx = mesh && mesh.idx;
-  const r = { tris: 0, badIndex: 0, nonFinite: 0, degenerate: 0, collapsed: 0, flipped: 0, openEdges: 0, nonManifoldEdges: 0, ok: false };
+  const r = { tris: 0, verts: 0, badIndex: 0, nonFinite: 0, degenerate: 0, collapsed: 0, duplicateFaces: 0, flipped: 0, openEdges: 0, nonManifoldEdges: 0, components: 0, ok: false };
   if (!pos || !idx || idx.length % 3 || pos.length % 3) { r.badIndex = 1; return r; }
-  const nv = pos.length / 3; r.tris = idx.length / 3;
-  for (let i = 0; i < pos.length; i++) if (!Number.isFinite(pos[i])) { r.nonFinite++; }
-  const edges = new Map(), dir = new Map();
+  const nv = pos.length / 3; r.tris = idx.length / 3; r.verts = nv;
+  const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < pos.length; i++) { const v = pos[i]; if (!Number.isFinite(v)) { r.nonFinite++; continue; } const k = i % 3; if (v < lo[k]) lo[k] = v; if (v > hi[k]) hi[k] = v; }
+  // v17j.2: "flat" is judged against the model's size, so a tiny model and a big one are treated alike
+  const diag = r.nonFinite ? 0 : Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]); const flatArea2 = (diag * diag) * 1e-12;
+  const edges = new Map(), dir = new Map(), faces = new Set();
+  const parent = new Int32Array(nv); for (let i = 0; i < nv; i++) parent[i] = i;
+  const find = x => { while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x; };
+  const used = new Uint8Array(nv);
   for (let t = 0; t < r.tris; t++) {
     const a = idx[t * 3], b = idx[t * 3 + 1], c = idx[t * 3 + 2];
     if (!(a >= 0 && a < nv && b >= 0 && b < nv && c >= 0 && c < nv) || a % 1 || b % 1 || c % 1) { r.badIndex++; continue; }
     if (a === b || b === c || a === c) { r.degenerate++; r.collapsed++; continue; }
     const ux = pos[b * 3] - pos[a * 3], uy = pos[b * 3 + 1] - pos[a * 3 + 1], uz = pos[b * 3 + 2] - pos[a * 3 + 2];
     const vx = pos[c * 3] - pos[a * 3], vy = pos[c * 3 + 1] - pos[a * 3 + 1], vz = pos[c * 3 + 2] - pos[a * 3 + 2];
-    if (Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) < 1e-12) r.degenerate++;
+    const cx = uy * vz - uz * vy, cy = uz * vx - ux * vz, cz = ux * vy - uy * vx;
+    if (!(cx * cx + cy * cy + cz * cz > flatArea2 * flatArea2)) r.degenerate++;
+    const s3 = [a, b, c].sort((x, y) => x - y), fk = s3[0] + ',' + s3[1] + ',' + s3[2];
+    if (faces.has(fk)) r.duplicateFaces++; else faces.add(fk);
+    used[a] = used[b] = used[c] = 1;
+    const ra = find(a); parent[find(b)] = ra; parent[find(c)] = ra;
     for (const [p, q] of [[a, b], [b, c], [c, a]]) { const k = p < q ? p * nv + q : q * nv + p; edges.set(k, (edges.get(k) || 0) + 1); const dk = p * nv + q; dir.set(dk, (dir.get(dk) || 0) + 1); }
   }
   for (const n of edges.values()) { if (n === 1) r.openEdges++; else if (n > 2) r.nonManifoldEdges++; }
   // the same edge walked the same way by two triangles means one of them faces the wrong way
   for (const n of dir.values()) if (n > 1) r.flipped++;
-  r.ok = r.tris > 0 && !r.badIndex && !r.nonFinite && !r.openEdges && !r.nonManifoldEdges && !r.flipped && !r.degenerate;
+  // separate pieces (a loose crumb or a part that does not touch the rest)
+  const roots = new Set(); for (let i = 0; i < nv; i++) if (used[i]) roots.add(find(i)); r.components = roots.size;
+  r.ok = r.tris > 0 && !r.badIndex && !r.nonFinite && !r.openEdges && !r.nonManifoldEdges && !r.flipped && !r.degenerate && !r.duplicateFaces;
   return r;
 }
 function assertExportable(mesh) {
@@ -491,7 +523,10 @@ function exportMesh(mesh, r) {
   if (!r.collapsed) return mesh;
   const { pos, idx } = mesh; const keep = [];
   for (let i = 0; i < idx.length; i += 3) { const a = idx[i], b = idx[i + 1], c = idx[i + 2]; if (a !== b && b !== c && a !== c) keep.push(a, b, c); }
-  return { pos, idx: Uint32Array.from(keep) };
+  const out = { pos, idx: Uint32Array.from(keep) };
+  const again = meshCheck(out); // the file is checked again after the flat triangles are taken out
+  if (!again.tris || again.badIndex || again.nonFinite) throw new Error('The model could not be cleaned for export. Try Repair first.');
+  return out;
 }
 export function exportWarning(mesh) {
   const r = meshCheck(mesh);
@@ -500,6 +535,7 @@ export function exportWarning(mesh) {
   if (r.openEdges || r.nonManifoldEdges) bits.push('the model is not fully closed (' + r.openEdges + ' open and ' + r.nonManifoldEdges + ' shared edges)');
   if (r.flipped) bits.push(r.flipped + ' edges have triangles facing the wrong way');
   if (r.degenerate - r.collapsed > 0) bits.push((r.degenerate - r.collapsed) + ' flat (zero-area) triangles');
+  if (r.duplicateFaces) bits.push(r.duplicateFaces + ' triangles appear twice');
   return bits.length ? 'Saved, but ' + bits.join('; ') + '. A slicer may print it wrongly: try Repair first.' : '';
 }
 export function toSTL(mesh, name = 'model') {

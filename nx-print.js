@@ -181,6 +181,39 @@ export function splitForBed(wasm, solid, bed, opt = {}) {
 // Rebuilds any triangle soup (holes, flipped or doubled faces, separate shells) as one even, closed solid.
 // Inside is decided by casting rays along all three axes and taking the majority, so a small hole cannot flip it.
 // thicken: for an open sheet with no inside at all, keep everything closer than thicken/2 to the surface instead.
+// v17j.2: how much the remesh changed the shape. Size and volume before and after, and how far the new surface
+// strays from the old one (sampled on up to 20,000 new corners). Details thinner than about one cell can vanish.
+function remeshCheck(pos, idx, lo, hi, P, volOut, cell, tr, hit, idxOut) {
+  let vin = 0;
+  for (let t = 0; t < idx.length; t += 3) {
+    const a = idx[t] * 3, b = idx[t + 1] * 3, c = idx[t + 2] * 3;
+    vin += (pos[a] * (pos[b + 1] * pos[c + 2] - pos[b + 2] * pos[c + 1]) - pos[a + 1] * (pos[b] * pos[c + 2] - pos[b + 2] * pos[c]) + pos[a + 2] * (pos[b] * pos[c + 1] - pos[b + 1] * pos[c])) / 6;
+  }
+  vin = Math.abs(vin);
+  const lo2 = [Infinity, Infinity, Infinity], hi2 = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < P.length; i += 3) for (let k = 0; k < 3; k++) { lo2[k] = Math.min(lo2[k], P[i + k]); hi2[k] = Math.max(hi2[k], P[i + k]); }
+  const sizeIn = hi.map((v, k) => v - lo[k]), sizeOut = hi2.map((v, k) => v - lo2[k]);
+  const nv = P.length / 3, step = Math.max(1, Math.floor(nv / 20000)), cap = cell * 20; let maxDev = 0, sum = 0, n = 0;
+  for (let i = 0; i < nv; i += step) { const d = tr.closest(P[i * 3], P[i * 3 + 1], P[i * 3 + 2], cap, hit) ? hit.d : cap; maxDev = Math.max(maxDev, d); sum += d; n++; }
+  // and the other way: how far the old corners are from the new surface. A spike or thin fin that vanished shows here.
+  let lost = 0;
+  if (idxOut) {
+    const nt2 = idxOut.length / 3, T2 = new Float32Array(nt2 * 9);
+    for (let t = 0; t < nt2; t++) for (let c = 0; c < 3; c++) { const v = idxOut[t * 3 + c] * 3; T2[t * 9 + c * 3] = P[v]; T2[t * 9 + c * 3 + 1] = P[v + 1]; T2[t * 9 + c * 3 + 2] = P[v + 2]; }
+    const tr2 = makeTracer(buildBVH(T2)), h2 = { t: 0, tri: 0, u: 0, v: 0, d: 0, x: 0, y: 0, z: 0 }; const nvi = pos.length / 3, st2 = Math.max(1, Math.floor(nvi / 20000));
+    for (let i = 0; i < nvi; i += st2) { const d = tr2.closest(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2], cap, h2) ? h2.d : cap; lost = Math.max(lost, d); }
+  }
+  const pct = (a, b) => (b > 0 ? Math.round(((a - b) / b) * 1000) / 10 : 0);
+  return {
+    sizeIn, sizeOut, sizeChangePct: sizeOut.map((v, k) => pct(v, sizeIn[k])), volumeIn: vin, volumeOut: volOut, volumeChangePct: pct(volOut, vin),
+    maxDeviation: Math.max(maxDev, lost), meanDeviation: n ? sum / n : 0, lostDepth: lost, detailLimit: cell, lostDetail: Math.max(maxDev, lost) > cell * 1.5,
+  };
+}
+export function remeshSummary(c) {
+  if (!c) return '';
+  const f = v => (Math.round(v * 100) / 100).toString();
+  return `Shape check: size ${c.sizeOut.map(f).join(' × ')} mm (was ${c.sizeIn.map(f).join(' × ')}), volume ${c.volumeChangePct > 0 ? '+' : ''}${c.volumeChangePct}%, surface moved ${f(c.meanDeviation)} mm on average and ${f(c.maxDeviation)} mm at most.` + (c.lostDetail ? ' Some details were smoothed away: use a smaller detail size if they matter.' : '');
+}
 export function voxelRemesh(wasm, pos, idx, opt = {}) {
   const nt = idx.length / 3; if (nt < 1) throw new Error('there are no triangles to remesh');
   const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
@@ -246,13 +279,15 @@ export function voxelRemesh(wasm, pos, idx, opt = {}) {
     m = wasm.Manifold.levelSet(v => sample(v), box, cell);
     if (!m || m.isEmpty()) throw new Error('nothing solid was left after remeshing');
     const minVol = cell * cell * cell * 4; const parts = m.decompose(); let kept = parts;
-    if (parts.length > 1) { kept = parts.filter(p => p.volume() >= minVol); if (!kept.length) kept = [parts.reduce((a, p) => (p.volume() > a.volume() ? p : a))]; m.delete(); m = wasm.Manifold.union(kept); }
-    for (const p of parts) { try { p.delete(); } catch { } } // v17j (audit fix): free every piece, kept ones too: union made a new solid
-    if (opt.simplify && m.simplify) { try { const s2 = m.simplify(opt.simplify); if (s2 && !s2.isEmpty() && s2.status() === 'NoError') { m.delete(); m = s2; } } catch { } }
+    // v17j.2: the pieces are freed even when the union fails, and a rejected simplified copy is freed too
+    try { if (parts.length > 1) { kept = parts.filter(p => p.volume() >= minVol); if (!kept.length) kept = [parts.reduce((a, p) => (p.volume() > a.volume() ? p : a))]; const u = wasm.Manifold.union(kept); m.delete(); m = u; } }
+    finally { for (const p of parts) { try { p.delete(); } catch { } } }
+    if (opt.simplify && m.simplify) { let s2 = null; try { s2 = m.simplify(opt.simplify); if (s2 && !s2.isEmpty() && s2.status() === 'NoError') { m.delete(); m = s2; s2 = null; } } catch { } finally { try { s2?.delete(); } catch { } } }
     if (m.status() !== 'NoError') throw new Error('the remeshed solid is not valid (' + m.status() + ')');
     const g = m.getMesh(); const np = g.numProp, nv = g.vertProperties.length / np, P = new Float32Array(nv * 3);
     for (let i = 0; i < nv; i++) { P[i * 3] = g.vertProperties[i * np]; P[i * 3 + 1] = g.vertProperties[i * np + 1]; P[i * 3 + 2] = g.vertProperties[i * np + 2]; }
     const out = { pos: P, idx: Uint32Array.from(g.triVerts), cell, coarse, sheet, parts: kept.length, volume: m.volume(), dims: D };
+    out.check = remeshCheck(pos, idx, lo, hi, P, out.volume, cell, tr, hit, out.idx);
     // one closed solid per colour: the shape cut along the borders between colours, so the pieces fit together exactly
     if (lab) {
       out.labelled = [];

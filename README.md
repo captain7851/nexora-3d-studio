@@ -1,4 +1,4 @@
-NEXORA 3D STUDIO v17j - complete source (all 88 files of the live artifact)
+NEXORA 3D STUDIO v17j.2 - complete source (all 88 files of the live artifact)
 
 Everything the live app uses is in this ZIP: NEXORA's own code, the vendor libraries (three.js, Manifold WASM,
 cannon-es, OCCT CAD reader, ONNX Runtime, TensorFlow.js) with their licences, the in-browser AI model weights
@@ -26,6 +26,19 @@ also reports flat triangles and triangles facing the wrong way; the old-browser 
 each request; the 60-second engine start timer is cleared; the acceptance report says v17j. Design scripts were
 already stopped by nx-sandbox.js after 25 seconds (the helper is terminated).
 
+Changes in v17j.2 (ChatGPT's third review, top 5):
+1. Script check uses a real JavaScript parser (acorn, MIT, vendor/acorn/) in the design helper: every import() or
+   import.meta is found exactly, and text in strings, templates, comments or regular expressions no longer causes
+   false alarms. A script with a mistake is refused with a clear message.
+2. Mesh check also finds duplicate triangles, counts separate pieces, judges flat triangles against the model's size,
+   and checks the mesh again after flat triangles are taken out of an export.
+3. Remesh frees every temporary solid even when something fails (union or simplify), and reports how much the shape
+   changed: size and volume before and after, how far the surface moved both ways, and whether thin details vanished.
+   The report is shown in the Remesh message.
+4. and 5. tests/run-tests.mjs: 52 repeatable tests (sandbox attacks, parser edge cases, mesh checks, Boolean results,
+   STL and 3MF read-back, PrusaSlicer reading and slicing both files, 100 remeshes with a leak counter). Run
+   `node tests/run-tests.mjs`; it writes tests/report.json and tests/report.html.
+
 ## File map (for code review)
 
 | File | What it does |
@@ -39,3 +52,4 @@ already stopped by nx-sandbox.js after 25 seconds (the helper is terminated).
 | vendor/ | Third-party libraries (three.js, Manifold, cannon-es, OCCT, ONNX Runtime, TF.js) - not NEXORA code |
 | models/ | AI model weights packed as JS - data, not code; skip when reviewing |
 | gallery/ | Preview pictures |
+| tests/ | Regression tests and their last report |

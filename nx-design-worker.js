@@ -6,6 +6,8 @@
 import Module from './manifold.js';
 import wasmB64 from './manifold-wasm.js';
 import * as core from './core.js';
+import { parse as acornParse } from './vendor/acorn/acorn.js';
+core.setScriptParser(acornParse); // v17j.2: real JavaScript parser for the import check
 
 const G = typeof self !== 'undefined' ? self : globalThis;
 const post = typeof G.postMessage === 'function' ? G.postMessage.bind(G) : null;

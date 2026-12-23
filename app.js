@@ -4864,7 +4864,7 @@ function remeshSel(o, opt = {}) {
   ob.transform.p = c;
   change('Remesh ' + o.name, () => { project.objects.push(ob); o.visible = false; }); select(ob.id);
   m9.last = { remesh: r, id: ob.id };
-  return { ok: true, id: ob.id, tris: r.idx.length / 3, msg: `Remeshed “${o.name}” as one closed solid: ${(r.idx.length / 3).toLocaleString()} triangles${target >= 200 ? ` (aim ${target.toLocaleString()})` : ''}, ${r.parts} piece${r.parts > 1 ? 's' : ''}, ${(r.volume / 1000).toFixed(1)} cm³, detail ${r.cell.toFixed(2)} mm.${r.coarse ? ' The detail was made coarser to stay within this quality mode\'s memory.' : ''}${r.sheet ? ` The open sheet was given a ${opt.thicken} mm thickness.` : ''} Details smaller than the detail size are smoothed. The original is hidden; Undo brings it back.` };
+  return { ok: true, id: ob.id, tris: r.idx.length / 3, msg: `Remeshed “${o.name}” as one closed solid: ${(r.idx.length / 3).toLocaleString()} triangles${target >= 200 ? ` (aim ${target.toLocaleString()})` : ''}, ${r.parts} piece${r.parts > 1 ? 's' : ''}, ${(r.volume / 1000).toFixed(1)} cm³, detail ${r.cell.toFixed(2)} mm.${r.coarse ? ' The detail was made coarser to stay within this quality mode\'s memory.' : ''}${r.sheet ? ` The open sheet was given a ${opt.thicken} mm thickness.` : ''} Details smaller than the detail size are smoothed. ${PR.remeshSummary(r.check)} The original is hidden; Undo brings it back.`, check: r.check };
 }
 if ($('remeshBtn')) $('remeshBtn').onclick = () => {
   busy('Remeshing…'); setTimeout(async () => { await engineReady(); try {

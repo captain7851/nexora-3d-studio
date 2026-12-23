@@ -2,12 +2,12 @@
 // The app's own files are kept in this browser the first time they load, so NEXORA opens and works
 // without internet afterwards. Big optional files (AI models, the CAD reader) are kept the first time
 // they are used. It never sends anything anywhere and never touches other sites' data.
-const CACHE = 'nexora-v17j1';
+const CACHE = 'nexora-v17j2';
 const CORE = ['./', './index.html', './app.js', './core.js', './nx-scene.js', './nx-geom.js', './nx-geom-worker.js', './nx-design-worker.js', './nx-sandbox.js', './nx-mesh.js', './nx-fast.js', './nx-store.js',
   './nx-rig.js', './nx-mat.js', './nx-particles.js', './nx-physics.js', './nx-print.js', './nx-trace.js', './nx-trace-worker.js', './nx-cloth.js', './nx-image.js', './nx-ai.js', './nx-hub.js', './nx-motion.js', './nx-tex.js', './nx-mocap.js', './nx-gen.js', './nx-agent.js', './nx-accept.js',
   './presets.js', './manifold.js', './manifold-wasm.js', './manifest.webmanifest', './icon.svg',
   './vendor/three.min.js', './vendor/OrbitControls.js', './vendor/TransformControls.js', './vendor/BufferGeometryUtils.js', './vendor/GLTFExporter.js', './vendor/RoomEnvironment.js',
-  './vendor/GLTFLoader.js', './vendor/PLYLoader.js', './vendor/RGBELoader.js', './vendor/cannon-es.js'];
+  './vendor/GLTFLoader.js', './vendor/PLYLoader.js', './vendor/RGBELoader.js', './vendor/cannon-es.js', './vendor/acorn/acorn.js'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', e => {
