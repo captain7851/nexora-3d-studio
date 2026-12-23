@@ -247,6 +247,7 @@ export function voxelRemesh(wasm, pos, idx, opt = {}) {
     if (!m || m.isEmpty()) throw new Error('nothing solid was left after remeshing');
     const minVol = cell * cell * cell * 4; const parts = m.decompose(); let kept = parts;
     if (parts.length > 1) { kept = parts.filter(p => p.volume() >= minVol); if (!kept.length) kept = [parts.reduce((a, p) => (p.volume() > a.volume() ? p : a))]; m.delete(); m = wasm.Manifold.union(kept); }
+    for (const p of parts) { try { p.delete(); } catch { } } // v17j (audit fix): free every piece, kept ones too: union made a new solid
     if (opt.simplify && m.simplify) { try { const s2 = m.simplify(opt.simplify); if (s2 && !s2.isEmpty() && s2.status() === 'NoError') { m.delete(); m = s2; } } catch { } }
     if (m.status() !== 'NoError') throw new Error('the remeshed solid is not valid (' + m.status() + ')');
     const g = m.getMesh(); const np = g.numProp, nv = g.vertProperties.length / np, P = new Float32Array(nv * 3);

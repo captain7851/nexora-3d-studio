@@ -1,4 +1,4 @@
-NEXORA 3D STUDIO v17i - complete source (all 88 files of the live artifact)
+NEXORA 3D STUDIO v17j - complete source (all 88 files of the live artifact)
 
 Everything the live app uses is in this ZIP: NEXORA's own code, the vendor libraries (three.js, Manifold WASM,
 cannon-es, OCCT CAD reader, ONNX Runtime, TensorFlow.js) with their licences, the in-browser AI model weights
@@ -12,6 +12,13 @@ because the app loads ES modules, workers and WASM.
 Changes in v17i (compared with v17h): AI calls have time limits and Stop buttons, the Hugging Face token goes only
 to NEXORA's own Spaces, Hunyuan3D is opt-in (its licence excludes the EU, the UK and South Korea), Etsy photo
 previews no longer leak memory, the STL header says NEXORA, and the service-worker cache is renamed nexora-v17i.
+
+Changes in v17j (fixes from the ChatGPT code audit): design scripts can no longer build code from text
+(eval, Function and every function constructor are removed in the design helper) or load code with import();
+the 3D engine start fails with a clear message (or after 60 s) instead of hanging; STL and 3MF exports are checked
+first (broken numbers or triangles are refused, open or non-manifold edges are reported); the time limit and Stop
+work on browsers without AbortSignal.any; voxel remesh frees every piece it splits off; the 3MF metadata says
+NEXORA 3D Studio instead of HeartForge; service-worker cache renamed nexora-v17j.
 
 ## File map (for code review)
 

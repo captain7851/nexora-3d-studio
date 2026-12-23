@@ -1,4 +1,4 @@
-// NEXORA 3D STUDIO v17h: the locked room where design scripts run.
+// NEXORA 3D STUDIO v17j: the locked room where design scripts run.
 // A design script can come from an AI brain, a project file someone sent you, or a saved project.
 // It runs here, in a background helper that has its own copy of the 3D engine and nothing else:
 // no page, no keys, no storage, no network. Only plain mesh numbers go back to the page, and the
@@ -26,7 +26,8 @@ async function boot() {
 export const BLOCKED = ['fetch', 'XMLHttpRequest', 'WebSocket', 'WebSocketStream', 'EventSource', 'WebTransport', 'importScripts', 'indexedDB',
   'caches', 'cookieStore', 'BroadcastChannel', 'MessageChannel', 'Worker', 'SharedWorker', 'navigator', 'Request', 'Response', 'Headers',
   'FileReader', 'FileReaderSync', 'Notification', 'postMessage', 'addEventListener', 'removeEventListener', 'dispatchEvent',
-  'setTimeout', 'setInterval', 'requestAnimationFrame', 'close', 'open', 'opener', 'parent', 'top', 'document', 'localStorage', 'sessionStorage'];
+  'setTimeout', 'setInterval', 'requestAnimationFrame', 'close', 'open', 'opener', 'parent', 'top', 'document', 'localStorage', 'sessionStorage',
+  'eval', 'Function'];
 export function lockdown(g = G) {
   const left = [];
   for (const n of BLOCKED) {
@@ -39,6 +40,12 @@ export function lockdown(g = G) {
     try { Object.defineProperty(g, n, { value: undefined, writable: false, configurable: false, enumerable: false }); } catch (e) { }
     let still = false; try { still = g[n] !== undefined && g[n] !== null; } catch (e) { still = false; }
     if (still) left.push(n);
+  }
+  // v17j (audit fix): no script may build new code from text. Every function type loses its constructor,
+  // so (function(){}).constructor, async and generator tricks give nothing back. core.js keeps its own handle.
+  for (const f of [function () { }, async function () { }, function* () { }, async function* () { }]) {
+    const proto = Object.getPrototypeOf(f);
+    try { Object.defineProperty(proto, 'constructor', { value: undefined, writable: false, configurable: false }); } catch (e) { left.push('constructor'); }
   }
   locked = true;
   return left;

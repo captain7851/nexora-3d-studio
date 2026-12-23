@@ -1,4 +1,4 @@
-// HeartForge core: modelling helpers + printability checks + exporters.
+// NEXORA core: modelling helpers + printability checks + exporters.
 // Shared by the web page and the Node test harness.
 
 export function makeLib(wasm, extra = {}) {
@@ -289,10 +289,18 @@ export function makeLib(wasm, extra = {}) {
   return L;
 }
 
+// v17j (audit fix): the script runner keeps its own handle on Function, so the design helper can take
+// Function, eval and every function constructor away from scripts. A script may not load code (import()).
+const NX_FN = Function;
+export function checkScript(code) {
+  const s = String(code).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
+  if (/\bimport\s*(\(|\.)/.test(s)) throw new Error('This design script tries to load code from outside, so it was not run.');
+}
 // Turn the AI's (or a preset's) code into a manifold. code is a function body using P (params) and lib.
 export function runCode(code, P, lib, part) {
   // eslint-disable-next-line no-new-func
-  const fn = new Function('P', 'lib', '"use strict";\n' + code);
+  checkScript(code);
+  const fn = new NX_FN('P', 'lib', '"use strict";\n' + code);
   const out = fn(P, lib);
   if (!out || typeof out.getMesh !== 'function') throw new Error('The design code did not return a 3D solid (Manifold).');
   if (out.isEmpty()) throw new Error('The design came out empty (nothing left after cutting).');
@@ -314,7 +322,8 @@ export function runCode(code, P, lib, part) {
 // Only the design helper (nx-design-worker.js) calls this for scripts that came from a brain or a file.
 export function runCodeAll(code, P, lib) {
   // eslint-disable-next-line no-new-func
-  const fn = new Function('P', 'lib', '"use strict";\n' + code);
+  checkScript(code);
+  const fn = new NX_FN('P', 'lib', '"use strict";\n' + code);
   const out = fn(P, lib);
   if (!out || typeof out.getMesh !== 'function') throw new Error('The design code did not return a 3D solid (Manifold).');
   if (out.isEmpty()) throw new Error('The design came out empty (nothing left after cutting).');
@@ -434,7 +443,42 @@ export function wallCheck(man, minWall = 1.2) {
 }
 
 // ---------- exporters ----------
+// v17j (audit fix): every exported mesh is checked first. Broken numbers stop the export; open or shared
+// edges are reported so the user is told the file may not print, instead of getting it silently.
+export function meshCheck(mesh) {
+  const pos = mesh && mesh.pos, idx = mesh && mesh.idx;
+  const r = { tris: 0, badIndex: 0, nonFinite: 0, degenerate: 0, openEdges: 0, nonManifoldEdges: 0, ok: false };
+  if (!pos || !idx || idx.length % 3) { r.badIndex = 1; return r; }
+  const nv = pos.length / 3; r.tris = idx.length / 3;
+  for (let i = 0; i < pos.length; i++) if (!Number.isFinite(pos[i])) { r.nonFinite++; }
+  const edges = new Map();
+  for (let t = 0; t < r.tris; t++) {
+    const a = idx[t * 3], b = idx[t * 3 + 1], c = idx[t * 3 + 2];
+    if (!(a >= 0 && a < nv && b >= 0 && b < nv && c >= 0 && c < nv) || a % 1 || b % 1 || c % 1) { r.badIndex++; continue; }
+    if (a === b || b === c || a === c) { r.degenerate++; continue; }
+    const ux = pos[b * 3] - pos[a * 3], uy = pos[b * 3 + 1] - pos[a * 3 + 1], uz = pos[b * 3 + 2] - pos[a * 3 + 2];
+    const vx = pos[c * 3] - pos[a * 3], vy = pos[c * 3 + 1] - pos[a * 3 + 1], vz = pos[c * 3 + 2] - pos[a * 3 + 2];
+    if (Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) < 1e-12) r.degenerate++;
+    for (const [p, q] of [[a, b], [b, c], [c, a]]) { const k = p < q ? p * nv + q : q * nv + p; edges.set(k, (edges.get(k) || 0) + 1); }
+  }
+  for (const n of edges.values()) { if (n === 1) r.openEdges++; else if (n > 2) r.nonManifoldEdges++; }
+  r.ok = r.tris > 0 && !r.badIndex && !r.nonFinite && !r.openEdges && !r.nonManifoldEdges;
+  return r;
+}
+function assertExportable(mesh) {
+  const r = meshCheck(mesh);
+  if (!r.tris) throw new Error('There is nothing to export: the model has no triangles.');
+  if (r.badIndex || r.nonFinite) throw new Error('The model has broken geometry (' + (r.badIndex ? r.badIndex + ' bad triangles' : r.nonFinite + ' invalid numbers') + '), so the file was not made. Try Repair first.');
+  return r;
+}
+export function exportWarning(mesh) {
+  const r = meshCheck(mesh);
+  if (r.ok) return '';
+  if (r.openEdges || r.nonManifoldEdges) return 'Saved, but the model is not fully closed (' + r.openEdges + ' open and ' + r.nonManifoldEdges + ' shared edges). A slicer may print it wrongly: try Repair first.';
+  return '';
+}
 export function toSTL(mesh, name = 'model') {
+  assertExportable(mesh);
   const { pos, idx } = mesh; const nt = idx.length / 3;
   const buf = new ArrayBuffer(84 + nt * 50); const dv = new DataView(buf);
   const head = ('NEXORA ' + name).slice(0, 79);
@@ -454,9 +498,10 @@ export function toSTL(mesh, name = 'model') {
 }
 
 export function to3MF(mesh, name = 'model') {
+  assertExportable(mesh);
   const { pos, idx } = mesh; const parts = [];
   const f = v => +v.toFixed(4);
-  parts.push(`<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">\n<metadata name="Title">${esc(name)}</metadata>\n<metadata name="Application">HeartForge</metadata>\n<resources><object id="1" type="model" name="${esc(name)}"><mesh><vertices>`);
+  parts.push(`<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">\n<metadata name="Title">${esc(name)}</metadata>\n<metadata name="Application">NEXORA 3D Studio</metadata>\n<resources><object id="1" type="model" name="${esc(name)}"><mesh><vertices>`);
   for (let i = 0; i < pos.length; i += 3) parts.push(`<vertex x="${f(pos[i])}" y="${f(pos[i + 1])}" z="${f(pos[i + 2])}"/>`);
   parts.push('</vertices><triangles>');
   for (let i = 0; i < idx.length; i += 3) parts.push(`<triangle v1="${idx[i]}" v2="${idx[i + 1]}" v3="${idx[i + 2]}"/>`);

@@ -73,20 +73,24 @@ function textShape(L, str, size, o = {}) {
   if (!polys.length) throw new Error('Nothing to draw for "' + str + '"');
   return L.CS.ofPolygons(polys, 'NonZero').offset(0.06).offset(-0.06).simplify(0.03);
 }
+// v17j (audit fix): if the engine cannot be loaded, the start fails with a message instead of waiting for ever.
 async function startEngine() {
   const bin = Uint8Array.from(atob(wasmB64), c => c.charCodeAt(0));
   wasmMem = null;
-  wasm = await Module({
+  let wasmFail = () => { };
+  const failed = new Promise((_, rej) => { wasmFail = e => rej(new Error('The 3D engine could not be loaded in this browser (' + (e?.message || e) + ').')); setTimeout(() => rej(new Error('The 3D engine took more than 60 seconds to start. Reload the page.')), 60000); });
+  failed.catch(() => { });
+  wasm = await Promise.race([failed, Module({
     wasmBinary: bin.buffer,
     // keep a handle on the engine's memory so a tab that has grown big can be given a fresh engine while idle
     instantiateWasm(imports, receive) {
       WebAssembly.instantiate(bin, imports).then(r => {
         wasmMem = Object.values(r.instance.exports).find(v => v instanceof WebAssembly.Memory) || Object.values(imports.env || {}).find(v => v instanceof WebAssembly.Memory) || null;
         receive(r.instance, r.module);
-      }, e => console.error(e));
+      }, e => { console.error(e); wasmFail(e); });
       return {};
     },
-  });
+  })]);
   wasm.setup();
   T = core.installTracker(wasm);
   lib = core.makeLib(wasm, { text: textShape });
@@ -741,7 +745,10 @@ function nxFetch(ms) {
     const sigs = [NX_NET.ctl.signal]; let timer = null, tctl = null;
     if (typeof AbortSignal.timeout === 'function') sigs.push(AbortSignal.timeout(ms)); else { tctl = new AbortController(); timer = setTimeout(() => tctl.abort(), ms); sigs.push(tctl.signal); }
     if (opt.signal) sigs.push(opt.signal);
-    const signal = typeof AbortSignal.any === 'function' ? AbortSignal.any(sigs) : sigs[0];
+    // v17j (audit fix): older browsers without AbortSignal.any still get the time limit and the Stop button
+    let signal;
+    if (typeof AbortSignal.any === 'function') signal = AbortSignal.any(sigs);
+    else { const all = new AbortController(); for (const sg of sigs) { if (sg.aborted) { all.abort(sg.reason); break; } sg.addEventListener('abort', () => all.abort(sg.reason), { once: true }); } signal = all.signal; }
     return fetch(url, { ...opt, signal }).catch(e => {
       if (e?.name === 'TimeoutError' || (tctl && tctl.signal.aborted)) throw new Error('The service did not answer within ' + Math.round(ms / 1000) + ' seconds. It may be busy or down; try again later.');
       if (e?.name === 'AbortError') throw new Error('Stopped.');
@@ -1484,8 +1491,17 @@ async function save(filename, data, el) {
   catch (e) { say(el, e?.code === 'declined' || e?.code === 'cancelled' ? 'Download cancelled.' : 'Could not save the file: ' + errText(e), 'err'); return false; }
 }
 const pname = () => { const top = project.objects.find(o => !o.parent); return slug(/^untitled/i.test(project.name || '') && top ? top.name : project.name); };
-$('stlBtn').onclick = async () => { const p = await ensurePrint(); if (p) save(pname() + '.stl', core.toSTL(p.mesh, pname()), 'expMsg'); };
-$('mf3Btn').onclick = async () => { const p = await ensurePrint(); if (p) save(pname() + '-3mf.zip', core.zip([{ name: pname() + '.3mf', data: core.to3MF(p.mesh, pname()) }]), 'expMsg'); };
+// v17j (audit fix): exports are checked; broken geometry is refused and an open mesh is reported
+async function exportOne(kind) {
+  const p = await ensurePrint(); if (!p) return;
+  try {
+    const ok = kind === 'stl' ? await save(pname() + '.stl', core.toSTL(p.mesh, pname()), 'expMsg')
+      : await save(pname() + '-3mf.zip', core.zip([{ name: pname() + '.3mf', data: core.to3MF(p.mesh, pname()) }]), 'expMsg');
+    const w = ok && core.exportWarning(p.mesh); if (w) say('expMsg', w, 'warn');
+  } catch (e) { say('expMsg', errText(e), 'err'); }
+}
+$('stlBtn').onclick = () => exportOne('stl');
+$('mf3Btn').onclick = () => exportOne('3mf');
 // USDZ for iPhone and iPad AR: one plain coloured part per print colour, at real size
 async function usdzFile() {
   await engineReady(); let parts;
