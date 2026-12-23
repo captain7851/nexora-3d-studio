@@ -20,6 +20,12 @@ first (broken numbers or triangles are refused, open or non-manifold edges are r
 work on browsers without AbortSignal.any; voxel remesh frees every piece it splits off; the 3MF metadata says
 NEXORA 3D Studio instead of HeartForge; service-worker cache renamed nexora-v17j.
 
+Changes in v17j.1 (from ChatGPT's second review): the import check ignores comments and '...'/"..." text but
+still checks template strings; exports leave out triangles that use the same corner twice, and the export check
+also reports flat triangles and triangles facing the wrong way; the old-browser abort listeners are removed after
+each request; the 60-second engine start timer is cleared; the acceptance report says v17j. Design scripts were
+already stopped by nx-sandbox.js after 25 seconds (the helper is terminated).
+
 ## File map (for code review)
 
 | File | What it does |

@@ -78,7 +78,8 @@ async function startEngine() {
   const bin = Uint8Array.from(atob(wasmB64), c => c.charCodeAt(0));
   wasmMem = null;
   let wasmFail = () => { };
-  const failed = new Promise((_, rej) => { wasmFail = e => rej(new Error('The 3D engine could not be loaded in this browser (' + (e?.message || e) + ').')); setTimeout(() => rej(new Error('The 3D engine took more than 60 seconds to start. Reload the page.')), 60000); });
+  let startTimer = null;
+  const failed = new Promise((_, rej) => { wasmFail = e => rej(new Error('The 3D engine could not be loaded in this browser (' + (e?.message || e) + ').')); startTimer = setTimeout(() => rej(new Error('The 3D engine took more than 60 seconds to start. Reload the page.')), 60000); });
   failed.catch(() => { });
   wasm = await Promise.race([failed, Module({
     wasmBinary: bin.buffer,
@@ -90,7 +91,7 @@ async function startEngine() {
       }, e => { console.error(e); wasmFail(e); });
       return {};
     },
-  })]);
+  })]).finally(() => clearTimeout(startTimer));
   wasm.setup();
   T = core.installTracker(wasm);
   lib = core.makeLib(wasm, { text: textShape });
@@ -747,13 +748,18 @@ function nxFetch(ms) {
     if (opt.signal) sigs.push(opt.signal);
     // v17j (audit fix): older browsers without AbortSignal.any still get the time limit and the Stop button
     let signal;
+    const unhook = [];
     if (typeof AbortSignal.any === 'function') signal = AbortSignal.any(sigs);
-    else { const all = new AbortController(); for (const sg of sigs) { if (sg.aborted) { all.abort(sg.reason); break; } sg.addEventListener('abort', () => all.abort(sg.reason), { once: true }); } signal = all.signal; }
+    else {
+      const all = new AbortController();
+      for (const sg of sigs) { if (sg.aborted) { all.abort(sg.reason); break; } const on = () => all.abort(sg.reason); sg.addEventListener('abort', on, { once: true }); unhook.push(() => sg.removeEventListener('abort', on)); }
+      signal = all.signal;
+    }
     return fetch(url, { ...opt, signal }).catch(e => {
       if (e?.name === 'TimeoutError' || (tctl && tctl.signal.aborted)) throw new Error('The service did not answer within ' + Math.round(ms / 1000) + ' seconds. It may be busy or down; try again later.');
       if (e?.name === 'AbortError') throw new Error('Stopped.');
       throw e;
-    }).finally(() => { if (timer) clearTimeout(timer); });
+    }).finally(() => { if (timer) clearTimeout(timer); for (const u of unhook) u(); });
   };
 }
 // v17i (audit fix): the Hugging Face token goes only to the Spaces set in AI Studio (or NEXORA's defaults), never to
@@ -5250,7 +5256,7 @@ async function accRun(which = 'all') {
   } finally { acc.running = false; acc.at = 0; renderAccept(); }
   return acc.rows;
 }
-function accReport() { return ACC.toHTML(acc.rows, { when: new Date().toLocaleString(), brain: sample ? agBrainName() : '', version: 'v17h' }); }
+function accReport() { return ACC.toHTML(acc.rows, { when: new Date().toLocaleString(), brain: sample ? agBrainName() : '', version: 'v17j' }); }
 function renderAccept() {
   const anchor = $('agBox'); if (!anchor) return;
   let box = $('accBox'); if (!box) { box = document.createElement('details'); box.className = 'card'; box.id = 'accBox'; anchor.insertAdjacentElement('afterend', box); }
