@@ -1,4 +1,4 @@
-NEXORA 3D STUDIO v17j.2 - complete source (all 88 files of the live artifact)
+NEXORA 3D STUDIO v17k - complete source (all 88 files of the live artifact)
 
 Everything the live app uses is in this ZIP: NEXORA's own code, the vendor libraries (three.js, Manifold WASM,
 cannon-es, OCCT CAD reader, ONNX Runtime, TensorFlow.js) with their licences, the in-browser AI model weights
@@ -38,6 +38,22 @@ Changes in v17j.2 (ChatGPT's third review, top 5):
 4. and 5. tests/run-tests.mjs: 52 repeatable tests (sandbox attacks, parser edge cases, mesh checks, Boolean results,
    STL and 3MF read-back, PrusaSlicer reading and slicing both files, 100 remeshes with a leak counter). Run
    `node tests/run-tests.mjs`; it writes tests/report.json and tests/report.html.
+
+Changes in v17k (Stage 1: reliable exports, honest claims, memory):
+1. Every export path reports problems: Etsy bundle (no longer fails silently), per-colour STL set, bed pieces,
+   painted slicer 3MF and the Etsy pack. Broken geometry stops the file with a message; open, flipped, flat or
+   duplicate triangles are named per file after saving.
+2. Painted (multi-colour) 3MF: the union of colour parts left 19 to 32 empty sliver shells; PrusaSlicer counted each as
+   a part. They are dropped; panda, bear and fox are now one manifold part with all 7 colours. Tested in PrusaSlicer
+   2.7.2: the 7-filament G-code uses every colour (T0 to T6, wipe tower off). Known: with the wipe tower on, this
+   headless PrusaSlicer crashes on the 7-colour characters (a 2-colour cube works); not yet tested in Bambu Studio,
+   OrcaSlicer or the PrusaSlicer app.
+3. Home page and AI route no longer promise Meshy-like results in 1 to 3 minutes. Inside the Claude preview the AI
+   route says plainly that the AI services cannot be reached there.
+4. Memory: Stats chip tooltip shows GPU shapes and pictures, 3D engine MB and page MB (Chrome); a warning appears at
+   80% of the page's limit. The shape cache now has a size limit (96, 192 or 384 MB by quality mode): before, each
+   remesh + undo kept about 9 MB until 500 entries piled up. Remesh volume report now counts overlapping parts once.
+Tests: node tests/run-tests.mjs (71 tests) and python tests/browser-stress.py (memory in a real browser).
 
 ## File map (for code review)
 

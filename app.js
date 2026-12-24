@@ -300,6 +300,20 @@ if ($('statsBtn')) $('statsBtn').onclick = () => { viewer.stats = !viewer.stats;
 
 // ---------- geometry cache and scene sync ----------
 const geoCache = new Map();
+// v17k: the cache is limited by size as well as count. Big meshes (remeshed or scanned models) used to stay until 500
+// entries piled up, several GB on a long session. The limit follows the quality mode; shapes on screen are kept.
+let geoCacheBytes = 0;
+function geoBytes(geo, arr) { let b = (arr.pos?.byteLength || 0) + (arr.idx?.byteLength || 0); for (const a of Object.values(geo.attributes)) b += a.array.byteLength; if (geo.index) b += geo.index.array.byteLength; return b; }
+function geoCacheBudget() { const q = (typeof m9 !== 'undefined' && m9.quality) || 'balanced'; return ({ performance: 96, balanced: 192, high: 384 }[q] || 192) * 1048576; }
+function trimGeoCache() {
+  if (geoCache.size <= 500 && geoCacheBytes <= geoCacheBudget()) return;
+  const onScreen = new Set(); content.traverse(n => { if (n.geometry) onScreen.add(n.geometry); });
+  for (const [k0, v0] of [...geoCache]) {
+    if (geoCache.size <= 500 && geoCacheBytes <= geoCacheBudget()) break;
+    if (onScreen.has(v0.geo)) continue;
+    v0.geo.dispose(); geoCache.delete(k0); geoCacheBytes -= v0.bytes || 0;
+  }
+}
 const nodes = new Map();
 const buildErrors = new Map();
 function geoKey(o, depth = 0) {
@@ -325,9 +339,9 @@ function geometryFor(o) {
   let geo; if (arr.idx.length / 3 > CREASE_MAX_TRIS) { g.computeVertexNormals(); geo = g.toNonIndexed(); } else geo = THREE.BufferGeometryUtils.toCreasedNormals(g, 40 * DEG); g.dispose();
   geo.computeBoundingSphere(); geo.computeBoundingBox();
   if (needsUV(o)) { const [md, op] = uvOpts(o); geo.setAttribute('uv', new THREE.BufferAttribute(M.projectUV(geo.attributes.position.array, md, op), 2)); }
-  const v = { geo, arr };
-  geoCache.set(k, v);
-  if (geoCache.size > 500) { const [k0, v0] = geoCache.entries().next().value; v0.geo.dispose(); geoCache.delete(k0); }
+  const v = { geo, arr, bytes: geoBytes(geo, arr) };
+  geoCache.set(k, v); geoCacheBytes += v.bytes;
+  trimGeoCache();
   return v;
 }
 function materialFor(o) {
@@ -1153,8 +1167,10 @@ async function generateAI(text, hasRefs, force) {
   }
   if (!aisReady()) { say('genMsg', 'AI Studio is set to fal.ai but has no fal.ai key. Paste your key in AI Studio below, or switch AI Studio to Hugging Face.', 'err'); renderAIStudio(); try { $('aisBox').open = true; $('aisBox').scrollIntoView({ block: 'start' }); } catch (e) { } return; }
   if (!hasRefs && !text) { say('genMsg', 'Write what you want, or drop a photo.', 'err'); return; }
+  // v17k: inside Claude's preview the page may not reach other websites, so the AI services cannot answer. Say so plainly.
+  if (window.claude) { say('genMsg', 'Inside the Claude preview, NEXORA cannot reach the AI 3D services (Claude blocks other websites from this page), so no AI model can be made here. Open NEXORA on its own website for AI models. Here you can use the Library characters and designs, Image to 3D (on this computer) and every tool.', 'err'); return; }
   renderAIStudio(); try { $('aisBox').open = true; } catch (e) { }
-  say('genMsg', `Making it with the big AI models: ${hasRefs ? 'your photo' : 'your words'} → ${hasRefs ? '' : 'a picture → '}a coloured 3D model → a printable solid. This takes about 1 to 3 minutes.`, 'ok');
+  say('genMsg', `Making it with the big AI models: ${hasRefs ? 'your photo' : 'your words'} → ${hasRefs ? '' : 'a picture → '}a coloured 3D model → a printable solid. It takes a few minutes when the free service is up; a busy or sleeping service can fail.`, 'ok');
   if (ais.service === 'hf') { const t = $('aisKey')?.value?.trim(); if (t) ais.hfToken = t; } else { const t = $('aisKey')?.value?.trim(); if (t) ais.falKey = t; }
   ais.running = true; busy('AI Studio is working…'); renderAIStudio();
   try {
@@ -1537,6 +1553,7 @@ $('mf3PlateBtn').onclick = () => {
       const name = pname() + '-plate-3mf.zip';
       const ok = await save(name, core.zip([{ name: pname() + '.3mf', data: tmf }]), 'expMsg');
       if (ok) say('expMsg', `Saved ${name}: one solid object with ${parts.length} colour${parts.length > 1 ? 's' : ''} painted on its surface (filament 1 to ${parts.length}), ${pl.size.map(v => v.toFixed(0)).join(' × ')} mm, centred on your ${b[0]} × ${b[1]} mm bed. PrusaSlicer and Bambu Studio / Orca read the painted colours; set the filament colours to match.` + (pl.fits ? '' : ' It is bigger than your bed; use Split to fit the bed first.'), pl.fits ? 'ok' : 'err');
+      { const w = ok && core.exportWarning(ps); if (w) say('expMsg', w, 'warn'); } // v17k
       res({ parts: parts.length, bytes: tmf.length, fits: pl.fits, size: pl.size, tmf });
     } catch (e) { busy(''); say('expMsg', 'Could not make it: ' + errText(e), 'err'); res(null); }
   }, 30));
@@ -1546,14 +1563,16 @@ $('colorsBtn').onclick = () => {
   setTimeout(async () => {
     let files; await engineReady();
     try {
-      files = tracked(() => G.colourParts(project, printOpts()).map((c, i) => ({ name: `${pname()}-${i + 1}-${c.color.slice(1)}.stl`, data: core.toSTL(core.meshArrays(c.m), c.names[0]), info: `${i + 1}. ${c.color}: ${c.names.slice(0, 6).join(', ')}${c.names.length > 6 ? '…' : ''}` })));
+      files = tracked(() => G.colourParts(project, printOpts()).map((c, i) => { const mesh = core.meshArrays(c.m); return { name: `${pname()}-${i + 1}-${c.color.slice(1)}.stl`, mesh, data: core.toSTL(mesh, c.names[0]), info: `${i + 1}. ${c.color}: ${c.names.slice(0, 6).join(', ')}${c.names.length > 6 ? '…' : ''}` }; }));
     } catch (e) { busy(''); say('expMsg', 'Could not split it: ' + errText(e), 'err'); return; }
     busy('');
     const readme = `NEXORA 3D STUDIO multi-colour set: ${project.name}\n\nOne STL per colour. Where parts overlapped, the smaller detail part keeps the space, so the pieces fit together exactly.\n\nBambu Studio: select all the STL files and drag them in together. When it asks, choose to load them as a single object with multiple parts. Then give each part its filament colour.\n\n${files.map(f => f.info).join('\n')}\n`;
-    save(pname() + '-colours.zip', core.zip([...files.map(f => ({ name: f.name, data: f.data })), { name: 'README.txt', data: readme }]), 'expMsg');
+    const okc = await save(pname() + '-colours.zip', core.zip([...files.map(f => ({ name: f.name, data: f.data })), { name: 'README.txt', data: readme }]), 'expMsg');
+    { const w = okc && core.exportWarnings(files.map(f => ({ name: f.name, mesh: f.mesh }))); if (w) say('expMsg', w, 'warn'); } // v17k
   }, 30);
 };
-$('bundleBtn').onclick = async () => {
+$('bundleBtn').onclick = async () => { try { await bundleNow(); } catch (e) { busy(''); say('expMsg', 'Could not make the Etsy bundle: ' + errText(e), 'err'); } }; // v17k: no silent failure
+async function bundleNow() {
   const p = await ensurePrint(); if (!p) return;
   if (!photos.length) photos = await makePhotos();
   const lic = $('license').value; const n = pname();
@@ -1562,8 +1581,9 @@ $('bundleBtn').onclick = async () => {
   const files = [{ name: n + '.stl', data: core.toSTL(p.mesh, n) }, { name: n + '.3mf', data: core.to3MF(p.mesh, n) }, { name: 'README.txt', data: readme }, { name: 'LICENSE.txt', data: `Licence for buyers: ${lic}.\nYou may not share, resell or redistribute these digital files.` }];
   for (let i = 0; i < photos.length; i++) files.push({ name: `${n}-photo-${i + 1}.png`, data: new Uint8Array(await photos[i].arrayBuffer()) });
   if (project.kit) files.push({ name: 'etsy-listing.txt', data: `TITLE\n${project.kit.title}\n\nTAGS\n${project.kit.tags.join(', ')}\n\nDESCRIPTION\n${project.kit.description}\n` });
-  save(n + '-etsy-bundle.zip', core.zip(files), 'expMsg');
-};
+  const okb = await save(n + '-etsy-bundle.zip', core.zip(files), 'expMsg');
+  const w = okb && core.exportWarning(p.mesh); if (w) say('expMsg', w, 'warn');
+}
 async function makePhotos(size = 1400) {
   const w0 = canvas.clientWidth, h0 = canvas.clientHeight, pr0 = renderer.getPixelRatio(), aspect0 = camera.aspect;
   const pos0 = camera.position.clone(), tgt0 = orbit.target.clone();
@@ -1591,7 +1611,7 @@ $('photosBtn').onclick = async () => {
   $('photos').querySelectorAll('img[src^="blob:"]').forEach(im => URL.revokeObjectURL(im.src)); $('photos').innerHTML = photos.map((b, i) => `<img alt="Product photo ${i + 1}" src="${URL.createObjectURL(b)}">`).join('') + (downloads || !window.claude ? '<button class="btn ghost" id="dlPhotos" style="grid-column:1/-1">Download the 4 photos (zip)</button>' : '');
   const b = $('dlPhotos'); if (b) b.onclick = async () => save(pname() + '-photos.zip', core.zip(await Promise.all(photos.map(async (p, i) => ({ name: `${pname()}-photo-${i + 1}.png`, data: new Uint8Array(await p.arrayBuffer()) })))), 'expMsg');
 };
-if ($('packBtn')) $('packBtn').onclick = async () => { $('packBtn').disabled = true; busy('Making the Etsy pack…'); try { const r = await etsyPack(); busy(''); if (r.ok) say('expMsg', `Etsy pack saved: ${r.photos} photos 2000 × 2000 (${r.labels.join(', ')}), ${r.videos.length ? 'a 9 s turntable video (' + r.videos.join(' and ').toUpperCase() + ')' : 'no video (this browser cannot record)'}, ${r.template ? 'a listing template to fill in' : r.tags + ' tags and the listing text'}${r.notes.length ? ' (' + r.notes.join(' ') + ')' : ''}, STL, 3MF and the licence.`, 'ok'); } catch (e) { busy(''); say('expMsg', errText(e), 'err'); } finally { $('packBtn').disabled = false; } };
+if ($('packBtn')) $('packBtn').onclick = async () => { $('packBtn').disabled = true; busy('Making the Etsy pack…'); try { const r = await etsyPack(); busy(''); if (r.ok) say('expMsg', `Etsy pack saved: ${r.photos} photos 2000 × 2000 (${r.labels.join(', ')}), ${r.videos.length ? 'a 9 s turntable video (' + r.videos.join(' and ').toUpperCase() + ')' : 'no video (this browser cannot record)'}, ${r.template ? 'a listing template to fill in' : r.tags + ' tags and the listing text'}${r.notes.length ? ' (' + r.notes.join(' ') + ')' : ''}, STL, 3MF and the licence.`, 'ok'); if (r.ok && r.warn) say('expMsg', r.warn, 'warn'); } catch (e) { busy(''); say('expMsg', errText(e), 'err'); } finally { $('packBtn').disabled = false; } };
 $('kitBtn').onclick = async () => {
   if (!sample) { say('expMsg', 'Connect a brain in NEXORA Agent (AI Create, at the top) to write the listing.', 'err'); return; }
   await writeListing();
@@ -1781,7 +1801,7 @@ async function etsyPack() {
     files.push({ name: 'README.txt', data: `${info.title}\n\nSize: ${r.size.map(v => v.toFixed(1)).join(' x ')} mm (W x D x H)\nAbout ${r.grams.toFixed(0)} g of PLA (NEXORA estimate; your slicer gives the exact grams and time).\n${supports}.\nPrint check ${r.score}/100 (a geometry check, not a test print).\n${led ? 'Use LED tealights only, never a real flame.\n' : ''}\nPhotos: ${photos7.length} JPG, 2000 x 2000 px: ${photos7.map(x => x.label).join(', ')}.\nVideo: ${videos.length ? videos.map(v => `${v.secs} s ${v.size} x ${v.size} ${v.ext.toUpperCase()}`).join(' and ') : 'not made (this browser cannot record)'}.\n` });
     files.push({ name: 'LICENSE.txt', data: `Licence for buyers: ${lic}.\nYou may not share, resell or redistribute the files.\n` });
     const ok = await save(n + '-etsy-pack.zip', core.zip(files), 'expMsg');
-    return { ok, photos: photos7.length, labels: photos7.map(x => x.label), under1MB: photos7.every(x => x.fits), videos: videos.map(v => v.ext), tags: L.tags.length, listingOK: L.ok, notes: L.notes, template: !!raw.template };
+    return { ok, warn: core.exportWarning(p.mesh), photos: photos7.length, labels: photos7.map(x => x.label), under1MB: photos7.every(x => x.fits), videos: videos.map(v => v.ext), tags: L.tags.length, listingOK: L.ok, notes: L.notes, template: !!raw.template };
   } finally { stageHide(); }
 }
 
@@ -2304,7 +2324,7 @@ let pivotStart = null;
 function pivotDrag(start) {
   const o = curObj(em.id);
   if (start) { hist.push(project, ({ translate: 'Move ', rotate: 'Rotate ', scale: 'Scale ' }[gizmo.getMode()]) + 'selection'); pivotStart = { inv: pivot.matrixWorld.clone().invert(), base: Float32Array.from(em.mesh.pos), verts: [...selectedVerts()] }; return; }
-  if (pivotStart) { writeBack(o, em.mesh); em.srcPos = o.geo.pos; em.srcIdx = o.geo.idx; pivotStart = null; dirty = true; if (printState) printState.stale = true; updateUndo(); scheduleAutosave(); for (const v of geoCache.values()) v.geo.dispose(); geoCache.clear(); }
+  if (pivotStart) { writeBack(o, em.mesh); em.srcPos = o.geo.pos; em.srcIdx = o.geo.idx; pivotStart = null; dirty = true; if (printState) printState.stale = true; updateUndo(); scheduleAutosave(); for (const v of geoCache.values()) v.geo.dispose(); geoCache.clear(); geoCacheBytes = 0; }
 }
 function pivotMove() {
   if (!pivotStart) return;
@@ -4829,14 +4849,14 @@ function piecesFiles(o) {
     files = tracked(() => shapes.map((s, i) => {
       let m = G.build(s, project).transform(S.worldMatrix(project, s)).rotate([90, 0, 0]); const b = m.boundingBox();
       m = m.translate([-(b.min[0] + b.max[0]) / 2, -(b.min[1] + b.max[1]) / 2, -b.min[2]]); const size = [0, 1, 2].map(k => b.max[k] - b.min[k]);
-      return { name: `${base}-${String(i + 1).padStart(2, '0')}-${slug(s.name)}.stl`, data: core.toSTL(core.meshArrays(m), s.name), size, fits: size.every((v, k) => v <= bd[k]) };
+      const mesh = core.meshArrays(m); return { name: `${base}-${String(i + 1).padStart(2, '0')}-${slug(s.name)}.stl`, mesh, data: core.toSTL(mesh, s.name), size, fits: size.every((v, k) => v <= bd[k]) };
     }));
   } catch (e) { return { ok: false, msg: 'Could not make the files: ' + errText(e) }; }
   const bad = files.filter(f => !f.fits).length;
   const readme = `NEXORA 3D STUDIO pieces: ${root.name}\n\nOne STL per piece, each standing on the bed in the position it was cut. Print them separately (or together if they fit side by side), then push the pegs into the holes; add a little glue for a permanent join.\n\n` + files.map(f => `${f.name}: ${f.size.map(v => v.toFixed(1)).join(' x ')} mm${f.fits ? '' : ' (bigger than the ' + bd.join(' x ') + ' mm bed)'}`).join('\n') + '\n';
   return { ok: true, files, readme, zip: core.zip([...files.map(f => ({ name: f.name, data: f.data })), { name: 'README.txt', data: readme }]), name: base + '-pieces.zip', msg: `${files.length} STL file${files.length > 1 ? 's' : ''}, one per piece${bad ? `; ${bad} still bigger than the bed` : ', each fits the bed'}.` };
 }
-if ($('piecesBtn')) $('piecesBtn').onclick = async () => { await engineReady(); const r = piecesFiles(); if (!r.ok) { say('prepMsg', r.msg, 'err'); return; } if (await save(r.name, r.zip, 'prepMsg')) say('prepMsg', 'Saved ' + r.name + ': ' + r.msg, 'ok'); };
+if ($('piecesBtn')) $('piecesBtn').onclick = async () => { await engineReady(); const r = piecesFiles(); if (!r.ok) { say('prepMsg', r.msg, 'err'); return; } if (await save(r.name, r.zip, 'prepMsg')) { say('prepMsg', 'Saved ' + r.name + ': ' + r.msg, 'ok'); const w = core.exportWarnings(r.files.map(f => ({ name: f.name, mesh: f.mesh }))); if (w) say('prepMsg', w, 'warn'); } };
 // ---------- remesh as one closed solid ----------
 function remeshSel(o, opt = {}) {
   o = o || m9Target(false); if (!o) return { ok: false, msg: 'Select the part or group to remesh first.' };
@@ -5284,8 +5304,21 @@ function stageSet({ title, steps, at, note, img }) {
   el.hidden = false; canvas.parentElement?.classList.add('building');
 }
 function stageHide() { if ($('genStage')) $('genStage').hidden = true; canvas.parentElement?.classList.remove('building'); }
+// v17k: memory in plain numbers. GPU objects three.js still holds, the 3D engine's memory, and (Chrome only) the
+// page's JavaScript memory. Shown in the Stats chip's tooltip; a warning appears once when the page nears its limit.
+function memStats() {
+  const m = renderer?.info?.memory || {}; const pm = performance && performance.memory;
+  return { geometries: m.geometries || 0, textures: m.textures || 0, programs: renderer?.info?.programs?.length || 0, engineMB: Math.round(engineMB()),
+    heapMB: pm ? Math.round(pm.usedJSHeapSize / 1048576) : null, heapLimitMB: pm ? Math.round(pm.jsHeapSizeLimit / 1048576) : null };
+}
+let memWarned = false;
 function vpStatsShow() {
   const el = $('vpStats'); if (!el) return;
+  try {
+    const ms = memStats();
+    el.title = `Memory: ${ms.geometries} shapes and ${ms.textures} pictures on the graphics card, 3D engine ${ms.engineMB} MB` + (ms.heapMB != null ? `, page ${ms.heapMB} of ${ms.heapLimitMB} MB` : '');
+    if (!memWarned && ms.heapMB != null && ms.heapMB > ms.heapLimitMB * 0.8) { memWarned = true; toast('This page is using most of its memory (' + ms.heapMB + ' MB). Save your project; switching to Performance mode or closing other tabs helps.'); }
+  } catch (e) { }
   if (!project.objects.length) { el.textContent = ''; return; }
   const st = viewStats(); const b = new THREE.Box3().setFromObject(content); const sz = b.isEmpty() ? null : b.getSize(new THREE.Vector3());
   el.textContent = `${st.parts} part${st.parts === 1 ? '' : 's'} · ${st.tris.toLocaleString()} triangles · ${st.verts.toLocaleString()} vertices${sz ? ` · ${Math.round(sz.x)} × ${Math.round(sz.z)} × ${Math.round(sz.y)} mm` : ''}`;
@@ -5378,7 +5411,7 @@ async function start() {
   window.claude?.use?.('downloads')?.then(d => { downloads = d; }).catch(() => { });
   // v17h: the test hook shows no keys. Settings objects are seen through a cover that hides every key and token.
   const hideKeys = (obj, names) => new Proxy(obj, { get: (t, k) => names.includes(k) ? (t[k] ? '(hidden)' : '') : t[k], set: (t, k, v) => { if (names.includes(k)) return true; t[k] = v; return true; }, ownKeys: t => Reflect.ownKeys(t).filter(k => !names.includes(k)), getOwnPropertyDescriptor: (t, k) => names.includes(k) ? undefined : Reflect.getOwnPropertyDescriptor(t, k) });
-  window.NEXORA = { get project() { return project; }, get wasm() { return wasm; }, PS, geoW, pwa, setupPWA, get printState() { return printState; }, engine: { tracked: f => tracked(f), get restarting() { return engineRestarting; }, isTrap, get mb() { return engineMB(); }, recycleMB: RECYCLE_MB }, printOpts, generate, runEdit, select, runPrintCheck, hist, nodes, saveLocal, loadProject,
+  window.NEXORA = { mem: () => memStats(), get project() { return project; }, get wasm() { return wasm; }, PS, geoW, pwa, setupPWA, get printState() { return printState; }, engine: { tracked: f => tracked(f), get restarting() { return engineRestarting; }, isTrap, get mb() { return engineMB(); }, recycleMB: RECYCLE_MB }, printOpts, generate, runEdit, select, runPrintCheck, hist, nodes, saveLocal, loadProject,
     v2: { setMode, get mode() { return mode; }, get em() { return em; }, editSelect, setSelMode, editOp, addCurve, addMod, bakeMods, toEditable, repairObject, repairAllMeshes, curvePointOp, get curveEdit() { return curveEdit; }, set curveEdit(v) { curveEdit = v; drawCurveHandles(); }, pickAt, sculptBegin, sculptDabAt, sculptEnd, get stroke() { return stroke; }, bk, setTexture, exportParts, overlay, pivot, pivotDrag, pivotMove, gizmo, camera, frame, geometryFor, buildErrors, addDetail },
     v14: { ais: hideKeys(ais, ['hfToken', 'falKey']), GEN, aisMake, aisPaint, aisBuild, glbTriangles, renderAIStudio, selectionGLB }, v15: { ag: hideKeys(ag, ['key']), AG, agTalk, agBuild, agWire, renderAgent, agCodeSafe, planPrompt, scriptPrompt }, v17h: { DS, TRUSTED_CODE }, v17: { viewer, stageSet, stageHide, setViewMode, renderAssets, vpStatsShow, hybridAdd, HYBRID, aiCleanup, etsyPack, packPhotos, validateListing, acc, accRun, accOne, accReport, ACC },
     v13: { mc, MC, AI, motionFromVideo, motionRigOf, skinCharacter, skinKids, skinBonesFor, quickTheme, claudeTheme, themeParts, svc: hideKeys(svc, ['key']), svcCall, renderSvc, svcHost },

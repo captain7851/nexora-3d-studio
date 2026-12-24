@@ -76,6 +76,9 @@ await test('mesh', 'collapsed triangle left out of the STL', () => { const c = {
 await test('mesh', 'duplicate triangle found', () => { const d = { pos: cube.pos, idx: Uint32Array.from([...cube.idx, cube.idx[0], cube.idx[1], cube.idx[2]]) }; const r = core.meshCheck(d); return { pass: r.duplicateFaces === 1 && !r.ok, detail: JSON.stringify(r) }; });
 await test('mesh', 'flat (zero-area) triangle found, size-aware', () => { const big = tri([0, 0, 0, 1000, 0, 0, 2000, 0, 0, 0, 1000, 0], [0, 1, 2, 0, 1, 3]); const r = core.meshCheck(big); return { pass: r.degenerate === 1, detail: JSON.stringify(r) }; });
 await test('mesh', 'two separate pieces counted', async () => { const m = await solid('return lib.M.union([lib.M.cube([5,5,5]), lib.M.cube([5,5,5]).translate([20,0,0])]);'); const r = core.meshCheck(m); return { pass: r.components === 2 && r.ok, detail: JSON.stringify(r) }; });
+await test('mesh', 'several files: the one with an open edge is named', () => { const w = core.exportWarnings([{ name: 'good.stl', mesh: cube }, { name: 'open.stl', mesh: tri([0, 0, 0, 1, 0, 0, 0, 1, 0], [0, 1, 2]) }]); return { pass: /1 of 2/.test(w) && /open\.stl/.test(w) && !/good\.stl/.test(w), detail: w }; });
+await test('mesh', 'painted 3MF refuses broken numbers', () => { try { core.paint3MF({ pos: Float32Array.from([0, 0, NaN, 1, 0, 0, 0, 1, 0]), idx: Uint32Array.from([0, 1, 2]), tri: new Uint8Array(1), colors: ['#ff0000'] }); return false; } catch (e) { return { pass: true, detail: e.message }; } });
+await test('mesh', 'plate 3MF refuses a bad index', () => { try { core.plate3MF([{ name: 'a', color: '#ff0000', mesh: tri([0, 0, 0, 1, 0, 0, 0, 1, 0], [0, 1, 9]) }]); return false; } catch (e) { return { pass: true, detail: e.message }; } });
 for (const [n, c] of [['union', 'return lib.M.union([lib.M.sphere(5,64), lib.M.cube([6,6,6]).translate([3,0,0])]);'],
   ['subtract', 'return lib.M.cube([20,20,5]).subtract(lib.M.cylinder(10,3,3,64).translate([10,10,-2]));'],
   ['intersect', 'return lib.M.cube([10,10,10],true).intersect(lib.M.sphere(6.5,64));'],
@@ -143,6 +146,53 @@ const tracker = core.installTracker(wasm);
 // every solid the engine makes during fn is listed; whatever is still alive afterwards was leaked
 const leaks = fn => { tracker.start(); try { fn(); } catch { } return tracker.free(); };
 const meshOf = m => core.meshArrays(m);
+// ---------- multi-colour: real characters built by the app's own template and geometry code ----------
+{
+  const S = await imp('nx-scene.js'); const { makeGeom } = await imp('nx-geom.js');
+  const libM = core.makeLib(wasm, { text: () => { throw new Error('no text in tests'); } });
+  const G = makeGeom(wasm, libM, { design: (code, P, part) => core.runCode(code, P, libM, part) });
+  const opt = { flatCut: 1.5, height: 0, maxTris: 2e6 };
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nexora-mc-'));
+  for (const sp of ['panda', 'bear', 'fox']) {
+    const project = S.newProject(sp); S.buildTemplate(project, 'character', { species: sp, ...(S.SPECIES_COLORS?.[sp] || {}) });
+    let parts = [];
+    await test('multicolour', sp + ': every colour part is a clean closed solid', () => {
+      parts = G.colourParts(project, opt).map(p => ({ color: p.color, mesh: core.meshArrays(p.m) }));
+      const bad = parts.filter(p => !core.meshCheck(p.mesh).ok);
+      return { pass: parts.length >= 2 && !bad.length, detail: parts.length + ' colours' + (bad.length ? ', not clean: ' + bad.map(b => b.color).join(' ') : '') };
+    });
+    let ps = null;
+    await test('multicolour', sp + ': painted solid is one clean piece with every colour on it', () => {
+      ps = G.paintedSolid(project, opt); const r = core.meshCheck(ps); const used = new Set(ps.tri);
+      return { pass: r.ok && r.components === 1 && used.size === ps.colors.length, detail: `${r.components} piece(s), ${used.size}/${ps.colors.length} colours used, ${ps.slivers} empty slivers dropped` };
+    });
+    if (slicer && ps) {
+      const f3 = path.join(dir, sp + '-paint.3mf'); fs.writeFileSync(f3, core.zip(core.paint3MF(ps, { title: sp }).files));
+      await test('multicolour', sp + ': PrusaSlicer reads the painted 3MF as one manifold part', () => {
+        const info = execFileSync(slicer, ['--info', f3], { encoding: 'utf8' });
+        return { pass: /manifold = yes/.test(info) && /number_of_parts =\s+1\b/.test(info), detail: (info.match(/number_of_parts =\s+\d+/) || ['?'])[0] };
+      });
+      await test('multicolour', sp + ': sliced with ' + ps.colors.length + ' filaments, the G-code uses every colour', () => {
+        const g = f3 + '.gcode'; execFileSync(slicer, ['--load', path.join(ROOT, 'tests', 'prusa-multicolour.ini'), '--export-gcode', '--output', g, f3], { stdio: 'ignore' });
+        const tools = new Set((fs.readFileSync(g, 'utf8').match(/^T\d+/gm) || []));
+        return { pass: tools.size === ps.colors.length, detail: 'filaments used: ' + [...tools].sort().join(' ') + ' (wipe tower off)' };
+      });
+      await test('multicolour', sp + ': PrusaSlicer reads every per-colour STL as manifold', () => {
+        const files = parts.map((p, i) => { const f = path.join(dir, `${sp}-${i + 1}.stl`); fs.writeFileSync(f, core.toSTL(p.mesh)); return f; });
+        const bad = files.filter(f => !/manifold = yes/.test(execFileSync(slicer, ['--info', f], { encoding: 'utf8' })));
+        return { pass: !bad.length, detail: files.length + ' files, ' + bad.length + ' not manifold' };
+      });
+    }
+  }
+  await test('remesh', 'volume report is honest for overlapping parts (panda, 27 parts)', () => {
+    const project = S.newProject('v'); S.buildTemplate(project, 'character', { species: 'panda', ...(S.SPECIES_COLORS?.panda || {}) });
+    const it = G.printSolid(project, { flatCut: 0, height: 0, maxTris: 2e6 }); const truth = it.solid.volume();
+    const P = [], I = []; let off = 0; for (const x of it.items) { const m = core.meshArrays(x.m); P.push(...m.pos); for (const i of m.idx) I.push(i + off); off += m.pos.length / 3; }
+    const r = PR.voxelRemesh(wasm, Float32Array.from(P), Uint32Array.from(I), { cell: 1 });
+    const errBefore = Math.abs(r.check.volumeIn - truth) / truth * 100, errAfter = Math.abs(r.volume - truth) / truth * 100;
+    return { pass: errBefore < 2 && errAfter < 2 && Math.abs(r.check.volumeChangePct) < 2, detail: `true ${truth.toFixed(0)} mm³, reported before ${r.check.volumeIn.toFixed(0)}, after ${r.volume.toFixed(0)} (${r.check.volumeChangePct}%)` };
+  });
+}
 await test('remesh', 'leak detector catches a solid left alive', () => { const n = leaks(() => wasm.Manifold.cube([1, 1, 1])); return { pass: n === 1, detail: n + ' caught' }; });
 const single = meshOf(wasm.Manifold.sphere(10, 64)), multi = meshOf(wasm.Manifold.union([wasm.Manifold.cube([10, 10, 10]), wasm.Manifold.cube([10, 10, 10]).translate([20, 0, 0])]));
 for (const [label, m] of [['one piece', single], ['two pieces', multi]]) {
@@ -168,7 +218,7 @@ CI(keepAlive);
 
 // ---------- report ----------
 const failed = rows.filter(r => !r.pass);
-const report = { app: 'NEXORA 3D STUDIO', version: 'v17j.2', when: new Date().toISOString(), node: process.version, total: rows.length, passed: rows.length - failed.length, failed: failed.length, rows };
+const report = { app: 'NEXORA 3D STUDIO', version: 'v17k', when: new Date().toISOString(), node: process.version, total: rows.length, passed: rows.length - failed.length, failed: failed.length, rows };
 fs.writeFileSync(path.join(ROOT, 'tests', 'report.json'), JSON.stringify(report, null, 2));
 const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
 fs.writeFileSync(path.join(ROOT, 'tests', 'report.html'), `<!DOCTYPE html><meta charset="utf-8"><title>NEXORA tests</title>

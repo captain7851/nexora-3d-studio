@@ -348,13 +348,19 @@ export function makeGeom(wasm, lib, opts = {}) {
     const parts = colourParts(project, opt);
     const del = m => { try { if (m && !m.isDeleted?.()) m.delete(); } catch (e) { } };
     const ids = new Map(); const tagged = parts.map((p, i) => { const o = p.m.asOriginal(); ids.set(o.originalID(), i); if (o !== p.m) del(p.m); return o; });
-    const all = tagged.length === 1 ? tagged[0] : Manifold.union(tagged);
+    let all = tagged.length === 1 ? tagged[0] : Manifold.union(tagged);
+    // v17k: the union can leave empty sliver shells (volume about 0) where colour parts met; PrusaSlicer counted
+    // each as a part. They are dropped; every real piece keeps its triangles and their colours.
+    let slivers = 0;
+    { const pcs = all.decompose(); const keep = pcs.filter(p => Math.abs(p.volume()) >= 0.5);
+      if (keep.length && keep.length < pcs.length) { slivers = pcs.length - keep.length; const c = Manifold.compose(keep); del(all); all = c; }
+      pcs.forEach(del); }
     const mesh = all.getMesh(); const np = mesh.numProp, vp = mesh.vertProperties, n = vp.length / np;
     const pos = new Float32Array(n * 3); for (let i = 0; i < n; i++) { pos[i * 3] = vp[i * np]; pos[i * 3 + 1] = vp[i * np + 1]; pos[i * 3 + 2] = vp[i * np + 2]; }
     const idx = Uint32Array.from(mesh.triVerts); const nt = idx.length / 3; const tri = new Uint8Array(nt);
     const ri = mesh.runIndex, ro = mesh.runOriginalID;
     if (ri && ro) for (let r = 0; r < ro.length; r++) { const c = ids.get(ro[r]) ?? 0; for (let t = ri[r] / 3; t < ri[r + 1] / 3; t++) tri[t] = c; }
-    const out = { pos, idx, tri, colors: parts.map(p => p.color), names: parts.map(p => p.names), genus: all.genus?.(), volume: all.volume() };
+    const out = { pos, idx, tri, colors: parts.map(p => p.color), names: parts.map(p => p.names), genus: all.genus?.(), volume: all.volume(), slivers };
     if (tagged.length > 1) tagged.forEach(del); del(all);
     return out;
   }

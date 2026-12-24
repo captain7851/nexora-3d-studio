@@ -183,13 +183,10 @@ export function splitForBed(wasm, solid, bed, opt = {}) {
 // thicken: for an open sheet with no inside at all, keep everything closer than thicken/2 to the surface instead.
 // v17j.2: how much the remesh changed the shape. Size and volume before and after, and how far the new surface
 // strays from the old one (sampled on up to 20,000 new corners). Details thinner than about one cell can vanish.
-function remeshCheck(pos, idx, lo, hi, P, volOut, cell, tr, hit, idxOut) {
-  let vin = 0;
-  for (let t = 0; t < idx.length; t += 3) {
-    const a = idx[t] * 3, b = idx[t + 1] * 3, c = idx[t + 2] * 3;
-    vin += (pos[a] * (pos[b + 1] * pos[c + 2] - pos[b + 2] * pos[c + 1]) - pos[a + 1] * (pos[b] * pos[c + 2] - pos[b + 2] * pos[c]) + pos[a + 2] * (pos[b] * pos[c + 1] - pos[b + 1] * pos[c])) / 6;
-  }
-  vin = Math.abs(vin);
+function remeshCheck(pos, idx, lo, hi, P, volOut, cell, tr, hit, idxOut, insideVol) {
+  // v17k: "before" volume = the cells the remesher itself found inside the old surface, so parts that overlap are
+  // counted once (adding up each part's own volume counted every overlap twice and showed a false loss)
+  const vin = insideVol;
   const lo2 = [Infinity, Infinity, Infinity], hi2 = [-Infinity, -Infinity, -Infinity];
   for (let i = 0; i < P.length; i += 3) for (let k = 0; k < 3; k++) { lo2[k] = Math.min(lo2[k], P[i + k]); hi2[k] = Math.max(hi2[k], P[i + k]); }
   const sizeIn = hi.map((v, k) => v - lo[k]), sizeOut = hi2.map((v, k) => v - lo2[k]);
@@ -205,14 +202,14 @@ function remeshCheck(pos, idx, lo, hi, P, volOut, cell, tr, hit, idxOut) {
   }
   const pct = (a, b) => (b > 0 ? Math.round(((a - b) / b) * 1000) / 10 : 0);
   return {
-    sizeIn, sizeOut, sizeChangePct: sizeOut.map((v, k) => pct(v, sizeIn[k])), volumeIn: vin, volumeOut: volOut, volumeChangePct: pct(volOut, vin),
+    sizeIn, sizeOut, sizeChangePct: sizeOut.map((v, k) => pct(v, sizeIn[k])), volumeIn: vin || null, volumeOut: volOut, volumeChangePct: vin ? pct(volOut, vin) : null,
     maxDeviation: Math.max(maxDev, lost), meanDeviation: n ? sum / n : 0, lostDepth: lost, detailLimit: cell, lostDetail: Math.max(maxDev, lost) > cell * 1.5,
   };
 }
 export function remeshSummary(c) {
   if (!c) return '';
   const f = v => (Math.round(v * 100) / 100).toString();
-  return `Shape check: size ${c.sizeOut.map(f).join(' × ')} mm (was ${c.sizeIn.map(f).join(' × ')}), volume ${c.volumeChangePct > 0 ? '+' : ''}${c.volumeChangePct}%, surface moved ${f(c.meanDeviation)} mm on average and ${f(c.maxDeviation)} mm at most.` + (c.lostDetail ? ' Some details were smoothed away: use a smaller detail size if they matter.' : '');
+  return `Shape check: size ${c.sizeOut.map(f).join(' × ')} mm (was ${c.sizeIn.map(f).join(' × ')}), ${c.volumeChangePct == null ? 'volume not compared (open sheet)' : 'volume ' + (c.volumeChangePct > 0 ? '+' : '') + c.volumeChangePct + '%'}, surface moved ${f(c.meanDeviation)} mm on average and ${f(c.maxDeviation)} mm at most.` + (c.lostDetail ? ' Some details were smoothed away: use a smaller detail size if they matter.' : '');
 }
 export function voxelRemesh(wasm, pos, idx, opt = {}) {
   const nt = idx.length / 3; if (nt < 1) throw new Error('there are no triangles to remesh');
@@ -287,7 +284,7 @@ export function voxelRemesh(wasm, pos, idx, opt = {}) {
     const g = m.getMesh(); const np = g.numProp, nv = g.vertProperties.length / np, P = new Float32Array(nv * 3);
     for (let i = 0; i < nv; i++) { P[i * 3] = g.vertProperties[i * np]; P[i * 3 + 1] = g.vertProperties[i * np + 1]; P[i * 3 + 2] = g.vertProperties[i * np + 2]; }
     const out = { pos: P, idx: Uint32Array.from(g.triVerts), cell, coarse, sheet, parts: kept.length, volume: m.volume(), dims: D };
-    out.check = remeshCheck(pos, idx, lo, hi, P, out.volume, cell, tr, hit, out.idx);
+    out.check = remeshCheck(pos, idx, lo, hi, P, out.volume, cell, tr, hit, out.idx, sheet ? 0 : inside * cell * cell * cell);
     // one closed solid per colour: the shape cut along the borders between colours, so the pieces fit together exactly
     if (lab) {
       out.labelled = [];

@@ -538,6 +538,14 @@ export function exportWarning(mesh) {
   if (r.duplicateFaces) bits.push(r.duplicateFaces + ' triangles appear twice');
   return bits.length ? 'Saved, but ' + bits.join('; ') + '. A slicer may print it wrongly: try Repair first.' : '';
 }
+// v17k: one line for several files (colour parts, pieces). Broken geometry stops the export (assertExportable);
+// open, flipped or flat geometry in any file is named here so the user hears about it.
+export function exportWarnings(list) {
+  const bad = [];
+  for (const it of list) { const w = exportWarning(it.mesh); if (w) bad.push('“' + it.name + '”: ' + w.replace(/^Saved, but /, '').replace(/\. A slicer may print it wrongly: try Repair first\.$/, '')); }
+  if (!bad.length) return '';
+  return 'Saved, but ' + bad.length + ' of ' + list.length + ' file' + (list.length > 1 ? 's have' : ' has') + ' problems a slicer may not like: ' + bad.slice(0, 4).join('; ') + (bad.length > 4 ? '; and ' + (bad.length - 4) + ' more' : '') + '. Try Repair first.';
+}
 export function toSTL(mesh, name = 'model') {
   mesh = exportMesh(mesh, assertExportable(mesh));
   const { pos, idx } = mesh; const nt = idx.length / 3;
@@ -579,6 +587,7 @@ export function to3MF(mesh, name = 'model') {
 // parts: [{ name, color: '#rrggbb', mesh: { pos, idx } }], opt: { title, bed: [x, y, z] }
 export function plate3MF(parts, opt = {}) {
   if (!parts.length) throw new Error('Nothing to put on the plate.');
+  for (const p of parts) assertExportable(p.mesh); // v17k
   const bed = opt.bed || [256, 256, 256];
   const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
   for (const p of parts) for (let i = 0; i < p.mesh.pos.length; i += 3) for (let k = 0; k < 3; k++) { const v = p.mesh.pos[i + k]; if (v < lo[k]) lo[k] = v; if (v > hi[k]) hi[k] = v; }
@@ -613,6 +622,7 @@ export function plate3MF(parts, opt = {}) {
 // Filament 1 = "4", 2 = "8", 3 = "0C", 4 = "1C", 5 = "2C" …; the filament colours go into the project settings too.
 export const paintCode = n => n === 0 ? '4' : n === 1 ? '8' : (n - 2).toString(16).toUpperCase() + 'C';
 export function paint3MF(ps, opt = {}) {
+  assertExportable(ps); // v17k
   const bed = opt.bed || [256, 256, 256]; const P = ps.pos, I = ps.idx;
   const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
   for (let i = 0; i < P.length; i += 3) for (let k = 0; k < 3; k++) { const v = P[i + k]; if (v < lo[k]) lo[k] = v; if (v > hi[k]) hi[k] = v; }
