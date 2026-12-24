@@ -1,0 +1,41 @@
+{
+  "id": "moon-lantern",
+  "name": "Moon phase lantern",
+  "prompt": "moon lantern",
+  "template": "moon-lantern",
+  "target": {
+    "x": 100,
+    "y": 100,
+    "z": 120
+  },
+  "expect": {
+    "pieces": 1,
+    "colours": 1,
+    "supportsAllowed": false
+  },
+  "features": [
+    "hollow with a closed floor and open top",
+    "9 moon phases 10 mm across pressed 0.8 mm into the front (the 1.2 mm wall left there glows brighter)",
+    "about 30 sparkle-star windows cut through, tops sloping 56\u00b0 or more",
+    "an LED tealight (39 mm x 40 mm) fits inside on the floor",
+    "walls at least 1.2 mm (design 2.0 mm)"
+  ],
+  "deviations": [
+    "First test: round moon-phase windows needed supports (their tops are nearly flat). The phases are now pressed into the wall instead of cut through, and the star windows have steep tops; the change was made because of the test, not before it."
+  ],
+  "common": {
+    "profile": "FDM, PLA, 0.4 mm nozzle, 0.2 mm layers (tests/prusa-test.ini)",
+    "tolerance": "max(0.3 mm, 1%) per measured axis",
+    "thresholds": {
+      "minWall": 1.2,
+      "fineDetail": 0.8,
+      "clearance": [
+        0.4,
+        0.6
+      ],
+      "overhangDeg": 45,
+      "bridgeMm": 10,
+      "remeshVolumePct": 2
+    }
+  }
+}

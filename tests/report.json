@@ -1,10 +1,10 @@
 {
   "app": "NEXORA 3D STUDIO",
   "version": "v17k",
-  "when": "2026-12-24T16:33:04.126Z",
+  "when": "2026-12-24T18:40:04.534Z",
   "node": "v22.23.5",
-  "total": 71,
-  "passed": 71,
+  "total": 74,
+  "passed": 74,
   "failed": 0,
   "rows": [
     {
@@ -19,14 +19,14 @@
       "name": "cube runs",
       "pass": true,
       "detail": "12 triangles",
-      "ms": 10
+      "ms": 9
     },
     {
       "group": "sandbox",
       "name": "warp runs (needs WebAssembly)",
       "pass": true,
       "detail": "12 triangles",
-      "ms": 3
+      "ms": 4
     },
     {
       "group": "sandbox",
@@ -165,8 +165,8 @@
       "group": "parser",
       "name": "all built-in presets pass the check",
       "pass": true,
-      "detail": "15 presets, 0 refused",
-      "ms": 25
+      "detail": "19 presets, 0 refused",
+      "ms": 53
     },
     {
       "group": "mesh",
@@ -180,7 +180,7 @@
       "name": "NaN refused on export",
       "pass": true,
       "detail": "The model has broken geometry (1 invalid numbers), so the file was not made. Try Repair first.",
-      "ms": 1
+      "ms": 4
     },
     {
       "group": "mesh",
@@ -222,7 +222,7 @@
       "name": "collapsed triangle left out of the STL",
       "pass": true,
       "detail": "12 triangles written",
-      "ms": 0
+      "ms": 1
     },
     {
       "group": "mesh",
@@ -271,28 +271,28 @@
       "name": "union gives a clean closed solid",
       "pass": true,
       "detail": "{\"tris\":2020,\"verts\":1012,\"badIndex\":0,\"nonFinite\":0,\"degenerate\":0,\"collapsed\":0,\"duplicateFaces\":0,\"flipped\":0,\"openEdges\":0,\"nonManifoldEdges\":0,\"components\":1,\"ok\":true}",
-      "ms": 39
+      "ms": 51
     },
     {
       "group": "boolean",
       "name": "subtract gives a clean closed solid",
       "pass": true,
       "detail": "{\"tris\":272,\"verts\":136,\"badIndex\":0,\"nonFinite\":0,\"degenerate\":0,\"collapsed\":0,\"duplicateFaces\":0,\"flipped\":0,\"openEdges\":0,\"nonManifoldEdges\":0,\"components\":1,\"ok\":true}",
-      "ms": 19
+      "ms": 24
     },
     {
       "group": "boolean",
       "name": "intersect gives a clean closed solid",
       "pass": true,
       "detail": "{\"tris\":1364,\"verts\":684,\"badIndex\":0,\"nonFinite\":0,\"degenerate\":0,\"collapsed\":0,\"duplicateFaces\":0,\"flipped\":0,\"openEdges\":0,\"nonManifoldEdges\":0,\"components\":1,\"ok\":true}",
-      "ms": 26
+      "ms": 47
     },
     {
       "group": "boolean",
       "name": "hull gives a clean closed solid",
       "pass": true,
       "detail": "{\"tris\":624,\"verts\":314,\"badIndex\":0,\"nonFinite\":0,\"degenerate\":0,\"collapsed\":0,\"duplicateFaces\":0,\"flipped\":0,\"openEdges\":0,\"nonManifoldEdges\":0,\"components\":1,\"ok\":true}",
-      "ms": 6
+      "ms": 12
     },
     {
       "group": "files",
@@ -327,140 +327,161 @@
       "name": "PrusaSlicer reads sample.stl as one closed solid of the right size",
       "pass": true,
       "detail": "manifold, 30 x 20 x 10 mm",
-      "ms": 64
+      "ms": 92
     },
     {
       "group": "slicer",
       "name": "PrusaSlicer slices sample.stl to G-code",
       "pass": true,
       "detail": "771 KB G-code",
-      "ms": 445
+      "ms": 735
     },
     {
       "group": "slicer",
       "name": "PrusaSlicer reads sample.3mf as one closed solid of the right size",
       "pass": true,
       "detail": "manifold, 30 x 20 x 10 mm",
-      "ms": 46
+      "ms": 53
     },
     {
       "group": "slicer",
       "name": "PrusaSlicer slices sample.3mf to G-code",
       "pass": true,
       "detail": "771 KB G-code",
-      "ms": 392
+      "ms": 609
     },
     {
       "group": "multicolour",
       "name": "panda: every colour part is a clean closed solid",
       "pass": true,
       "detail": "7 colours",
-      "ms": 1111
+      "ms": 1341
     },
     {
       "group": "multicolour",
       "name": "panda: painted solid is one clean piece with every colour on it",
       "pass": true,
-      "detail": "1 piece(s), 7/7 colours used, 32 empty slivers dropped",
-      "ms": 1591
+      "detail": "1 piece(s), 7/7 colours used, 29 empty slivers dropped",
+      "ms": 1688
     },
     {
       "group": "multicolour",
       "name": "panda: PrusaSlicer reads the painted 3MF as one manifold part",
       "pass": true,
       "detail": "number_of_parts =  1",
-      "ms": 338
+      "ms": 105
     },
     {
       "group": "multicolour",
       "name": "panda: sliced with 7 filaments, the G-code uses every colour",
       "pass": true,
       "detail": "filaments used: T0 T1 T2 T3 T4 T5 T6 (wipe tower off)",
-      "ms": 17093
+      "ms": 27931
     },
     {
       "group": "multicolour",
       "name": "panda: PrusaSlicer reads every per-colour STL as manifold",
       "pass": true,
       "detail": "7 files, 0 not manifold",
-      "ms": 570
+      "ms": 464
     },
     {
       "group": "multicolour",
       "name": "bear: every colour part is a clean closed solid",
       "pass": true,
       "detail": "7 colours",
-      "ms": 907
+      "ms": 1164
     },
     {
       "group": "multicolour",
       "name": "bear: painted solid is one clean piece with every colour on it",
       "pass": true,
-      "detail": "1 piece(s), 7/7 colours used, 21 empty slivers dropped",
-      "ms": 1228
+      "detail": "1 piece(s), 7/7 colours used, 25 empty slivers dropped",
+      "ms": 1684
     },
     {
       "group": "multicolour",
       "name": "bear: PrusaSlicer reads the painted 3MF as one manifold part",
       "pass": true,
       "detail": "number_of_parts =  1",
-      "ms": 106
+      "ms": 105
     },
     {
       "group": "multicolour",
       "name": "bear: sliced with 7 filaments, the G-code uses every colour",
       "pass": true,
       "detail": "filaments used: T0 T1 T2 T3 T4 T5 T6 (wipe tower off)",
-      "ms": 14151
+      "ms": 30153
     },
     {
       "group": "multicolour",
       "name": "bear: PrusaSlicer reads every per-colour STL as manifold",
       "pass": true,
       "detail": "7 files, 0 not manifold",
-      "ms": 538
+      "ms": 537
     },
     {
       "group": "multicolour",
       "name": "fox: every colour part is a clean closed solid",
       "pass": true,
       "detail": "7 colours",
-      "ms": 892
+      "ms": 1859
     },
     {
       "group": "multicolour",
       "name": "fox: painted solid is one clean piece with every colour on it",
       "pass": true,
-      "detail": "1 piece(s), 7/7 colours used, 19 empty slivers dropped",
-      "ms": 1157
+      "detail": "1 piece(s), 7/7 colours used, 11 empty slivers dropped",
+      "ms": 2806
     },
     {
       "group": "multicolour",
       "name": "fox: PrusaSlicer reads the painted 3MF as one manifold part",
       "pass": true,
       "detail": "number_of_parts =  1",
-      "ms": 146
+      "ms": 109
     },
     {
       "group": "multicolour",
       "name": "fox: sliced with 7 filaments, the G-code uses every colour",
       "pass": true,
       "detail": "filaments used: T0 T1 T2 T3 T4 T5 T6 (wipe tower off)",
-      "ms": 16538
+      "ms": 39257
     },
     {
       "group": "multicolour",
       "name": "fox: PrusaSlicer reads every per-colour STL as manifold",
       "pass": true,
       "detail": "7 files, 0 not manifold",
-      "ms": 547
+      "ms": 753
     },
     {
       "group": "remesh",
       "name": "volume report is honest for overlapping parts (panda, 27 parts)",
       "pass": true,
-      "detail": "true 156930 mm³, reported before 156910, after 156523 (-0.2%)",
-      "ms": 2556
+      "detail": "true 159825 mm³, reported before 159785, after 159400 (-0.2%)",
+      "ms": 2704
+    },
+    {
+      "group": "mesh",
+      "name": "wall check still catches a real 0.6 mm wall",
+      "pass": true,
+      "detail": "{\"slices\":20,\"thin\":19,\"veryThin\":19,\"thinFloors\":0,\"worst\":{\"lost\":74.21423885546119,\"axis\":\"height\",\"at\":26.25}}",
+      "ms": 70
+    },
+    {
+      "group": "mesh",
+      "name": "a pointed tip is not called a thin wall, a 2 mm wall passes",
+      "pass": true,
+      "detail": "cone {\"slices\":13,\"thin\":0,\"veryThin\":0,\"thinFloors\":0,\"worst\":null,\"tips\":2}, cup {\"slices\":20,\"thin\":0,\"veryThin\":0,\"thinFloors\":0,\"worst\":null}",
+      "ms": 84
+    },
+    {
+      "group": "mesh",
+      "name": "sliver triangle repaired without opening the mesh",
+      "pass": true,
+      "detail": "before {\"tris\":14,\"verts\":9,\"badIndex\":0,\"nonFinite\":0,\"degenerate\":1,\"collapsed\":0,\"duplicateFaces\":0,\"flipped\":0,\"openEdges\":0,\"nonManifoldEdges\":0,\"components\":1,\"ok\":false} after {\"tris\":14,\"verts\":9,\"badIndex\":0,\"nonFinite\":0,\"degenerate\":0,\"collapsed\":0,\"duplicateFaces\":0,\"flipped\":0,\"openEdges\":0,\"nonManifoldEdges\":0,\"components\":1,\"ok\":true}",
+      "ms": 1
     },
     {
       "group": "remesh",
@@ -473,36 +494,36 @@
       "group": "remesh",
       "name": "remesh 100 times without memory growth (one piece)",
       "pass": true,
-      "detail": "0 solids left alive after 100 runs; engine memory 357.5 MB after 10 runs, 357.5 MB after 100",
-      "ms": 7877
+      "detail": "0 solids left alive after 100 runs; engine memory 429.0 MB after 10 runs, 429.0 MB after 100",
+      "ms": 7785
     },
     {
       "group": "remesh",
       "name": "remesh 100 times without memory growth (two pieces)",
       "pass": true,
-      "detail": "0 solids left alive after 100 runs; engine memory 357.5 MB after 10 runs, 357.5 MB after 100",
-      "ms": 3639
+      "detail": "0 solids left alive after 100 runs; engine memory 429.0 MB after 10 runs, 429.0 MB after 100",
+      "ms": 3209
     },
     {
       "group": "remesh",
       "name": "shape report: size within 1 cell, volume within 5%",
       "pass": true,
       "detail": "Shape check: size 20 × 20 × 20 mm (was 20 × 20 × 20), volume -0.2%, surface moved 0 mm on average and 0.03 mm at most.",
-      "ms": 467
+      "ms": 670
     },
     {
       "group": "remesh",
       "name": "thin detail loss is reported",
       "pass": true,
       "detail": "Shape check: size 20 × 20 × 20.13 mm (was 20 × 20 × 28), volume +0.4%, surface moved 0.02 mm on average and 7.91 mm at most. Some details were smoothed away: use a smaller detail size if they matter.",
-      "ms": 115
+      "ms": 185
     },
     {
       "group": "remesh",
       "name": "a failure still frees memory",
       "pass": true,
       "detail": "20 refused as expected, 0 solids left alive",
-      "ms": 8
+      "ms": 10
     }
   ]
 }

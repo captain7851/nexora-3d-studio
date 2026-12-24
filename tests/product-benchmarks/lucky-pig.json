@@ -1,0 +1,41 @@
+{
+  "id": "lucky-pig",
+  "name": "Lucky pig",
+  "prompt": "lucky pig 60 mm tall",
+  "template": "character (pig) with a four-leaf clover",
+  "target": {
+    "x": null,
+    "y": null,
+    "z": 60
+  },
+  "expect": {
+    "pieces": 1,
+    "colours": null,
+    "supportsAllowed": true
+  },
+  "features": [
+    "eyes, ears, snout, legs and body clearly shaped",
+    "holds a four-leaf clover",
+    "stands on a flat base cut",
+    "no floating shells or accidental holes"
+  ],
+  "deviations": [
+    "A character's footprint follows its pose, so only the height (60 mm) is fixed; the 70 x 55 mm footprint suggested in review would distort the figure.",
+    "Figures with arms and a head overhang: supports are expected and allowed."
+  ],
+  "common": {
+    "profile": "FDM, PLA, 0.4 mm nozzle, 0.2 mm layers (tests/prusa-test.ini)",
+    "tolerance": "max(0.3 mm, 1%) per measured axis",
+    "thresholds": {
+      "minWall": 1.2,
+      "fineDetail": 0.8,
+      "clearance": [
+        0.4,
+        0.6
+      ],
+      "overhangDeg": 45,
+      "bridgeMm": 10,
+      "remeshVolumePct": 2
+    }
+  }
+}

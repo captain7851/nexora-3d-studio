@@ -193,6 +193,17 @@ const meshOf = m => core.meshArrays(m);
     return { pass: errBefore < 2 && errAfter < 2 && Math.abs(r.check.volumeChangePct) < 2, detail: `true ${truth.toFixed(0)} mm³, reported before ${r.check.volumeIn.toFixed(0)}, after ${r.volume.toFixed(0)} (${r.check.volumeChangePct}%)` };
   });
 }
+await test('mesh', 'wall check still catches a real 0.6 mm wall', () => { const cup = wasm.Manifold.cylinder(30, 20, 20, 96).subtract(wasm.Manifold.cylinder(30, 19.4, 19.4, 96).translate([0, 0, 2])); const r = core.wallCheck(cup, 1.2); return { pass: r.thin > 0 && r.veryThin > 0, detail: JSON.stringify(r) }; });
+await test('mesh', 'a pointed tip is not called a thin wall, a 2 mm wall passes', () => { const cone = wasm.Manifold.cylinder(20, 8, 0, 64); const cup = wasm.Manifold.cylinder(30, 20, 20, 96).subtract(wasm.Manifold.cylinder(30, 18, 18, 96).translate([0, 0, 2])); const a = core.wallCheck(cone, 1.2), b = core.wallCheck(cup, 1.2); return { pass: a.thin === 0 && a.tips > 0 && b.thin === 0, detail: 'cone ' + JSON.stringify(a) + ', cup ' + JSON.stringify(b) }; });
+await test('mesh', 'sliver triangle repaired without opening the mesh', () => {
+  const m = core.meshArrays(wasm.Manifold.cube([10, 10, 10])); const pos = Array.from(m.pos), idx = Array.from(m.idx);
+  // split one edge of one triangle with a new corner in its middle and make a zero-area sliver there
+  const [a, b, c] = idx.slice(0, 3); const mid = pos.length / 3; for (let k = 0; k < 3; k++) pos.push((pos[a * 3 + k] + pos[b * 3 + k]) / 2);
+  idx.splice(0, 3, a, mid, c, mid, b, c); idx.push(a, b, mid);
+  const bad = { pos: Float32Array.from(pos), idx: Uint32Array.from(idx) }; const before = core.meshCheck(bad);
+  const fx = core.fixSlivers(bad.pos, bad.idx); const after = core.meshCheck({ pos: bad.pos, idx: fx.idx });
+  return { pass: before.degenerate === 1 && fx.fixed === 1 && after.ok, detail: 'before ' + JSON.stringify(before) + ' after ' + JSON.stringify(after) };
+});
 await test('remesh', 'leak detector catches a solid left alive', () => { const n = leaks(() => wasm.Manifold.cube([1, 1, 1])); return { pass: n === 1, detail: n + ' caught' }; });
 const single = meshOf(wasm.Manifold.sphere(10, 64)), multi = meshOf(wasm.Manifold.union([wasm.Manifold.cube([10, 10, 10]), wasm.Manifold.cube([10, 10, 10]).translate([20, 0, 0])]));
 for (const [label, m] of [['one piece', single], ['two pieces', multi]]) {

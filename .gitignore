@@ -1,0 +1,2 @@
+tests/product-benchmark-out/**/*.gcode
+__pycache__/

@@ -1,0 +1,38 @@
+{
+  "_how": "A PERSON fills in shape (0-25), detailVisual (0-12) and appearance (0-5) for each product after looking at tests/product-benchmark-out/<id>/view-*.png (or the real print). Leave null until then. 'aiNotes' are Claude's first look, not a human review, and do not count.",
+  "ladybug": {
+    "shape": null,
+    "detailVisual": null,
+    "appearance": null,
+    "reviewer": null,
+    "aiNotes": "Clearly a ladybug: red domed shell, 7 black spots, wing line, black head, white eyes with pupils, two antennae. Rim slot visible underneath."
+  },
+  "moon-lantern": {
+    "shape": null,
+    "detailVisual": null,
+    "appearance": null,
+    "reviewer": null,
+    "aiNotes": "Lantern with a row of 9 moon phases (pressed in) and star windows; reads as a lantern. Comes out in the app's default pink; ivory or white would glow better."
+  },
+  "flexi-axolotl": {
+    "shape": null,
+    "detailVisual": null,
+    "appearance": null,
+    "reviewer": null,
+    "aiNotes": "Reads as an axolotl from above (gills, eyes, legs, long tail, 5 jointed pieces). Flat 8 mm body, typical of flexi toys; less shaped from the side."
+  },
+  "plant-label": {
+    "shape": null,
+    "detailVisual": null,
+    "appearance": null,
+    "reviewer": null,
+    "aiNotes": "Clean stake label; the name 'Basil' is clear in the second colour."
+  },
+  "lucky-pig": {
+    "shape": null,
+    "detailVisual": null,
+    "appearance": null,
+    "reviewer": null,
+    "aiNotes": "Cute pig with ears, snout, eyes, legs; holds a clear four-leaf clover. Sits on a flat cut base."
+  }
+}

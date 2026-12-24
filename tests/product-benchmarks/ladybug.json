@@ -1,0 +1,40 @@
+{
+  "id": "ladybug",
+  "name": "Ladybug glass marker",
+  "prompt": "ladybug glass marker",
+  "template": "ladybug-glass-marker",
+  "target": {
+    "x": 35,
+    "y": 30,
+    "z": 25
+  },
+  "expect": {
+    "pieces": 1,
+    "colours": 4,
+    "supportsAllowed": false
+  },
+  "features": [
+    "domed red shell with 7 raised spots (0.8 mm proud) and a 0.9 mm wing line",
+    "black head, white eyes with black pupils, 2 antennae",
+    "slot under the shell fits a glass rim up to 3.0 mm and is 3.4 mm wide"
+  ],
+  "deviations": [
+    "The 20 mm disco ball is a bought mirror ball, not printed, so the target size is for the printed ladybug only (35 x 30 x 25 mm without the ball).",
+    "4 colour groups: the pupils are their own group (#151111) so they win the overlap with the white eyes; in the slicer give them the same black filament as the head, so it prints with 3 filaments."
+  ],
+  "common": {
+    "profile": "FDM, PLA, 0.4 mm nozzle, 0.2 mm layers (tests/prusa-test.ini)",
+    "tolerance": "max(0.3 mm, 1%) per measured axis",
+    "thresholds": {
+      "minWall": 1.2,
+      "fineDetail": 0.8,
+      "clearance": [
+        0.4,
+        0.6
+      ],
+      "overhangDeg": 45,
+      "bridgeMm": 10,
+      "remeshVolumePct": 2
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "id": "plant-label",
+  "name": "Plant label stake",
+  "prompt": "plant label with the name Basil",
+  "template": "plant-label",
+  "target": {
+    "x": 100,
+    "y": 20,
+    "z": 2
+  },
+  "expect": {
+    "pieces": 1,
+    "colours": 2,
+    "supportsAllowed": false
+  },
+  "features": [
+    "pointed stake for soil",
+    "plant name inlaid flush in a second colour, 0.8 mm deep, so the label stays 2 mm thick",
+    "letter strokes at least 0.8 mm"
+  ],
+  "deviations": [
+    "Letters are inlaid flush (0.8 mm deep) instead of raised, so the label keeps the 2 mm target thickness."
+  ],
+  "common": {
+    "profile": "FDM, PLA, 0.4 mm nozzle, 0.2 mm layers (tests/prusa-test.ini)",
+    "tolerance": "max(0.3 mm, 1%) per measured axis",
+    "thresholds": {
+      "minWall": 1.2,
+      "fineDetail": 0.8,
+      "clearance": [
+        0.4,
+        0.6
+      ],
+      "overhangDeg": 45,
+      "bridgeMm": 10,
+      "remeshVolumePct": 2
+    }
+  }
+}

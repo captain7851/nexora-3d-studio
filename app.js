@@ -670,10 +670,14 @@ function addCharacter(params, prompt, method = 'Procedural character template') 
 }
 function addPreset(id, prompt, after, stay) {
   const p = PRESETS.find(x => x.id === id); if (!p) return;
-  const o = S.makeObject('design', { name: p.name, material: S.material('matte', '#f4a7c0'), geo: { presetId: p.id, code: p.code, params: S.clone(p.params), summary: p.summary, print: p.print, source: 'template' } });
+  const geo = k => ({ presetId: p.id, code: p.code, params: S.clone(p.params), summary: p.summary, print: p.print, source: 'template', ...(k != null ? { part: k } : {}) });
+  // v17k.1: a template with colour parts becomes a group with one coloured design per part (like the agent route)
+  const multi = Array.isArray(p.colours) && p.colours.length > 1;
+  const o = multi ? S.makeObject('group', { name: p.name }) : S.makeObject('design', { name: p.name, material: S.material('matte', '#f4a7c0'), geo: geo(null) });
+  const kids = multi ? p.colours.map(([nm, col], k) => S.makeObject('design', { name: nm, parent: o.id, material: S.material('matte', col), geo: geo(k) })) : [];
   o.transform.p = [placeX(), 0, 0];
   busy('Building ' + p.name + '…');
-  setTimeout(() => { change('Add ' + p.name, () => project.objects.push(o)); busy(''); select(o.id); frame([nodes.get(o.id)]); logPrompt(prompt, 'Procedural product template', p.name); if (!stay) showTab('model'); if (after) try { after(o); } catch (e) { console.error(e); } }, 30);
+  setTimeout(() => { change('Add ' + p.name, () => project.objects.push(o, ...kids)); busy(''); select(o.id); frame([nodes.get(o.id)]); logPrompt(prompt, 'Procedural product template', p.name); if (!stay) showTab('model'); if (after) try { after(o, kids); } catch (e) { console.error(e); } }, 30);
 }
 
 // ---------- AI Create ----------
@@ -1013,9 +1017,20 @@ function agMic() {
   if (agRec) { agRec.stop(); return; }
   const r = new SR(); r.lang = ag.lang; r.interimResults = true; r.continuous = true; let final = '';
   r.onresult = e => { let interim = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const t = e.results[i][0].transcript; if (e.results[i].isFinal) final += t + ' '; else interim += t; } if ($('agIn')) $('agIn').value = (final + interim).trim(); };
-  r.onerror = e => { ag.msg = e.error === 'not-allowed' ? 'The microphone was not allowed. Allow it in the address bar and press Speak again.' : 'Listening stopped: ' + e.error; };
+  // v17k.1: clear reasons for each failure, and a way that always works on Windows (Win + H types what you say)
+  const inFrame = (() => { try { return window.top !== window; } catch { return true; } })();
+  const WINH = ' Another way that works everywhere on Windows: click in the box above and press Win + H; Windows types what you say (Urdu too, after adding it in Windows settings). On a phone, use the microphone key on the keyboard.';
+  r.onerror = e => {
+    ag.msg = e.error === 'not-allowed' || e.error === 'service-not-allowed'
+      ? (window.claude || inFrame ? 'The microphone is blocked inside the Claude preview (this frame is not allowed to use it, so no permission box can appear). Speak works when NEXORA runs on its own website.' : 'The microphone was not allowed. Click the lock or microphone icon in the address bar, allow the microphone, and press Speak again.') + WINH
+      : e.error === 'audio-capture' ? 'No microphone was found. Plug one in or check that Windows can hear it.' + WINH
+      : e.error === 'network' ? 'Chrome sends speech to Google to turn it into text, and that needs internet. Check the connection and try again.' + WINH
+      : e.error === 'no-speech' ? 'Nothing was heard. Press Speak and talk a little louder or closer to the microphone.'
+      : e.error === 'language-not-supported' ? 'This browser cannot listen in this language. Pick another language below, or use Win + H.' : 'Listening stopped: ' + e.error + '.' + WINH;
+  };
   r.onend = () => { agRec = null; ag.listening = false; const t = ($('agIn')?.value || final).trim(); renderAgent(); if (t) { $('agIn').value = ''; agTalk(t); } };
-  agRec = r; ag.listening = true; ag.msg = 'Listening… speak, then press Stop listening.'; renderAgent(); r.start();
+  agRec = r; ag.listening = true; ag.msg = 'Listening… speak, then press Stop listening.'; renderAgent();
+  try { r.start(); } catch (e) { agRec = null; ag.listening = false; ag.msg = 'Listening could not start: ' + errText(e) + WINH; renderAgent(); }
 }
 // 1. understand
 function agTalk(text) {
@@ -1188,7 +1203,9 @@ async function generateAI(text, hasRefs, force) {
 }
 async function generate(text) {
   const method = $('method').value; const hasRefs = (project.refs || []).length > 0;
-  if (method === 'ai') return generateAI(text, hasRefs);
+  // v17k.1: a request that a tested free template covers completely (every word understood, the same shape) is made
+  // by that template even on the AI route: instant, free, and checked for printing. Everything else still goes to AI.
+  if (method === 'ai') { const u0 = !hasRefs && text ? S.understand(text) : null; if (!(u0 && u0.kind && !u0.mismatch && !(u0.unknown || []).length)) return generateAI(text, hasRefs); generate.viaTemplate = true; } else generate.viaTemplate = false;
   if (method === 'photo3d' || (method === 'auto' && hasRefs)) return photoTo3D(text, 'depth');
   if (method === 'photoplan') return photoPlan(text);
   if (['puff', 'cutout', 'relief', 'litho'].includes(method)) return photoTo3D(text, method);
@@ -1201,10 +1218,13 @@ async function generate(text) {
     v15Clear('New: ' + text.slice(0, 30));
     if (u.kind === 'character') {
       const g = addCharacter(u.params, text);
+      // v17k.1: "60 mm tall" means the printed figure: with only this model in the project, the print height is set too
+      // (the flat base cut would otherwise take 1.5 mm off). The print height is exact after the cut.
+      if (u.understood.some(t => / mm tall$/.test(t)) && project.objects.filter(o => !o.parent).length === 1) { project.settings.printHeight = u.params.height; try { syncPrintSettings(); } catch (e) { } }
       say('genMsg', `${g.name} made from ${project.objects.filter(o => o.parent === g.id).length} real, editable parts. Method: procedural character template (free, runs in your browser). Change proportions and colours in the Model tab, or ask for changes below.`, 'ok');
     } else {
-      addPreset(u.preset, text, o => { const w = o.geo.params.find(x => x.id === 'word'); if (w && u.word) { change('Text: ' + u.word, () => { w.value = u.word.slice(0, 16); }); } }, true);
-      say('genMsg', 'Made from the product template “' + PRESETS.find(p => p.id === u.preset).name + '”' + (u.word ? ' with the text “' + u.word + '”' : '') + '. Method: procedural product template. Sizes are in the Model tab.', 'ok');
+      addPreset(u.preset, text, (o, kids) => { const ds = kids && kids.length ? kids : [o]; const ws = ds.map(d => d.geo?.params?.find(x => x.id === 'word')).filter(Boolean); if (ws.length && u.word) { change('Text: ' + u.word, () => { ws.forEach(w => { w.value = u.word.slice(0, 16); }); }); } }, true);
+      say('genMsg', 'Made from the product template “' + PRESETS.find(p => p.id === u.preset).name + '”' + (u.word ? ' with the text “' + u.word + '”' : '') + '. Method: procedural product template. Sizes are in the Model tab.' + (generate.viaTemplate ? ' (A free tested template covers this request, so no AI service was needed.)' : ''), 'ok');
     }
     return;
   }
@@ -5411,7 +5431,37 @@ async function start() {
   window.claude?.use?.('downloads')?.then(d => { downloads = d; }).catch(() => { });
   // v17h: the test hook shows no keys. Settings objects are seen through a cover that hides every key and token.
   const hideKeys = (obj, names) => new Proxy(obj, { get: (t, k) => names.includes(k) ? (t[k] ? '(hidden)' : '') : t[k], set: (t, k, v) => { if (names.includes(k)) return true; t[k] = v; return true; }, ownKeys: t => Reflect.ownKeys(t).filter(k => !names.includes(k)), getOwnPropertyDescriptor: (t, k) => names.includes(k) ? undefined : Reflect.getOwnPropertyDescriptor(t, k) });
-  window.NEXORA = { mem: () => memStats(), get project() { return project; }, get wasm() { return wasm; }, PS, geoW, pwa, setupPWA, get printState() { return printState; }, engine: { tracked: f => tracked(f), get restarting() { return engineRestarting; }, isTrap, get mb() { return engineMB(); }, recycleMB: RECYCLE_MB }, printOpts, generate, runEdit, select, runPrintCheck, hist, nodes, saveLocal, loadProject,
+  // v17k.1: hook for tests/product-benchmark.py. It measures exactly what the print check and exports build; it
+// changes nothing in the project. Files come back as base64 so the test can open them in a real slicer.
+const b64u8 = u8 => { let t = ''; for (let i = 0; i < u8.length; i += 0x8000) t += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(t); };
+async function benchMeasure() {
+  await engineReady();
+  const opt = printOpts();
+  return tracked(() => {
+    const { solid } = G.printSolid(project, opt);
+    const mesh = core.meshArrays(solid); const b = solid.boundingBox();
+    const report = core.analyse(mesh, { bed: bed(), wall: core.wallCheck(solid, 1.2) });
+    const fine = core.wallCheck(solid, 0.8);
+    const pcs = solid.decompose().map(p => ({ m: p, b: p.boundingBox(), v: p.volume() })).sort((a, c) => a.b.min[0] - c.b.min[0]);
+    const gaps = []; for (let i = 0; i + 1 < pcs.length; i++) gaps.push(+pcs[i].m.minGap(pcs[i + 1].m, 5).toFixed(3));
+    const parts = G.colourParts(project, opt).map(c => ({ color: c.color, names: c.names, mesh: core.meshArrays(c.m) }));
+    let painted = null; try { painted = G.paintedSolid(project, opt); } catch (e) { painted = { error: errText(e) }; }
+    return {
+      size: [0, 1, 2].map(k => b.max[k] - b.min[k]), check: core.meshCheck(mesh), report: { checks: report.checks.map(c => ({ id: c.id, ok: c.ok, warn: !!c.warn, detail: c.detail })), baseArea: report.baseArea, overPct: report.overPct, grams: report.grams, volume: report.volume, score: report.score },
+      wall12: report.checks.find(c => c.id === 'wall') ? core.wallCheck(solid, 1.2) : null, wall08: fine,
+      pieces: pcs.map(p => ({ size: [0, 1, 2].map(k => +(p.b.max[k] - p.b.min[k]).toFixed(2)), volume: +p.v.toFixed(1) })), gaps,
+      colours: parts.map(p => ({ color: p.color, names: p.names.slice(0, 8), check: core.meshCheck(p.mesh) })),
+      painted: painted && !painted.error ? { colours: painted.colors.length, slivers: painted.slivers, check: core.meshCheck(painted), used: new Set(painted.tri).size } : painted,
+      files: {
+        stl: b64u8(core.toSTL(mesh, 'model')), tmf: b64u8(core.to3MF(mesh, 'model')),
+        paint: painted && !painted.error ? b64u8(core.zip(core.paint3MF(painted, { title: project.name, bed: bed() }).files)) : null,
+        colours: parts.map(p => ({ color: p.color, stl: b64u8(core.toSTL(p.mesh, p.color)) })),
+      },
+    };
+  });
+}
+async function benchReset() { loadProject(S.newProject(), S.newId('p')); await new Promise(r => setTimeout(r, 300)); }
+window.NEXORA = { mem: () => memStats(), bench: { measure: benchMeasure, reset: benchReset, generate: t => generate(t), msg: () => $('genMsg')?.textContent || '' }, get project() { return project; }, get wasm() { return wasm; }, PS, geoW, pwa, setupPWA, get printState() { return printState; }, engine: { tracked: f => tracked(f), get restarting() { return engineRestarting; }, isTrap, get mb() { return engineMB(); }, recycleMB: RECYCLE_MB }, printOpts, generate, runEdit, select, runPrintCheck, hist, nodes, saveLocal, loadProject,
     v2: { setMode, get mode() { return mode; }, get em() { return em; }, editSelect, setSelMode, editOp, addCurve, addMod, bakeMods, toEditable, repairObject, repairAllMeshes, curvePointOp, get curveEdit() { return curveEdit; }, set curveEdit(v) { curveEdit = v; drawCurveHandles(); }, pickAt, sculptBegin, sculptDabAt, sculptEnd, get stroke() { return stroke; }, bk, setTexture, exportParts, overlay, pivot, pivotDrag, pivotMove, gizmo, camera, frame, geometryFor, buildErrors, addDetail },
     v14: { ais: hideKeys(ais, ['hfToken', 'falKey']), GEN, aisMake, aisPaint, aisBuild, glbTriangles, renderAIStudio, selectionGLB }, v15: { ag: hideKeys(ag, ['key']), AG, agTalk, agBuild, agWire, renderAgent, agCodeSafe, planPrompt, scriptPrompt }, v17h: { DS, TRUSTED_CODE }, v17: { viewer, stageSet, stageHide, setViewMode, renderAssets, vpStatsShow, hybridAdd, HYBRID, aiCleanup, etsyPack, packPhotos, validateListing, acc, accRun, accOne, accReport, ACC },
     v13: { mc, MC, AI, motionFromVideo, motionRigOf, skinCharacter, skinKids, skinBonesFor, quickTheme, claudeTheme, themeParts, svc: hideKeys(svc, ['key']), svcCall, renderSvc, svcHost },

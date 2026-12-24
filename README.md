@@ -1,4 +1,4 @@
-NEXORA 3D STUDIO v17k - complete source (all 88 files of the live artifact)
+NEXORA 3D STUDIO v17k.1 - complete source (all 88 files of the live artifact)
 
 Everything the live app uses is in this ZIP: NEXORA's own code, the vendor libraries (three.js, Manifold WASM,
 cannon-es, OCCT CAD reader, ONNX Runtime, TensorFlow.js) with their licences, the in-browser AI model weights
@@ -54,6 +54,22 @@ Changes in v17k (Stage 1: reliable exports, honest claims, memory):
    80% of the page's limit. The shape cache now has a size limit (96, 192 or 384 MB by quality mode): before, each
    remesh + undo kept about 9 MB until 500 entries piled up. Remesh volume report now counts overlapping parts once.
 Tests: node tests/run-tests.mjs (71 tests) and python tests/browser-stress.py (memory in a real browser).
+
+Changes in v17k.1 (Stage 2: the 5-product benchmark ChatGPT specified):
+- New free templates: ladybug glass marker, moon phase lantern, flexi axolotl (print-in-place, 4 captured joints),
+  plant label with an inlaid name; characters can hold a four-leaf clover ("lucky pig"). The prompts now find them.
+- A request that a tested free template covers completely is made by it even on the AI route (instant and free).
+- Fixes found by the benchmark: the print step cut 1.5 mm off every model (now only round-bottomed ones; a 2 mm label
+  was coming out 0.5 mm); colours made inside a template were lost in exports; lathe() left a 0.3 mm ledge inside the
+  rim of vessels that narrow at the top, so slicers supported it from the floor; round windows needed supports;
+  sliver and zero-length-edge triangles are now repaired on export; the wall check treats pointed tips under the
+  0.8 mm detail rule instead of calling them thin walls; "60 mm tall" is now exact.
+- Speak: clear message when the Claude preview blocks the microphone, and Windows Win + H voice typing as the way
+  that works everywhere (NEXORA cannot start it; you press the keys).
+- tests/product-benchmark.py: each product typed as a prompt into the real app, then size, mesh, colours, STL/3MF
+  read-back, PrusaSlicer slicing (automatic supports, and strict 45° as information), multi-colour slicing,
+  mechanical checks (tests/product-mech.mjs) and review pictures. Result: all 5 pass all automated checks (58/58).
+  The 42 visual marks wait for a person (tests/product-visual-review.json). No physical print has been made.
 
 ## File map (for code review)
 

@@ -281,6 +281,7 @@ export const CHARACTER_PARAMS = [
   { id: 'eyes', label: 'Eye size', min: 0.6, max: 1.7, step: 0.01, value: 1, unit: '×' },
   { id: 'heart', label: 'Holding a heart', type: 'bool', value: true },
   { id: 'heartSize', label: 'Heart size', min: 0.5, max: 1.6, step: 0.01, value: 1, unit: '×' },
+  { id: 'clover', label: 'Holding a four-leaf clover (lucky)', type: 'bool', value: false },
   { id: 'ribbon', label: 'Ribbon round the neck', type: 'bool', value: true },
   { id: 'bow', label: 'Bow on the ribbon', type: 'bool', value: true },
   { id: 'tail', label: 'Tail', type: 'bool', value: true },
@@ -290,6 +291,7 @@ export const CHARACTER_PARAMS = [
   { id: 'eyeColor', label: 'Eye colour', type: 'color', value: '#1c1717' },
   { id: 'noseColor', label: 'Nose colour', type: 'color', value: '#3a2219' },
   { id: 'heartColor', label: 'Heart colour', type: 'color', value: '#d62839' },
+  { id: 'cloverColor', label: 'Clover colour', type: 'color', value: '#2e9e4f' },
   { id: 'ribbonColor', label: 'Ribbon colour', type: 'color', value: '#e8597e' },
   { id: 'finish', label: 'Body finish', type: 'select', options: Object.entries(MATERIALS).filter(([k]) => !['eye', 'glass', 'glow'].includes(k)).map(([k, v]) => [k, v.label]), value: 'plush' },
 ];
@@ -423,7 +425,7 @@ export function characterParts(P0) {
   }
   // arms reach forward to the heart
   const A = P.arms;
-  const heartOn = !!P.heart, hs = P.heartSize;
+  const heartOn = !!P.heart || !!P.clover, hs = P.heartSize; // v17k.1: the clover is held where the heart would be
   const heartC = [0, bodyC[1] + 2 * B, bodyR[2] + 6 * hs];
   for (const sgn of [-1, 1]) {
     const side = sgn < 0 ? 'left' : 'right';
@@ -454,7 +456,12 @@ export function characterParts(P0) {
     else if (sp === 'koala' || sp === 'frog') { /* no tail */ }
     else sphere('tail', 'Tail', [0, 14 * B, -bodyR[2] * 0.95], 1, sp === 'bunny' ? [9 * B, 9 * B, 8 * B] : [6.5 * B, 6.5 * B, 6 * B], sp === 'panda' ? pandaDark : fur);
   }
-  if (heartOn) add('heart', 'Heart', 'heart', { w: 30 * hs, d: 12 * hs }, heartC, { r: [-8, 0, 0], m: material('gloss', P.heartColor) });
+  if (P.clover) {
+    // four heart-shaped leaves round a centre, tips inwards, and a short stem: the lucky four-leaf clover
+    const cm = material('gloss', P.cloverColor || '#2e9e4f'); const w = 14 * hs, off = w * 0.5; const cz = heartC[2] + 3 * hs; // leaves apart and in front of the paws, so the four hearts read as a clover
+    for (let i = 0; i < 4; i++) { const a = 45 + i * 90, rad = a * Math.PI / 180; add('clover' + (i || ''), i ? 'Clover leaf ' + (i + 1) : 'Clover leaf', 'heart', { w, d: 5 * hs }, [heartC[0] - Math.sin(rad) * off, heartC[1] + Math.cos(rad) * off, cz], { r: [-8, 0, a], m: cm }); }
+    add('cloverstem', 'Clover stem', 'capsule', { r: 1.6 * hs, h: 12 * hs, seg: 24 }, [heartC[0] + 2.5 * hs, heartC[1] - 9 * hs, cz - 1], { r: [0, 0, -20], m: cm });
+  } else if (heartOn) add('heart', 'Heart', 'heart', { w: 30 * hs, d: 12 * hs }, heartC, { r: [-8, 0, 0], m: material('gloss', P.heartColor) });
   if (P.ribbon) {
     const neckY = bodyC[1] + bodyR[1] * 0.78; const nr = Math.max(bodyR[0], bodyR[2]) * 0.62;
     add('ribbon', 'Ribbon', 'torus', { R: nr, r: 2.6 * B, seg: low ? 10 : 64 }, [0, neckY, 1.4 * B], { r: [90, 0, 0], s: [bodyR[0] * 0.62 / nr * 1.02, bodyR[2] * 0.62 / nr * 1.08, 1], m: material('satin', P.ribbonColor) });
@@ -466,10 +473,10 @@ export function characterParts(P0) {
     }
   }
   // scale everything so the whole figure is P.height tall
-  let top = 0;
-  for (const p of parts) top = Math.max(top, partTop(p));
-  const k = P.height / top;
-  for (const p of parts) { p.p = p.p.map(v => v * k); p.geo = scaleGeo(p.geo, k); }
+  let top = -Infinity, bot = Infinity;
+  for (const p of parts) { top = Math.max(top, partTop(p)); bot = Math.min(bot, partBottom(p)); }
+  const k = P.height / (top - bot); // the whole figure, feet to ears, is P.height tall
+  for (const p of parts) { p.p = p.p.map(v => v * k); p.p[1] -= bot * k; p.geo = scaleGeo(p.geo, k); }
   return parts;
 }
 // scale the length fields of a shape (not its smoothness or counts)
@@ -478,12 +485,22 @@ export function scaleGeo(geo, k) {
   for (const f of ['r', 'rTop', 'h', 'R', 'w', 'd', 'outer', 'inner', 'x', 'y', 'z', 'round', 'size']) if (typeof g[f] === 'number') g[f] = Math.round(g[f] * k * 1000) / 1000;
   return g;
 }
-function partTop(p) {
-  // conservative top of a part from its local bounding box
-  const b = localBounds(p.type, p.geo);
-  const M = compose(p.p, p.r, p.s); let top = -Infinity;
-  for (const x of [b[0][0], b[1][0]]) for (const y of [b[0][1], b[1][1]]) for (const z of [b[0][2], b[1][2]]) top = Math.max(top, apply(M, [x, y, z])[1]);
-  return top;
+function partTop(p) { return partExtent(p, 1); }
+function partBottom(p) { return partExtent(p, -1); }
+// v17k.1: exact for round parts (sphere, capsule), so "60 mm tall" really is 60 mm; other shapes use their box corners
+function partExtent(p, dir) {
+  const M = compose(p.p, p.r, p.s); const o = apply(M, [0, 0, 0]);
+  const col = v => apply(M, v)[1] - o[1]; const row = [col([1, 0, 0]), col([0, 1, 0]), col([0, 0, 1])]; const len = Math.hypot(...row);
+  if (p.type === 'sphere' || p.type === 'icosphere') return o[1] + dir * p.geo.r * len;
+  if (p.type === 'capsule') { const h = (p.geo.h || 0) / 2; const e1 = o[1] + row[1] * h, e2 = o[1] - row[1] * h; return dir > 0 ? Math.max(e1, e2) + p.geo.r * len : Math.min(e1, e2) - p.geo.r * len; } // straight part along local y
+  if (p.type === 'cylinder' || p.type === 'cone') {
+    // two circles (bottom radius r at y = -h/2, top radius rTop at y = +h/2, in the local x-z plane)
+    const h = (p.geo.h || 0) / 2, ring = Math.hypot(row[0], row[2]); const ends = [[-h, p.geo.r ?? 0], [h, p.geo.rTop ?? p.geo.r ?? 0]];
+    const vals = ends.map(([y, r]) => o[1] + row[1] * y + dir * r * ring); return dir > 0 ? Math.max(...vals) : Math.min(...vals);
+  }
+  const b = localBounds(p.type, p.geo); let e = dir > 0 ? -Infinity : Infinity;
+  for (const x of [b[0][0], b[1][0]]) for (const y of [b[0][1], b[1][1]]) for (const z of [b[0][2], b[1][2]]) { const v = apply(M, [x, y, z])[1]; e = dir > 0 ? Math.max(e, v) : Math.min(e, v); }
+  return e;
 }
 export function localBounds(type, g) {
   switch (type) {
@@ -525,6 +542,10 @@ export function detachTemplate(project, gid) { const g = project.objects.find(o 
 // ---------- prompt understanding (local, no AI) ----------
 const SPECIES_WORDS = [[/\b(unicorn|unicorns)\b/, 'unicorn'], [/\b(teddy|bear|bears)\b/, 'bear'], [/\b(bunny|rabbit|bunnies|khargosh)\b/, 'bunny'], [/\b(cat|kitten|kitty|cats|billi)\b/, 'cat'], [/\bpanda\b/, 'panda'], [/\b(dog|puppy|doggy|doggo|pup|kutta)\b/, 'dog'], [/\b(fox|foxes|lomri)\b/, 'fox'], [/\b(pig|piggy|piglet)\b/, 'pig'], [/\b(mouse|mice|chuha)\b/, 'mouse'], [/\b(lion|lioness|sher)\b/, 'lion'], [/\bkoala\b/, 'koala'], [/\b(monkey|bandar)\b/, 'monkey'], [/\b(elephant|haathi|hathi)\b/, 'elephant'], [/\b(frog|froggy|toad|maindak)\b/, 'frog']];
 export const PRODUCT_WORDS = [
+  // v17k.1: the four benchmark products (checked before the general words below, so "moon lantern" is not the diamond one)
+  [/\b(lady ?bugs?|ladybirds?)( glass| drink| wine)? (markers?|charms?)\b|\b(glass|drink|wine) (markers?|charms?)\b/, 'ladybug-glass-marker'],
+  [/\bmoon( phases?)? lanterns?\b/, 'moon-lantern'], [/\baxolotls?\b/, 'flexi-axolotl'],
+  [/\b(plant|garden|herb|seedling) (labels?|markers?|stakes?|tags?)\b/, 'plant-label'],
   [/\bphone (stand|holder)\b/, 'heart-phone-stand'], [/\bvase\b/, 'twisted-heart-vase'], [/\b(tea ?light|candle holder)\b/, 'heart-tealight'],
   [/\b(ring dish|trinket dish|jewel(le)?ry dish|dish)\b/, 'heart-dish'], [/\bcookie cutter\b/, 'heart-cookie-cutter'], [/\b(planter|plant pot|flower pot)\b/, 'ribbed-planter'],
   [/\b(pen (cup|holder)|pencil (cup|holder))\b/, 'bear-pen-cup'], [/\bcoaster\b/, 'love-coaster'], [/\b(ornament|bow)\b/, 'bow-ornament'],
@@ -532,12 +553,12 @@ export const PRODUCT_WORDS = [
   [/\bkeycap\b/, 'mx-keycap'], [/\bfidget spinner\b/, 'fidget-spinner'], [/\b(display base|figure base|figure stand)\b/, 'figure-stand'],
 ];
 // the shape each product template has built in: a template is only used when the request asks for that shape (or for no other shape)
-export const PRESET_SHAPE = { 'heart-phone-stand': 'heart', 'twisted-heart-vase': 'heart', 'heart-tealight': 'heart', 'heart-dish': 'heart', 'heart-cookie-cutter': 'heart', 'bear-pen-cup': 'bear', 'love-coaster': 'heart', 'bow-ornament': 'bow', 'star-fridge-magnet': 'star', 'diamond-lantern': 'diamond', 'mx-keycap': 'heart', 'fidget-spinner': 'flower' };
+export const PRESET_SHAPE = { 'moon-lantern': 'moon', 'ladybug-glass-marker': 'ladybug', 'heart-phone-stand': 'heart', 'twisted-heart-vase': 'heart', 'heart-tealight': 'heart', 'heart-dish': 'heart', 'heart-cookie-cutter': 'heart', 'bear-pen-cup': 'bear', 'love-coaster': 'heart', 'bow-ornament': 'bow', 'star-fridge-magnet': 'star', 'diamond-lantern': 'diamond', 'mx-keycap': 'heart', 'fidget-spinner': 'flower' };
 const SHAPE_WORDS = ['heart', 'star', 'house', 'flower', 'moon', 'cloud', 'circle', 'round', 'square', 'hexagon', 'triangle', 'diamond', 'tree', 'christmas', 'snowflake', 'pumpkin', 'ghost', 'bat', 'skull', 'cat', 'dog', 'fox', 'bear', 'bunny', 'rabbit', 'frog', 'unicorn', 'dinosaur', 'dino', 'dragon', 'ladybug', 'bee', 'butterfly', 'shell', 'fish', 'whale', 'car', 'rocket', 'letter', 'number', 'bow', 'mushroom', 'cactus', 'leaf', 'paw', 'egg', 'crown', 'castle', 'owl', 'penguin', 'turtle', 'lion', 'elephant', 'panda', 'koala', 'monkey', 'pig', 'mouse'];
 // words the free templates understand; anything else in a request means a template would leave something out
 const KNOWN_WORDS = new Set(('a an the this that these my me i we you please make create build design generate give want need would like can could some one two three four five six seven eight nine ten of to for in on at by with and or but it its his her their its is are be very really super so too also just new small little tiny big large huge cute kawaii adorable sweet lovely pretty beautiful nice cool simple sitting standing tall high wide long short mm cm inch inches in size sized about around holding holds hold carrying eyes eye expressive head ears ear ribbon ribbons bow bows tie bowtie scarf neck heart hearts chubby round fat plump low poly lowpoly low-poly glossy shiny matte soft collectible vinyl toy finish no without tail figure figurine model 3d printable print printing printed stl file files gift valentine valentines valentine\'s day mothers mother\'s mother baby plush stuffed animal character style colour color colours colors coloured colored ' +
   'teddy bear bears bunny rabbit bunnies khargosh cat kitten kitty cats billi panda dog puppy doggy doggo pup kutta fox foxes lomri pig piggy piglet mouse mice chuha lion lioness sher koala monkey bandar elephant haathi hathi unicorn unicorns frog froggy toad maindak ' +
-  'phone stand holder vase tea tealight light candle ring dish trinket jewelry jewellery cookie cutter planter plant pot flower pen cup pencil coaster ornament name keychain key chain keyring tag fridge magnet lantern keycap fidget spinner display base says say saying reads text word written with shaped like ribbed that which twisted coquette love mx diamond star flower figure lamp cub cubs cheeky happy smiling smile funny chibi kid kids mini sleepy playful friendly fluffy fuzzy furry fur hair cuddly hug hugging loving waving wave realistic photoreal animated animate rigged rig bones skeleton texture textured uv joints legs arms body').split(/\s+/));
+  'lucky clover shamrock luck ladybug ladybird bug glass marker charm drink wine moon flexi articulated axolotl label labels stake marker markers garden herb herbs plant phone stand holder vase tea tealight light candle ring dish trinket jewelry jewellery cookie cutter planter plant pot flower pen cup pencil coaster ornament name keychain key chain keyring tag fridge magnet lantern keycap fidget spinner display base says say saying reads text word written with shaped like ribbed that which twisted coquette love mx diamond star flower figure lamp cub cubs cheeky happy smiling smile funny chibi kid kids mini sleepy playful friendly fluffy fuzzy furry fur hair cuddly hug hugging loving waving wave realistic photoreal animated animate rigged rig bones skeleton texture textured uv joints legs arms body').split(/\s+/));
 const STOP_LEFT = /^\d|^(x|×)$/;
 export function unknownWords(text, extraKnown = []) {
   const known = new Set([...KNOWN_WORDS, ...Object.keys(COLOR_WORDS).flatMap(c => c.split(' ')), ...extraKnown]);
@@ -581,6 +602,7 @@ export function understand(text) {
     out.understood.push(SPECIES_NAME[sp].toLowerCase());
     const fur = colorBefore(t, 'teddy|bear|bunny|rabbit|cat|kitten|kitty|panda|dog|puppy|fox|pig|piggy|piglet|mouse|lion|koala|monkey|elephant|unicorn|frog|fur'); if (fur && sp !== 'panda') { P.fur = fur; out.understood.push('main colour'); }
     P.heart = /\bheart/.test(t); if (P.heart) { out.understood.push('holding a heart'); const hc = colorBefore(t, 'hearts?'); if (hc) P.heartColor = hc; }
+    if (/\b(lucky|clover|shamrock|good luck)\b/.test(t)) { P.clover = true; out.understood.push('holding a four-leaf clover (lucky)'); }
     P.ribbon = /\b(ribbon|bow|bowtie|bow tie|scarf)\b/.test(t); P.bow = /\b(bow|bowtie|bow tie)\b/.test(t) || /\bribbon\b/.test(t);
     if (P.ribbon) { out.understood.push('ribbon' + (P.bow ? ' with a bow' : '')); const rc = colorBefore(t, 'ribbon|bow|bowtie|scarf'); if (rc) P.ribbonColor = rc; }
     const size = t.match(/(\d+(?:\.\d+)?)\s?(mm|cm|inch|inches|in)\b/);

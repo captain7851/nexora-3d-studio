@@ -1,6 +1,6 @@
 // NEXORA 3D STUDIO: turns scene objects into real solid geometry with manifold-3d.
 import { PRIMS, worldMatrix, isVisible, curvePoints, invert4, mul, compose, eulerFromY, NODE_KINDS } from './nx-scene.js';
-import { paramsFrom, meshArrays } from './core.js';
+import { paramsFrom, meshArrays, fixSlivers } from './core.js';
 import { isPosed, posedPositions } from './nx-rig.js';
 
 export function b64FromArray(arr) {
@@ -311,10 +311,14 @@ export function makeGeom(wasm, lib, opts = {}) {
   // drop specks and zero-size voids that unions of touching curves can leave behind
   function clean(m) { const ps = m.decompose(); if (ps.length < 2) return m; const keep = ps.filter(p => Math.abs(p.volume()) >= 1); return keep.length === ps.length ? m : keep.length ? Manifold.compose(keep) : m; }
   // scale to the wanted height, cut a flat base, centre on the bed: the same steps for the whole and for colour parts
+  // v17k.1: a model that already stands on a flat base (a plate, a dome, a vessel) is not cut: the cut used to take
+  // 1.5 mm off every model, which made a 2 mm plant label 0.5 mm and every product 1.5 mm short. Round-bottomed
+  // models (figures) are still cut flat. A set print height is now the height after the cut, exactly.
+  function hasFlatBase(whole, b0) { try { const s = whole.slice(b0.min[2] + 0.02); const a = s.area(); s.delete?.(); return a >= 25; } catch (e) { return false; } }
   function fitter(whole, opt) {
     const b0 = whole.boundingBox(); const h0 = b0.max[2] - b0.min[2];
-    const k = opt.height > 0 ? opt.height / h0 : 1;
-    const cut = Math.max(0, opt.flatCut || 0);
+    const cut = hasFlatBase(whole, b0) ? 0 : Math.max(0, opt.flatCut || 0);
+    const k = opt.height > 0 ? (opt.height + cut) / h0 : 1;
     const zCut = b0.min[2] * k + cut;
     const cx = (b0.min[0] + b0.max[0]) / 2 * k, cy = (b0.min[1] + b0.max[1]) / 2 * k;
     return m => { let r = k !== 1 ? m.scale([k, k, k]) : m; if (cut > 0) r = r.trimByPlane([0, 0, 1], zCut); return r.translate([-cx, -cy, -zCut]); };
@@ -357,9 +361,11 @@ export function makeGeom(wasm, lib, opts = {}) {
       pcs.forEach(del); }
     const mesh = all.getMesh(); const np = mesh.numProp, vp = mesh.vertProperties, n = vp.length / np;
     const pos = new Float32Array(n * 3); for (let i = 0; i < n; i++) { pos[i * 3] = vp[i * np]; pos[i * 3 + 1] = vp[i * np + 1]; pos[i * 3 + 2] = vp[i * np + 2]; }
-    const idx = Uint32Array.from(mesh.triVerts); const nt = idx.length / 3; const tri = new Uint8Array(nt);
+    let idx = Uint32Array.from(mesh.triVerts); const nt = idx.length / 3; let tri = new Uint8Array(nt);
     const ri = mesh.runIndex, ro = mesh.runOriginalID;
     if (ri && ro) for (let r = 0; r < ro.length; r++) { const c = ids.get(ro[r]) ?? 0; for (let t = ri[r] / 3; t < ri[r + 1] / 3; t++) tri[t] = c; }
+    // v17k.1: sliver triangles (area about 0) left by the union are repaired; each colour stays on its triangles
+    { const fx = fixSlivers(pos, idx, tri); if (fx.fixed) { idx = fx.idx; tri = fx.tri; } }
     const out = { pos, idx, tri, colors: parts.map(p => p.color), names: parts.map(p => p.names), genus: all.genus?.(), volume: all.volume(), slivers };
     if (tagged.length > 1) tagged.forEach(del); del(all);
     return out;

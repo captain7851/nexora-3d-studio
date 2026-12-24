@@ -1,0 +1,736 @@
+{
+  "app": "NEXORA 3D STUDIO",
+  "version": "v17k.1",
+  "when": "2026-12-24 23:50",
+  "slicer": "PrusaSlicer-2.7.2+UNKNOWN based on Slic3r (with GUI support)",
+  "pageErrors": [],
+  "products": [
+    {
+      "id": "ladybug",
+      "name": "Ladybug glass marker",
+      "prompt": "ladybug glass marker",
+      "made": true,
+      "route": "ai",
+      "message": "Made from the product template \u201cLadybug glass marker\u201d. Method: procedural product template. Sizes are in the Model tab. (A free tested template covers this request, so no AI service was needed.)",
+      "seconds": 4.8,
+      "size": [
+        35.05,
+        30.03,
+        25.05
+      ],
+      "pieces": 1,
+      "colours": [
+        "#d62839",
+        "#1c1717",
+        "#f7f5f0",
+        "#151111"
+      ],
+      "points": {
+        "dimensions": 10,
+        "geometry": 15,
+        "detailPrintable": 8,
+        "colours": 10,
+        "exports": 10,
+        "slicer": 5
+      },
+      "automated": 58,
+      "automatedMax": 58,
+      "human": {
+        "shape": null,
+        "detailVisual": null,
+        "appearance": null
+      },
+      "humanMax": 42,
+      "total": null,
+      "critical": [
+        {
+          "check": "Dimensions in tolerance",
+          "pass": true,
+          "detail": "x 35.05 (target 35 \u00b10.35) ok; y 30.03 (target 30 \u00b10.30) ok; z 25.05 (target 25 \u00b10.30) ok"
+        },
+        {
+          "check": "Clean closed mesh (no open, flipped, flat, duplicate or broken triangles)",
+          "pass": true,
+          "detail": "{\"openEdges\": 0, \"nonManifoldEdges\": 0, \"flipped\": 0, \"degenerate\": 0, \"duplicateFaces\": 0, \"nonFinite\": 0}"
+        },
+        {
+          "check": "Expected pieces (no fused joints, no floating shells)",
+          "pass": true,
+          "detail": "1 piece(s), expected 1"
+        },
+        {
+          "check": "Walls at least 1.2 mm, details at least 0.8 mm (layer-by-layer check)",
+          "pass": true,
+          "detail": "1.2 mm: 0 thin layer(s), 0 thin floor(s); 0.8 mm: 0 thin layer(s)"
+        },
+        {
+          "check": "Colour parts clean and as expected",
+          "pass": true,
+          "detail": "4 colour part(s), expected 4"
+        },
+        {
+          "check": "Painted 3MF uses every colour and slices with every filament",
+          "pass": true,
+          "detail": "painted colours used 4, slicer filaments ['T0', 'T1', 'T2', 'T3']"
+        },
+        {
+          "check": "STL and 3MF read back by PrusaSlicer: manifold, same size",
+          "pass": true,
+          "detail": "STL [35.046532, 30.027525, 25.049999] manifold=True; 3MF [35.0466, 30.027599, 25.049999] manifold=True"
+        },
+        {
+          "check": "Slices in PrusaSlicer without warnings",
+          "pass": true,
+          "detail": "28m 57s, 4.35 g PLA, warnings []"
+        },
+        {
+          "check": "Supports not needed (PrusaSlicer automatic supports)",
+          "pass": true,
+          "detail": "0 support block(s) in automatic mode; strict 45\u00b0 mode (information only): 107"
+        },
+        {
+          "check": "Mechanical check: 3.0 mm rim overlaps 0.00 mm\u00b3 (should be 0), 4.0 mm rim overlaps 88.4 mm\u00b3 (should be more than 0: the slot is narrower than 4 mm)",
+          "pass": true,
+          "detail": "3.0 mm rim overlaps 0.00 mm\u00b3 (should be 0), 4.0 mm rim overlaps 88.4 mm\u00b3 (should be more than 0: the slot is narrower than 4 mm)"
+        }
+      ],
+      "criticalPass": true,
+      "verdict": "Automated checks pass; human review pending",
+      "slicer": {
+        "available": true,
+        "model.stl": {
+          "manifold": true,
+          "size": [
+            35.046532,
+            30.027525,
+            25.049999
+          ],
+          "parts": 1
+        },
+        "model.3mf": {
+          "manifold": true,
+          "size": [
+            35.0466,
+            30.027599,
+            25.049999
+          ],
+          "parts": 1
+        },
+        "painted.3mf": {
+          "manifold": true,
+          "size": [
+            35.0466,
+            30.027596,
+            25.049999
+          ],
+          "parts": 1
+        },
+        "slice": {
+          "ok": true,
+          "warnings": [],
+          "supportLayers": 0,
+          "strict45Supports": 107,
+          "grams": 4.35,
+          "time": "28m 57s"
+        },
+        "multicolour": {
+          "ok": true,
+          "tools": [
+            "T0",
+            "T1",
+            "T2",
+            "T3"
+          ],
+          "note": "wipe tower off"
+        }
+      },
+      "physicalPrint": "unverified (no printer in this test)",
+      "deviations": [
+        "The 20 mm disco ball is a bought mirror ball, not printed, so the target size is for the printed ladybug only (35 x 30 x 25 mm without the ball).",
+        "4 colour groups: the pupils are their own group (#151111) so they win the overlap with the white eyes; in the slicer give them the same black filament as the head, so it prints with 3 filaments."
+      ],
+      "images": [
+        "product-benchmark-out/ladybug/view-1.png",
+        "product-benchmark-out/ladybug/view-2.png",
+        "product-benchmark-out/ladybug/view-3.png"
+      ]
+    },
+    {
+      "id": "moon-lantern",
+      "name": "Moon phase lantern",
+      "prompt": "moon lantern",
+      "made": true,
+      "route": "ai",
+      "message": "Made from the product template \u201cMoon phase lantern\u201d. Method: procedural product template. Sizes are in the Model tab. (A free tested template covers this request, so no AI service was needed.)",
+      "seconds": 4.5,
+      "size": [
+        100,
+        100,
+        120
+      ],
+      "pieces": 1,
+      "colours": [
+        "#f4a7c0"
+      ],
+      "points": {
+        "dimensions": 10,
+        "geometry": 15,
+        "detailPrintable": 8,
+        "colours": 10,
+        "exports": 10,
+        "slicer": 5
+      },
+      "automated": 58,
+      "automatedMax": 58,
+      "human": {
+        "shape": null,
+        "detailVisual": null,
+        "appearance": null
+      },
+      "humanMax": 42,
+      "total": null,
+      "critical": [
+        {
+          "check": "Dimensions in tolerance",
+          "pass": true,
+          "detail": "x 100.00 (target 100 \u00b11.00) ok; y 100.00 (target 100 \u00b11.00) ok; z 120.00 (target 120 \u00b11.20) ok"
+        },
+        {
+          "check": "Clean closed mesh (no open, flipped, flat, duplicate or broken triangles)",
+          "pass": true,
+          "detail": "{\"openEdges\": 0, \"nonManifoldEdges\": 0, \"flipped\": 0, \"degenerate\": 0, \"duplicateFaces\": 0, \"nonFinite\": 0}"
+        },
+        {
+          "check": "Expected pieces (no fused joints, no floating shells)",
+          "pass": true,
+          "detail": "1 piece(s), expected 1"
+        },
+        {
+          "check": "Walls at least 1.2 mm, details at least 0.8 mm (layer-by-layer check)",
+          "pass": true,
+          "detail": "1.2 mm: 0 thin layer(s), 0 thin floor(s); 0.8 mm: 0 thin layer(s)"
+        },
+        {
+          "check": "Colour parts clean and as expected",
+          "pass": true,
+          "detail": "1 colour part(s), expected 1"
+        },
+        {
+          "check": "STL and 3MF read back by PrusaSlicer: manifold, same size",
+          "pass": true,
+          "detail": "STL [100.0, 100.0, 120.0] manifold=True; 3MF [100.0, 100.0, 120.0] manifold=True"
+        },
+        {
+          "check": "Slices in PrusaSlicer without warnings",
+          "pass": true,
+          "detail": "8h 48m 36s, 97.32 g PLA, warnings []"
+        },
+        {
+          "check": "Supports not needed (PrusaSlicer automatic supports)",
+          "pass": true,
+          "detail": "0 support block(s) in automatic mode; strict 45\u00b0 mode (information only): 383"
+        },
+        {
+          "check": "Mechanical check: LED tealight overlaps 0.00 mm\u00b3 (should be 0); 30 star windows cut through (at least 20 expected)",
+          "pass": true,
+          "detail": "LED tealight overlaps 0.00 mm\u00b3 (should be 0); 30 star windows cut through (at least 20 expected)"
+        }
+      ],
+      "criticalPass": true,
+      "verdict": "Automated checks pass; human review pending",
+      "slicer": {
+        "available": true,
+        "model.stl": {
+          "manifold": true,
+          "size": [
+            100.0,
+            100.0,
+            120.0
+          ],
+          "parts": 1
+        },
+        "model.3mf": {
+          "manifold": true,
+          "size": [
+            100.0,
+            100.0,
+            120.0
+          ],
+          "parts": 1
+        },
+        "painted.3mf": {
+          "manifold": true,
+          "size": [
+            100.0,
+            100.0,
+            120.0
+          ],
+          "parts": 1
+        },
+        "slice": {
+          "ok": true,
+          "warnings": [],
+          "supportLayers": 0,
+          "strict45Supports": 383,
+          "grams": 97.32,
+          "time": "8h 48m 36s"
+        }
+      },
+      "physicalPrint": "unverified (no printer in this test)",
+      "deviations": [
+        "First test: round moon-phase windows needed supports (their tops are nearly flat). The phases are now pressed into the wall instead of cut through, and the star windows have steep tops; the change was made because of the test, not before it."
+      ],
+      "images": [
+        "product-benchmark-out/moon-lantern/view-1.png",
+        "product-benchmark-out/moon-lantern/view-2.png",
+        "product-benchmark-out/moon-lantern/view-3.png"
+      ]
+    },
+    {
+      "id": "flexi-axolotl",
+      "name": "Flexi axolotl",
+      "prompt": "flexi axolotl",
+      "made": true,
+      "route": "ai",
+      "message": "Made from the product template \u201cFlexi axolotl\u201d. Method: procedural product template. Sizes are in the Model tab. (A free tested template covers this request, so no AI service was needed.)",
+      "seconds": 3.4,
+      "size": [
+        120.01,
+        48.97,
+        10.1
+      ],
+      "pieces": 5,
+      "colours": [
+        "#f4a3b5",
+        "#e0567f",
+        "#1c1717"
+      ],
+      "points": {
+        "dimensions": 10,
+        "geometry": 15,
+        "detailPrintable": 8,
+        "colours": 10,
+        "exports": 10,
+        "slicer": 5
+      },
+      "automated": 58,
+      "automatedMax": 58,
+      "human": {
+        "shape": null,
+        "detailVisual": null,
+        "appearance": null
+      },
+      "humanMax": 42,
+      "total": null,
+      "critical": [
+        {
+          "check": "Dimensions in tolerance",
+          "pass": true,
+          "detail": "x 120.01 (target 120 \u00b11.20) ok"
+        },
+        {
+          "check": "Clean closed mesh (no open, flipped, flat, duplicate or broken triangles)",
+          "pass": true,
+          "detail": "{\"openEdges\": 0, \"nonManifoldEdges\": 0, \"flipped\": 0, \"degenerate\": 0, \"duplicateFaces\": 0, \"nonFinite\": 0}"
+        },
+        {
+          "check": "Expected pieces (no fused joints, no floating shells)",
+          "pass": true,
+          "detail": "5 piece(s), expected 5"
+        },
+        {
+          "check": "Joint clearances 0.4 to 0.6 mm",
+          "pass": true,
+          "detail": "gaps [0.499, 0.499, 0.499, 0.499]"
+        },
+        {
+          "check": "Walls at least 1.2 mm, details at least 0.8 mm (layer-by-layer check)",
+          "pass": true,
+          "detail": "1.2 mm: 0 thin layer(s), 0 thin floor(s); 0.8 mm: 0 thin layer(s)"
+        },
+        {
+          "check": "Colour parts clean and as expected",
+          "pass": true,
+          "detail": "3 colour part(s), expected 3"
+        },
+        {
+          "check": "Painted 3MF uses every colour and slices with every filament",
+          "pass": true,
+          "detail": "painted colours used 3, slicer filaments ['T0', 'T1', 'T2']"
+        },
+        {
+          "check": "STL and 3MF read back by PrusaSlicer: manifold, same size",
+          "pass": true,
+          "detail": "STL [120.010002, 48.966885, 10.1] manifold=True; 3MF [120.010002, 48.966801, 10.1] manifold=True"
+        },
+        {
+          "check": "Slices in PrusaSlicer without warnings",
+          "pass": true,
+          "detail": "1h 30m 5s, 13.52 g PLA, warnings []"
+        },
+        {
+          "check": "Supports not needed (PrusaSlicer automatic supports)",
+          "pass": true,
+          "detail": "0 support block(s) in automatic mode; strict 45\u00b0 mode (information only): 0"
+        },
+        {
+          "check": "Mechanical check: joints captured, bend \u00b110\u00b0 freely, gaps 0.4 to 0.6 mm",
+          "pass": true,
+          "detail": "[{\"joint\": 1, \"gap\": 0.499, \"captured\": true, \"bendPlus10\": 0, \"bendMinus10\": 0, \"pass\": true}, {\"joint\": 2, \"gap\": 0.499, \"captured\": true, \"bendPlus10\": 0, \"bendMinus10\": 0, \"pass\": true}, {\"joint\": 3, \"gap\": 0.499, \"captured\": true, \"bendPlus10\": 0, \"bendMinus10\": 0, \"pass\": true}, {\"joint\": 4, \""
+        }
+      ],
+      "criticalPass": true,
+      "verdict": "Automated checks pass; human review pending",
+      "slicer": {
+        "available": true,
+        "model.stl": {
+          "manifold": true,
+          "size": [
+            120.010002,
+            48.966885,
+            10.1
+          ],
+          "parts": 5
+        },
+        "model.3mf": {
+          "manifold": true,
+          "size": [
+            120.010002,
+            48.966801,
+            10.1
+          ],
+          "parts": 5
+        },
+        "painted.3mf": {
+          "manifold": true,
+          "size": [
+            120.010002,
+            48.966797,
+            10.1
+          ],
+          "parts": 5
+        },
+        "slice": {
+          "ok": true,
+          "warnings": [],
+          "supportLayers": 0,
+          "strict45Supports": 0,
+          "grams": 13.52,
+          "time": "1h 30m 5s"
+        },
+        "multicolour": {
+          "ok": true,
+          "tools": [
+            "T0",
+            "T1",
+            "T2"
+          ],
+          "note": "wipe tower off"
+        }
+      },
+      "physicalPrint": "unverified (no printer in this test)",
+      "deviations": [
+        "Only the length (120 mm) is fixed; the width comes from the gills (about 49 mm) and the thickness is 8 mm plus 2 mm eye domes."
+      ],
+      "images": [
+        "product-benchmark-out/flexi-axolotl/view-1.png",
+        "product-benchmark-out/flexi-axolotl/view-2.png",
+        "product-benchmark-out/flexi-axolotl/view-3.png"
+      ]
+    },
+    {
+      "id": "plant-label",
+      "name": "Plant label stake",
+      "prompt": "plant label with the name Basil",
+      "made": true,
+      "route": "ai",
+      "message": "Made from the product template \u201cPlant label stake\u201d with the text \u201cBasil\u201d. Method: procedural product template. Sizes are in the Model tab. (A free tested template covers this request, so no AI service was needed.)",
+      "seconds": 3.4,
+      "size": [
+        100,
+        20,
+        2
+      ],
+      "pieces": 1,
+      "colours": [
+        "#3f8f4a",
+        "#f4efe2"
+      ],
+      "points": {
+        "dimensions": 10,
+        "geometry": 15,
+        "detailPrintable": 8,
+        "colours": 10,
+        "exports": 10,
+        "slicer": 5
+      },
+      "automated": 58,
+      "automatedMax": 58,
+      "human": {
+        "shape": null,
+        "detailVisual": null,
+        "appearance": null
+      },
+      "humanMax": 42,
+      "total": null,
+      "critical": [
+        {
+          "check": "Dimensions in tolerance",
+          "pass": true,
+          "detail": "x 100.00 (target 100 \u00b11.00) ok; y 20.00 (target 20 \u00b10.30) ok; z 2.00 (target 2 \u00b10.30) ok"
+        },
+        {
+          "check": "Clean closed mesh (no open, flipped, flat, duplicate or broken triangles)",
+          "pass": true,
+          "detail": "{\"openEdges\": 0, \"nonManifoldEdges\": 0, \"flipped\": 0, \"degenerate\": 0, \"duplicateFaces\": 0, \"nonFinite\": 0}"
+        },
+        {
+          "check": "Expected pieces (no fused joints, no floating shells)",
+          "pass": true,
+          "detail": "1 piece(s), expected 1"
+        },
+        {
+          "check": "Walls at least 1.2 mm, details at least 0.8 mm (layer-by-layer check)",
+          "pass": true,
+          "detail": "1.2 mm: 0 thin layer(s), 0 thin floor(s); 0.8 mm: 0 thin layer(s)"
+        },
+        {
+          "check": "Colour parts clean and as expected",
+          "pass": true,
+          "detail": "2 colour part(s), expected 2"
+        },
+        {
+          "check": "Painted 3MF uses every colour and slices with every filament",
+          "pass": true,
+          "detail": "painted colours used 2, slicer filaments ['T0', 'T1']"
+        },
+        {
+          "check": "STL and 3MF read back by PrusaSlicer: manifold, same size",
+          "pass": true,
+          "detail": "STL [100.0, 20.0, 2.0] manifold=True; 3MF [100.0, 20.0, 2.0] manifold=True"
+        },
+        {
+          "check": "Slices in PrusaSlicer without warnings",
+          "pass": true,
+          "detail": "18m 45s, 2.63 g PLA, warnings []"
+        },
+        {
+          "check": "Supports not needed (PrusaSlicer automatic supports)",
+          "pass": true,
+          "detail": "0 support block(s) in automatic mode; strict 45\u00b0 mode (information only): 0"
+        }
+      ],
+      "criticalPass": true,
+      "verdict": "Automated checks pass; human review pending",
+      "slicer": {
+        "available": true,
+        "model.stl": {
+          "manifold": true,
+          "size": [
+            100.0,
+            20.0,
+            2.0
+          ],
+          "parts": 1
+        },
+        "model.3mf": {
+          "manifold": true,
+          "size": [
+            100.0,
+            20.0,
+            2.0
+          ],
+          "parts": 1
+        },
+        "painted.3mf": {
+          "manifold": true,
+          "size": [
+            100.0,
+            20.0,
+            2.0
+          ],
+          "parts": 1
+        },
+        "slice": {
+          "ok": true,
+          "warnings": [],
+          "supportLayers": 0,
+          "strict45Supports": 0,
+          "grams": 2.63,
+          "time": "18m 45s"
+        },
+        "multicolour": {
+          "ok": true,
+          "tools": [
+            "T0",
+            "T1"
+          ],
+          "note": "wipe tower off"
+        }
+      },
+      "physicalPrint": "unverified (no printer in this test)",
+      "deviations": [
+        "Letters are inlaid flush (0.8 mm deep) instead of raised, so the label keeps the 2 mm target thickness."
+      ],
+      "images": [
+        "product-benchmark-out/plant-label/view-1.png",
+        "product-benchmark-out/plant-label/view-2.png",
+        "product-benchmark-out/plant-label/view-3.png"
+      ]
+    },
+    {
+      "id": "lucky-pig",
+      "name": "Lucky pig",
+      "prompt": "lucky pig 60 mm tall",
+      "made": true,
+      "route": "ai",
+      "message": "Piglet made from 24 real, editable parts. Method: procedural character template (free, runs in your browser). Change proportions and colours in the Model tab, or ask for changes below.",
+      "seconds": 3.8,
+      "size": [
+        35.5,
+        41.55,
+        60.0
+      ],
+      "pieces": 1,
+      "colours": [
+        "#f8b4c2",
+        "#f28aa3",
+        "#2e9e4f",
+        "#1c1717",
+        "#c95f7c",
+        "#ffffff"
+      ],
+      "points": {
+        "dimensions": 10,
+        "geometry": 15,
+        "detailPrintable": 8,
+        "colours": 10,
+        "exports": 10,
+        "slicer": 5
+      },
+      "automated": 58,
+      "automatedMax": 58,
+      "human": {
+        "shape": null,
+        "detailVisual": null,
+        "appearance": null
+      },
+      "humanMax": 42,
+      "total": null,
+      "critical": [
+        {
+          "check": "Dimensions in tolerance",
+          "pass": true,
+          "detail": "z 60.00 (target 60 \u00b10.60) ok"
+        },
+        {
+          "check": "Clean closed mesh (no open, flipped, flat, duplicate or broken triangles)",
+          "pass": true,
+          "detail": "{\"openEdges\": 0, \"nonManifoldEdges\": 0, \"flipped\": 0, \"degenerate\": 0, \"duplicateFaces\": 0, \"nonFinite\": 0}"
+        },
+        {
+          "check": "Expected pieces (no fused joints, no floating shells)",
+          "pass": true,
+          "detail": "1 piece(s), expected 1"
+        },
+        {
+          "check": "Walls at least 1.2 mm, details at least 0.8 mm (layer-by-layer check)",
+          "pass": true,
+          "detail": "1.2 mm: 0 thin layer(s), 0 thin floor(s); 0.8 mm: 0 thin layer(s)"
+        },
+        {
+          "check": "Colour parts clean and as expected",
+          "pass": true,
+          "detail": "6 colour part(s), expected None"
+        },
+        {
+          "check": "Painted 3MF uses every colour and slices with every filament",
+          "pass": true,
+          "detail": "painted colours used 6, slicer filaments ['T0', 'T1', 'T2', 'T3', 'T4', 'T5']"
+        },
+        {
+          "check": "STL and 3MF read back by PrusaSlicer: manifold, same size",
+          "pass": true,
+          "detail": "STL [35.502151, 41.551239, 60.0] manifold=True; 3MF [35.502201, 41.551201, 60.0] manifold=True"
+        },
+        {
+          "check": "Slices in PrusaSlicer without warnings",
+          "pass": true,
+          "detail": "1h 42m 45s, 17.74 g PLA, warnings []"
+        },
+        {
+          "check": "Supports allowed (figure) (PrusaSlicer automatic supports)",
+          "pass": true,
+          "detail": "723 support block(s) in automatic mode; strict 45\u00b0 mode (information only): 733"
+        }
+      ],
+      "criticalPass": true,
+      "verdict": "Automated checks pass; human review pending",
+      "slicer": {
+        "available": true,
+        "model.stl": {
+          "manifold": true,
+          "size": [
+            35.502151,
+            41.551239,
+            60.0
+          ],
+          "parts": 1
+        },
+        "model.3mf": {
+          "manifold": true,
+          "size": [
+            35.502201,
+            41.551201,
+            60.0
+          ],
+          "parts": 1
+        },
+        "painted.3mf": {
+          "manifold": true,
+          "size": [
+            35.502197,
+            41.551201,
+            60.0
+          ],
+          "parts": 1
+        },
+        "slice": {
+          "ok": true,
+          "warnings": [],
+          "supportLayers": 723,
+          "strict45Supports": 733,
+          "grams": 17.74,
+          "time": "1h 42m 45s"
+        },
+        "multicolour": {
+          "ok": true,
+          "tools": [
+            "T0",
+            "T1",
+            "T2",
+            "T3",
+            "T4",
+            "T5"
+          ],
+          "note": "wipe tower off"
+        }
+      },
+      "physicalPrint": "unverified (no printer in this test)",
+      "deviations": [
+        "A character's footprint follows its pose, so only the height (60 mm) is fixed; the 70 x 55 mm footprint suggested in review would distort the figure.",
+        "Figures with arms and a head overhang: supports are expected and allowed."
+      ],
+      "images": [
+        "product-benchmark-out/lucky-pig/view-1.png",
+        "product-benchmark-out/lucky-pig/view-2.png",
+        "product-benchmark-out/lucky-pig/view-3.png"
+      ]
+    }
+  ],
+  "legend": {
+    "automated": "scored by this script (58 marks: dimensions 10, geometry 15, printable detail 8, colours 10, exports 10, slicer 5)",
+    "human": "shape 25, visual detail 12, appearance 5: from tests/product-visual-review.json, filled in by a person",
+    "physical": "never assumed"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "id": "flexi-axolotl",
+  "name": "Flexi axolotl",
+  "prompt": "flexi axolotl",
+  "template": "flexi-axolotl",
+  "target": {
+    "x": 120,
+    "y": null,
+    "z": null
+  },
+  "expect": {
+    "pieces": 5,
+    "colours": 3,
+    "supportsAllowed": false,
+    "jointGaps": 4
+  },
+  "features": [
+    "5 pieces joined by 4 captured ball joints, clearance 0.4 to 0.6 mm",
+    "each joint bends at least 10 degrees each way without parts touching",
+    "no joint can pull apart (ball held in its socket)",
+    "gills, legs, eyes, long tail"
+  ],
+  "deviations": [
+    "Only the length (120 mm) is fixed; the width comes from the gills (about 49 mm) and the thickness is 8 mm plus 2 mm eye domes."
+  ],
+  "common": {
+    "profile": "FDM, PLA, 0.4 mm nozzle, 0.2 mm layers (tests/prusa-test.ini)",
+    "tolerance": "max(0.3 mm, 1%) per measured axis",
+    "thresholds": {
+      "minWall": 1.2,
+      "fineDetail": 0.8,
+      "clearance": [
+        0.4,
+        0.6
+      ],
+      "overhangDeg": 45,
+      "bridgeMm": 10,
+      "remeshVolumePct": 2
+    }
+  }
+}

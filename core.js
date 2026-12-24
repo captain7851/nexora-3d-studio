@@ -86,10 +86,16 @@ export function makeLib(wasm, extra = {}) {
     const half = L.poly([[0, z0], ...outer, [0, zTop]]);
     if (o.solid) return M.revolve(half, segs);
     const solid = L.poly([...outer, ...outer.slice().reverse().map(([r, z]) => [-r, z])]);
-    const inner = solid.offset(-wall, 'Round', 2, 24);
-    const rTop = outer[outer.length - 1][0];
-    const cut = inner.intersect(CS.square([1e4, 1e4], false).translate([-5e3, z0 + base]))
-      .add(CS.square([5e3 + rTop - wall, wall + 12], false).translate([-5e3, zTop - wall - 1]));
+    // v17k.1: the cavity is the inside of a profile carried on past the rim along its last direction, so the inner
+    // wall runs straight out of the top. The old straight cut left a 0.3 mm ledge inside the rim of vessels that
+    // narrow at the top, and slicers put a ring of supports from the floor up to it.
+    const [ra, za] = outer[outer.length - 2], [rb, zb] = outer[outer.length - 1];
+    const dl = Math.hypot(rb - ra, zb - za) || 1, ext = wall * 3 + 2;
+    const rx = rb + (rb - ra) / dl * ext, zx = zb + (zb - za) / dl * ext;
+    const longer = [...outer, [Math.max(rx, wall + 0.5), zx], [Math.max(rx, wall + 0.5), zx + ext]];
+    const solidX = L.poly([...longer, ...longer.slice().reverse().map(([r, z]) => [-r, z])]);
+    const inner = solidX.offset(-wall, 'Round', 2, 24);
+    const cut = inner.intersect(CS.square([1e4, 1e4], false).translate([-5e3, z0 + base]));
     const ring = solid.subtract(cut).intersect(CS.square([1e4, 1e4], false).translate([0, -5e3]));
     return M.revolve(ring, segs);
   };
@@ -461,6 +467,9 @@ export function wallCheck(man, minWall = 1.2) {
       const tol = 2 + 0.02 * a;
       if (axis === 'height') {
         r.slices++;
+        // v17k.1: a layer under 10 mm² in all is the very top of a tip (an ear, a horn, a spike), not a wall. Tips only
+        // have to meet the 0.8 mm detail rule; every pointed top ends in a small dot, which is not a weak wall.
+        if (a < 10) { r.tips = (r.tips || 0) + 1; if (lost(0.8) > tol) { r.thin++; r.veryThin++; } continue; }
         const l1 = lost(minWall);
         if (l1 > tol) {
           r.thin++;
@@ -518,12 +527,50 @@ function assertExportable(mesh) {
   if (r.collapsed === r.tris) throw new Error('Every triangle of the model is flat, so there is nothing to print.');
   return r;
 }
+// v17k.1: a sliver triangle (three corners on one line, area about 0) is removed without opening the mesh: its middle
+// corner is put into the neighbour across its long edge, which is split in two. Colours (tri) follow the neighbour.
+export function fixSlivers(pos, idx, tri) {
+  const nt = idx.length / 3; if (!nt) return { idx, tri, fixed: 0 };
+  const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < pos.length; i++) { const k = i % 3; if (pos[i] < lo[k]) lo[k] = pos[i]; if (pos[i] > hi[k]) hi[k] = pos[i]; }
+  const diag = Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]); const lim = diag * diag * 1e-12;
+  const P = i => [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]];
+  // first, edges of zero length (two corners on the same spot) are collapsed: the two corners become one, and the
+  // triangles that used that edge (now with a corner twice) are dropped
+  { const eps = diag * 1e-9, par = new Map(); const root = x => { while (par.has(x)) x = par.get(x); return x; }; let merged = 0;
+    for (let t = 0; t < nt; t++) for (let e = 0; e < 3; e++) { const a = root(idx[t * 3 + e]), b = root(idx[t * 3 + (e + 1) % 3]); if (a === b) continue;
+      if (Math.abs(pos[a * 3] - pos[b * 3]) <= eps && Math.abs(pos[a * 3 + 1] - pos[b * 3 + 1]) <= eps && Math.abs(pos[a * 3 + 2] - pos[b * 3 + 2]) <= eps) { par.set(Math.max(a, b), Math.min(a, b)); merged++; } }
+    if (merged) { const ni = [], nc = []; for (let t = 0; t < nt; t++) { const a = root(idx[t * 3]), b = root(idx[t * 3 + 1]), c = root(idx[t * 3 + 2]); if (a === b || b === c || a === c) continue; ni.push(a, b, c); if (tri) nc.push(tri[t]); }
+      const again = fixSlivers(pos, Uint32Array.from(ni), tri ? Uint8Array.from(nc) : tri); return { idx: again.idx, tri: again.tri, fixed: again.fixed + merged }; } }
+  const cross2 = (a, b, c) => { const A = P(a), B = P(b), C = P(c); const u = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], v = [C[0] - A[0], C[1] - A[1], C[2] - A[2]]; return Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]); };
+  const T = Array.from({ length: nt }, (_, t) => [idx[t * 3], idx[t * 3 + 1], idx[t * 3 + 2]]); const C = tri ? Array.from(tri) : null;
+  const dead = new Set(); let fixed = 0;
+  const edgeOwner = new Map(); const ek = (a, b) => a + ',' + b;
+  T.forEach((t, i) => { for (let e = 0; e < 3; e++) edgeOwner.set(ek(t[e], t[(e + 1) % 3]), i); });
+  // bounded: slivers next to slivers (letter outlines) can make new slivers, so the work stops at a fixed limit
+  const limit = nt + 64 + nt * 0.05;
+  for (let i = 0; i < T.length && i < limit * 2 && fixed < limit; i++) {
+    const t = T[i]; if (dead.has(i) || t[0] === t[1] || t[1] === t[2] || t[0] === t[2] || cross2(t[0], t[1], t[2]) > lim) continue;
+    // the long edge (a -> b) and the corner m that lies on it
+    let best = -1, bl = -1; for (let e = 0; e < 3; e++) { const A = P(t[e]), B = P(t[(e + 1) % 3]); const l = Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]); if (l > bl) { bl = l; best = e; } }
+    const a = t[best], b = t[(best + 1) % 3], m = t[(best + 2) % 3];
+    const j = edgeOwner.get(ek(b, a)); if (j == null || dead.has(j)) continue;
+    const n = T[j]; const k = n.indexOf(b); const d = n[(k + 2) % 3]; // neighbour is (b, a, d) in some rotation
+    dead.add(i); dead.add(j); fixed++;
+    const add = (x, y, z) => { T.push([x, y, z]); if (C) C.push(C[j]); const id = T.length - 1; for (let e = 0; e < 3; e++) edgeOwner.set(ek(T[id][e], T[id][(e + 1) % 3]), id); };
+    add(b, m, d); add(m, a, d);
+  }
+  if (!fixed) return { idx, tri, fixed: 0 };
+  const keep = []; const keepC = [];
+  for (let i = 0; i < T.length; i++) if (!dead.has(i)) { keep.push(...T[i]); if (C) keepC.push(C[i]); }
+  return { idx: Uint32Array.from(keep), tri: C ? Uint8Array.from(keepC) : tri, fixed };
+}
 // v17j.1: triangles that use the same corner twice have no surface at all; they are left out of the file
 function exportMesh(mesh, r) {
-  if (!r.collapsed) return mesh;
+  if (!r.collapsed && !r.degenerate) return mesh;
   const { pos, idx } = mesh; const keep = [];
   for (let i = 0; i < idx.length; i += 3) { const a = idx[i], b = idx[i + 1], c = idx[i + 2]; if (a !== b && b !== c && a !== c) keep.push(a, b, c); }
-  const out = { pos, idx: Uint32Array.from(keep) };
+  const out = { pos, idx: fixSlivers(pos, Uint32Array.from(keep)).idx };
   const again = meshCheck(out); // the file is checked again after the flat triangles are taken out
   if (!again.tris || again.badIndex || again.nonFinite) throw new Error('The model could not be cleaned for export. Try Repair first.');
   return out;
