@@ -1,0 +1,187 @@
+{
+ "pass": 36,
+ "fail": 0,
+ "rows": [
+  {
+   "name": "textured-pbr-two-meshes: built a printable version",
+   "ok": true,
+   "detail": "6 part(s)"
+  },
+  {
+   "name": "textured-pbr-two-meshes: group points at the original by checksum",
+   "ok": true,
+   "detail": "6daf0641c392"
+  },
+  {
+   "name": "textured-pbr-two-meshes: kept original is byte-identical to the AI file",
+   "ok": true,
+   "detail": "46588 of 46588 bytes, sha 6daf0641c392"
+  },
+  {
+   "name": "textured-pbr-two-meshes: independent reader (pygltflib) sees the same meshes, materials, maps and transforms",
+   "ok": true,
+   "detail": "2 meshes, 6 textures"
+  },
+  {
+   "name": "textured-pbr-two-meshes: \"Original AI model\" view shows the original and hides the printable copy",
+   "ok": true,
+   "detail": "{\"n\": 2, \"maps\": 2}"
+  },
+  {
+   "name": "textured-pbr-two-meshes: original view has its texture maps (not dropped)",
+   "ok": true,
+   "detail": "2 meshes with colour maps"
+  },
+  {
+   "name": "textured-pbr-two-meshes: card says ORIGINAL AI MODEL with checksum status",
+   "ok": true,
+   "detail": "ORIGINAL AI MODEL \u00b7 textured-pbr-two-meshes"
+  },
+  {
+   "name": "textured-pbr-two-meshes: switching back shows the printable version",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "textured-pbr-two-meshes: original unchanged after viewing and switching",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "vertex-colours: built a printable version",
+   "ok": true,
+   "detail": "6 part(s)"
+  },
+  {
+   "name": "vertex-colours: group points at the original by checksum",
+   "ok": true,
+   "detail": "45e0a970e0a9"
+  },
+  {
+   "name": "vertex-colours: kept original is byte-identical to the AI file",
+   "ok": true,
+   "detail": "41592 of 41592 bytes, sha 45e0a970e0a9"
+  },
+  {
+   "name": "vertex-colours: independent reader (pygltflib) sees the same meshes, materials, maps and transforms",
+   "ok": true,
+   "detail": "1 meshes, 0 textures"
+  },
+  {
+   "name": "vertex-colours: \"Original AI model\" view shows the original and hides the printable copy",
+   "ok": true,
+   "detail": "{\"n\": 1, \"maps\": 0}"
+  },
+  {
+   "name": "vertex-colours: card says ORIGINAL AI MODEL with checksum status",
+   "ok": true,
+   "detail": "ORIGINAL AI MODEL \u00b7 vertex-colours"
+  },
+  {
+   "name": "vertex-colours: switching back shows the printable version",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "vertex-colours: original unchanged after viewing and switching",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "plain-shape: built a printable version",
+   "ok": true,
+   "detail": "1 part(s)"
+  },
+  {
+   "name": "plain-shape: group points at the original by checksum",
+   "ok": true,
+   "detail": "7d42d837c648"
+  },
+  {
+   "name": "plain-shape: kept original is byte-identical to the AI file",
+   "ok": true,
+   "detail": "81840 of 81840 bytes, sha 7d42d837c648"
+  },
+  {
+   "name": "plain-shape: independent reader (pygltflib) sees the same meshes, materials, maps and transforms",
+   "ok": true,
+   "detail": "1 meshes, 0 textures"
+  },
+  {
+   "name": "plain-shape: \"Original AI model\" view shows the original and hides the printable copy",
+   "ok": true,
+   "detail": "{\"n\": 1, \"maps\": 0}"
+  },
+  {
+   "name": "plain-shape: card says ORIGINAL AI MODEL with checksum status",
+   "ok": true,
+   "detail": "ORIGINAL AI MODEL \u00b7 plain-shape"
+  },
+  {
+   "name": "plain-shape: switching back shows the printable version",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "plain-shape: original unchanged after viewing and switching",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "printable version exports STL and 3MF (read back inside the app)",
+   "ok": true,
+   "detail": "193624 triangles, STL 9547684 B, 3MF 12764027 B"
+  },
+  {
+   "name": "PrusaSlicer slices the printable STL",
+   "ok": true,
+   "detail": "exit 0, gcode 1085473358 B"
+  },
+  {
+   "name": "the STL holds shape only (no textures claimed)",
+   "ok": true,
+   "detail": "STL has no colour or texture data"
+  },
+  {
+   "name": "a file with no mesh fails conversion with a clear message",
+   "ok": true,
+   "detail": "The AI sent an empty model. The original file was kept unchanged in this project (Original AI models)."
+  },
+  {
+   "name": "\u2026 and its original is still kept",
+   "ok": true,
+   "detail": "4 originals kept"
+  },
+  {
+   "name": "saved project file \u2192 reopen: every original is byte-identical",
+   "ok": true,
+   "detail": "4 originals after reopening"
+  },
+  {
+   "name": "autosave includes the originals",
+   "ok": true,
+   "detail": "within 3 s"
+  },
+  {
+   "name": "reload \u2192 restore: every original is byte-identical",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "after reload the original still opens with its texture maps",
+   "ok": true,
+   "detail": "{\"n\": 2, \"maps\": 2}"
+  },
+  {
+   "name": "a damaged original is refused and the card says so",
+   "ok": true,
+   "detail": "PRINTABLE VERSION \u00b7 plain-shape Printable version Original AI model The original AI model is damaged: its checksum no lo"
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "note": "Fixtures are Blender test files standing in for AI output; no AI model was run."
+}

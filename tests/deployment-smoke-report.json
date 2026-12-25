@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-25T08:41:10.268Z",
+  "when": "2026-12-25T09:42:23.497Z",
   "sub": "/nexora-3d-studio/",
   "pass": true,
   "rows": [
@@ -8,7 +8,7 @@
       "name": "no root-absolute paths",
       "ok": true,
       "warn": false,
-      "detail": "55 local references, all relative"
+      "detail": "57 local references, all relative"
     },
     {
       "group": "paths",
@@ -43,7 +43,7 @@
       "name": "site under 1 GB (GitHub Pages limit)",
       "ok": true,
       "warn": false,
-      "detail": "77 MB in 119 files"
+      "detail": "77 MB in 124 files"
     },
     {
       "group": "size",
@@ -78,7 +78,7 @@
       "name": "app served from a sub-folder",
       "ok": true,
       "warn": false,
-      "detail": "index plus 55 referenced files load from /nexora-3d-studio/ with the right types"
+      "detail": "index plus 57 referenced files load from /nexora-3d-studio/ with the right types"
     }
   ]
 }

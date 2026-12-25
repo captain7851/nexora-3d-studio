@@ -1,0 +1,52 @@
+{
+ "file": "vertex-colours.glb",
+ "sha256": "45e0a970e0a92fe9218649f6c7eeb4bf784b8a1d310bb6bd592bd3d3a8964237",
+ "bytes": 41592,
+ "meshes": 1,
+ "primitives": 1,
+ "materials": [
+  {
+   "name": "VC",
+   "baseColorTexture": false,
+   "metallicRoughnessTexture": false,
+   "normalTexture": false,
+   "alphaMode": "OPAQUE",
+   "baseColorFactor": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "metallicFactor": 0.0,
+   "roughnessFactor": 0.5
+  }
+ ],
+ "textures": 0,
+ "images": [],
+ "triangles": 320,
+ "uv": 1,
+ "vertexColours": 1,
+ "nodes": [
+  {
+   "name": "Blob",
+   "mesh": 0,
+   "translation": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  }
+ ],
+ "by": "pygltflib 1.16.5"
+}

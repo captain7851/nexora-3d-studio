@@ -5,6 +5,7 @@ import { cleanRig } from './nx-rig.js';
 import { cleanMatGraph } from './nx-mat.js';
 import { cleanEmitters } from './nx-particles.js';
 import { cleanRecipe, adjustHex } from './nx-tex.js';
+import { cleanAssets } from './ai/assets/asset-store.js';
 const adjustCol = (h, d) => (/^#[0-9a-f]{6}$/i.test(h || '') ? adjustHex(h, { light: d }) : h);
 
 export const FORMAT = 'nexora3d-project';
@@ -660,7 +661,7 @@ export function understandEdit(text, P) {
 // ---------- project ----------
 export function newProject(name = 'Untitled project') {
   const now = new Date().toISOString();
-  return { format: FORMAT, version: FORMAT_VERSION, name, created: now, modified: now, units: 'mm', upAxis: 'Y', objects: [], history: [], versions: [], refs: [], chat: [], settings: { printer: '256,256,256', flatCut: 1.5, printHeight: 0, units: 'mm', pegD: 5, pegGap: 0.2, remeshCell: 1 }, anim: newAnim() };
+  return { format: FORMAT, version: FORMAT_VERSION, name, created: now, modified: now, units: 'mm', upAxis: 'Y', objects: [], history: [], versions: [], refs: [], chat: [], assets: {}, settings: { printer: '256,256,256', flatCut: 1.5, printHeight: 0, units: 'mm', pegD: 5, pegGap: 0.2, remeshCell: 1 }, anim: newAnim() };
 }
 export function serialize(project) { return JSON.stringify({ ...project, version: FORMAT_VERSION, modified: new Date().toISOString() }); }
 // Read a project file. Checks every object so a damaged or hand-edited file cannot break the app.
@@ -752,6 +753,7 @@ export function parseProject(text) {
   p.objects = objs; p.skipped = (o.objects?.length || 0) - objs.length;
   p.anim = cleanAnim(o.anim, new Set(objs.map(x => x.id)));
   p.refs = cleanRefs(o.refs); p.chat = cleanChat(o.chat);
+  p.assets = cleanAssets(o.assets); // G1: exact original AI files (checked against their checksums when used)
   p.versions.forEach((v, i) => { const src = o.versions.filter(x => x && Array.isArray(x.objects)).slice(-20)[i]; if (src?.auto) v.auto = true; if (typeof src?.note === 'string') v.note = src.note.slice(0, 200); });
   return p;
 }

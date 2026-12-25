@@ -1,7 +1,7 @@
 {
   "app": "NEXORA 3D STUDIO",
   "version": "v17k.1",
-  "when": "2026-12-25 13:57",
+  "when": "2026-12-25 15:00",
   "slicer": "PrusaSlicer-2.7.2+UNKNOWN based on Slic3r (with GUI support)",
   "pageErrors": [],
   "products": [
@@ -12,7 +12,7 @@
       "made": true,
       "route": "ai",
       "message": "Made from the product template \u201cLadybug glass marker\u201d. Method: procedural product template. Sizes are in the Model tab. (A free tested template covers this request, so no AI service was needed.)",
-      "seconds": 3.4,
+      "seconds": 3.6,
       "size": [
         35.05,
         30.03,
@@ -162,7 +162,7 @@
       "made": true,
       "route": "ai",
       "message": "Made from the product template \u201cMoon phase lantern\u201d. Method: procedural product template. Sizes are in the Model tab. (A free tested template covers this request, so no AI service was needed.)",
-      "seconds": 3.5,
+      "seconds": 3.3,
       "size": [
         100,
         100,
@@ -293,7 +293,7 @@
       "made": true,
       "route": "ai",
       "message": "Made from the product template \u201cFlexi axolotl\u201d. Method: procedural product template. Sizes are in the Model tab. (A free tested template covers this request, so no AI service was needed.)",
-      "seconds": 2.8,
+      "seconds": 2.9,
       "size": [
         120.01,
         48.97,
@@ -445,7 +445,7 @@
       "made": true,
       "route": "ai",
       "message": "Made from the product template \u201cPlant label stake\u201d with the text \u201cBasil\u201d. Method: procedural product template. Sizes are in the Model tab. (A free tested template covers this request, so no AI service was needed.)",
-      "seconds": 2.8,
+      "seconds": 2.9,
       "size": [
         100,
         20,
@@ -585,7 +585,7 @@
       "made": true,
       "route": "ai",
       "message": "Piglet made from 24 real, editable parts. Method: procedural character template (free, runs in your browser). Change proportions and colours in the Model tab, or ask for changes below.",
-      "seconds": 3.0,
+      "seconds": 3.1,
       "size": [
         35.5,
         41.55,

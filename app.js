@@ -30,6 +30,8 @@ import { createJobManager } from './ai/jobs/job-manager.js';
 import { discoverLocalProviders } from './ai/providers/local-server.js';
 import { sameOriginService } from './ai/security/local-link.js';
 import * as AIV from './ai/validate-output.js';
+import * as ASSET from './ai/assets/asset-store.js';
+import { inspectGLB, describeGLB } from './ai/assets/glb-inspect.js';
 
 const THREE = window.THREE;
 const $ = id => document.getElementById(id);
@@ -369,6 +371,7 @@ function materialFor(o) {
 function applyTransform(node, t) { node.position.set(...t.p); node.rotation.set(t.r[0] * DEG, t.r[1] * DEG, t.r[2] * DEG); node.scale.set(...t.s); }
 function refresh() {
   if (lastRepair) setTimeout(renderRepairCard, 0); // v17k.5: re-check whether the repaired model still matches
+  orig.view = null; orig.groupId = null; setTimeout(renderOrigCard, 0); // G1: the scene is rebuilt, so the original view closes
   gizmo.detach();
   content.traverse(n => { if (n.material) n.material.dispose(); });
   content.clear(); nodes.clear(); buildErrors.clear(); ned.errs.clear();
@@ -406,7 +409,7 @@ function attachSelection() {
   $('stSel').innerHTML = o ? 'Selected: <b>' + esc(o.name) + '</b>' : 'Nothing selected';
 }
 const cur = () => project.objects.find(o => o.id === sel) || null;
-function select(id) { if (v6.wp && id !== v6.wp.id) { v6.wp = null; refresh(); } if (mode !== 'object' && em && id !== em.id) setMode('object'); if (curveEdit && id !== curveEdit.id) { curveEdit = null; clearDispose(overlay); } sel = id; attachSelection(); renderTree(); renderSelPanel(); renderMatPanel(); renderKeyList(); syncNodeEd(); }
+function select(id) { if (v6.wp && id !== v6.wp.id) { v6.wp = null; refresh(); } if (mode !== 'object' && em && id !== em.id) setMode('object'); if (curveEdit && id !== curveEdit.id) { curveEdit = null; clearDispose(overlay); } sel = id; attachSelection(); renderTree(); renderSelPanel(); renderMatPanel(); renderKeyList(); syncNodeEd(); if (orig.groupId && aiSourceOf(id)?.id !== orig.groupId) clearOrigView(); renderOrigCard(); }
 
 // changes: every edit goes through here so undo, autosave and the print check stay right
 function change(label, fn, opt = {}) {
@@ -829,15 +832,21 @@ async function glbTriangles(bytes) {
   return { pos: new Float32Array(P), idx: Uint32Array.from({ length: P.length / 3 }, (_, i) => i), colors: new Float32Array(C) };
 }
 // AI model bytes → a NEXORA group: one closed, printable solid per print colour, at the chosen height
+// G1: keep the exact file the AI returned before anything converts it; the printable version is made from a copy
+async function keepOriginal(bytes, name, info) {
+  const fn = (String(name || 'ai-model').replace(/[^A-Za-z0-9 _-]/g, '').trim().replace(/\s+/g, '-').slice(0, 50) || 'ai-model') + '.glb';
+  return ASSET.addSourceAsset(project, bytes, { mime: 'model/gltf-binary', filename: fn, meta: { kind: 'AI output', provider: info.via, model: info.model, prompt: info.prompt || '', inputMethod: info.input || (info.prompt ? 'text and/or photo' : 'photo'), jobId: info.jobId || '', runsOn: info.runsOn || '' } });
+}
 async function aisBuild(bytes, name, info) {
-  const t = await glbTriangles(bytes);
+  const kept = info.keep === false ? null : await keepOriginal(bytes, name, info);
+  let t; try { t = await glbTriangles(bytes); } catch (e) { if (kept) { scheduleAutosave(); e.message = String(e.message || e) + ' The original file was kept unchanged in this project (Original AI models).'; renderOrigCard(); } throw e; }
   try { const fl = GEN.dropFloaters(t.pos, t.colors); if (fl.dropped) { t.pos = fl.pos; t.colors = fl.colors; t.idx = Uint32Array.from({ length: fl.pos.length / 3 }, (_, i) => i); info.notes.push('Removed ' + fl.dropped + ' loose crumb' + (fl.dropped === 1 ? '' : 's') + ' around the model (bits on the floor or floating beside it).'); } } catch (e) { console.warn(e); }
   const fit = GEN.fitToHeight(t.pos, ais.height);
   const areas = GEN.triAreas(fit.pos, t.idx); const K = Math.max(1, Math.min(12, ais.colors));
   const pal = GEN.paletteOf(t.colors, areas, K); const main = pal.share.indexOf(Math.max(...pal.share));
   const Qd = PR.QUALITY[m9.quality] || PR.QUALITY.balanced; const cell = Math.max(0.25, Math.max(...fit.size) / 160);
   let r; try { r = tracked(() => PR.voxelRemesh(wasm, fit.pos, t.idx, { cell, maxCells: Qd.maxRemeshCells, labels: { tri: pal.labels, count: pal.palette.length, main }, allowSheet: true, thicken: 1.2, simplify: cell * 0.15 })); } catch (e) { r = null; info.notes.push('It could not be made into a solid (' + errText(e) + '), so it was opened as it came.'); }
-  const g = S.makeGroup(name.slice(0, 60), { gen: { method: 'AI Studio', engine: info.via, model: info.model, at: new Date().toISOString(), prompt: info.prompt || '' } });
+  const g = S.makeGroup(name.slice(0, 60), { gen: { method: 'AI Studio', engine: info.via, model: info.model, at: new Date().toISOString(), prompt: info.prompt || '', ...(kept ? { source: { assetId: kept.id, sha256: kept.asset.sha256, derived: 'printable copy (welded, cleaned, resized, rebuilt as solids)' } } : {}) } });
   const parts = [];
   if (r?.labelled?.length) for (const L of r.labelled.sort((a, b) => b.volume - a.volume)) { const c = pal.palette[L.label]; parts.push(S.makeObject('mesh', { name: (parts.length ? 'Colour ' + (parts.length + 1) : 'Main colour') + ' ' + c, parent: g.id, material: S.material('matte', c), geo: { pos: b64FromArray(L.pos), idx: b64FromArray(L.idx), file: 'AI Studio, ' + info.via } })); }
   else if (r) parts.push(S.makeObject('mesh', { name: name.slice(0, 60), parent: g.id, material: S.material('matte', pal.palette[main]), geo: { pos: b64FromArray(r.pos), idx: b64FromArray(r.idx), file: 'AI Studio, ' + info.via } }));
@@ -992,7 +1001,7 @@ async function laiRun(id, kind) {
   // add it to the project: GLB goes through AI Studio's printable-solid builder; STL/OBJ is added as one mesh at the chosen height
   try {
     const name = (input.text || 'AI model from photo').slice(0, 60);
-    if (r.format === 'glb') { const b = await aisBuild(r.bytes, name, { via: P.info.name, model: job.modelId, prompt: input.text || '', notes: [] }); lai.built = `${b.parts} part${b.parts > 1 ? 's' : ''}${b.solid ? ', rebuilt as closed solids' : ' (could not be rebuilt as a closed solid)'}, ${Math.round(b.size[1])} mm tall`; }
+    if (r.format === 'glb') { const b = await aisBuild(r.bytes, name, { via: P.info.name, model: job.modelId, prompt: input.text || '', notes: [], jobId: job.id, runsOn: 'this computer', input: input.image ? (input.text ? 'photo and words' : 'photo') : 'words' }); lai.built = `${b.parts} part${b.parts > 1 ? 's' : ''}${b.solid ? ', rebuilt as closed solids' : ' (could not be rebuilt as a closed solid)'}, ${Math.round(b.size[1])} mm tall`; }
     else {
       const w = r._report.welded; const fit = GEN.fitToHeight(w.pos, ais.height);
       const g = S.makeObject('mesh', { name, material: S.material('matte', '#c9c9c9'), geo: { pos: b64FromArray(fit.pos), idx: b64FromArray(w.idx), file: job.label }, gen: { method: P.info.kind === 'template' ? 'template' : 'local AI', engine: P.info.name, model: job.modelId, at: new Date().toISOString() } });
@@ -2323,6 +2332,67 @@ function renderRepairCard() {
   }).join('');
   el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Repair result · ${esc(when)}</b><button class="btn ghost" id="repairCardClose" aria-label="Close repair result" style="padding:2px 8px">✕</button></div>${body}`;
   $('repairCardClose').onclick = () => { lastRepair = null; renderRepairCard(); };
+}
+// ---------- G1: original AI model vs printable version ----------
+// The card shows for a selected AI model that has a kept original. "Original" loads the exact stored file (after its
+// checksum is checked) beside nothing else: the printable parts are hidden, never changed. The original is shown
+// scaled to the printable version's height so the two can be compared; the stored file itself is not scaled.
+const orig = { view: null, groupId: null, info: new Map() };
+function aiSourceOf(id) { const o = project.objects.find(x => x.id === id); if (!o) return null; let g = o; while (g && !g.gen?.source && g.parent) g = project.objects.find(x => x.id === g.parent); return g?.gen?.source ? g : null; }
+function clearOrigView() {
+  if (orig.view) { content.remove(orig.view); orig.view.traverse(n => { n.geometry?.dispose?.(); const ms = Array.isArray(n.material) ? n.material : n.material ? [n.material] : []; for (const m of ms) { for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap']) m[k]?.dispose?.(); m.dispose?.(); } }); orig.view = null; }
+  if (orig.groupId) { const n = nodes.get(orig.groupId); if (n) n.visible = project.objects.find(x => x.id === orig.groupId)?.visible !== false; orig.groupId = null; }
+}
+async function showOriginal(g) {
+  clearOrigView();
+  const got = await ASSET.getSourceBytes(project, g.gen.source.assetId);
+  if (!got.ok) { toast(got.message); renderOrigCard(); return false; }
+  if (got.asset.sha256 !== g.gen.source.sha256) { toast('This model points to a different original file than the one stored; nothing was shown.'); return false; }
+  const gl = await new Promise((ok, bad) => new THREE.GLTFLoader().parse(got.bytes.slice().buffer, '', ok, e => bad(e)));
+  const view = new THREE.Group(); view.name = 'Original AI model (view only)'; view.userData.origView = true; view.add(gl.scene);
+  const node = nodes.get(g.id); const pb = new THREE.Box3().setFromObject(node); const ob = new THREE.Box3().setFromObject(view);
+  const h = ob.max.y - ob.min.y || 1, ph = pb.isEmpty() ? h : pb.max.y - pb.min.y; const k = ph / h; view.scale.setScalar(k);
+  const c = ob.getCenter(new THREE.Vector3()); const pc = pb.isEmpty() ? new THREE.Vector3() : pb.getCenter(new THREE.Vector3());
+  view.position.set(pc.x - c.x * k, (pb.isEmpty() ? 0 : pb.min.y) - ob.min.y * k, pc.z - c.z * k);
+  view.traverse(n => { if (n.isMesh) { n.castShadow = true; n.raycast = () => { }; } });
+  content.add(view); orig.view = view; orig.groupId = g.id; if (node) node.visible = false;
+  return true;
+}
+async function origInfo(id) {
+  if (orig.info.has(id)) return orig.info.get(id);
+  const got = await ASSET.getSourceBytes(project, id); let v;
+  if (!got.ok) v = { ok: false, message: got.message };
+  else { try { const r = inspectGLB(got.bytes); v = { ok: true, asset: got.asset, report: r, lines: describeGLB(r) }; } catch (e) { v = { ok: true, asset: got.asset, report: null, lines: ['The stored file is intact (checksum matches) but it cannot be read as a 3D model: ' + errText(e)] }; } }
+  orig.info.set(id, v); return v;
+}
+let origBusy = 0;
+async function renderOrigCard() {
+  const my = ++origBusy; let el = $('origCard');
+  const g = sel ? aiSourceOf(sel) : null;
+  const loose = Object.values(project.assets || {}).filter(a => !project.objects.some(o => o.gen?.source?.assetId === a.id));
+  if (!g && !loose.length) { if (orig.view && !project.objects.some(o => o.id === orig.groupId)) clearOrigView(); if (el) el.remove(); return; }
+  if (!g && orig.view) clearOrigView();
+  if (!el) { el = document.createElement('section'); el.id = 'origCard'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Original AI model'); el.style.cssText = 'position:fixed;right:14px;bottom:40px;z-index:69;max-width:340px;max-height:60vh;overflow:auto;background:var(--panel,#1d1f26);border:1px solid var(--line,#3a3d48);border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.45;box-shadow:0 8px 30px rgba(0,0,0,.35)'; document.body.appendChild(el); }
+  if (g) {
+    const v = await origInfo(g.gen.source.assetId); if (my !== origBusy) return;
+    const a = v.asset, showing = orig.groupId === g.id;
+    el.innerHTML = `<b>${showing ? 'ORIGINAL AI MODEL' : 'PRINTABLE VERSION'}</b> · ${esc(g.name)}
+      <div style="display:flex;gap:6px;margin:6px 0"><button class="btn ${showing ? 'ghost' : ''}" id="origPrint" aria-pressed="${!showing}">Printable version</button><button class="btn ${showing ? '' : 'ghost'}" id="origShow" aria-pressed="${showing}" ${v.ok ? '' : 'disabled'}>Original AI model</button></div>
+      ${v.ok ? `<div class="note" style="margin:0 0 4px">${showing ? 'You are looking at the exact file the AI returned, shown at the same height as the printable version. It is view-only and is not printed.' : 'This is the copy made for printing (welded, cleaned, resized and rebuilt as solids). STL keeps the shape only; 3MF keeps the colour parts. Neither keeps picture textures — download the original GLB for those.'}</div>
+      <div style="margin-top:4px"><b>The original file holds</b></div><ul style="margin:2px 0 6px 18px;padding:0">${v.lines.map(x => `<li>${esc(x)}</li>`).join('')}${(v.report?.unsupported || []).map(x => `<li class="warn">${esc(x)}</li>`).join('')}</ul>
+      <div class="note" style="margin:0 0 6px">From ${esc(a.meta.provider || 'unknown')} ${a.meta.model ? '· ' + esc(a.meta.model) : ''} · ${(a.size / 1024).toFixed(1)} KB · SHA-256 ${esc(a.sha256.slice(0, 16))}… <span class="ok">checksum matches</span></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn ghost" id="origDl">Download original GLB</button><button class="btn ghost" id="origRebuild">Make printable version again</button></div>`
+      : `<div class="msg err" style="margin:4px 0">${esc(v.message)}</div><div class="note">The printable version is still here; only the original is affected.</div>`}`;
+    $('origPrint').onclick = () => { clearOrigView(); renderOrigCard(); };
+    if ($('origShow')) $('origShow').onclick = async () => { try { await showOriginal(g); } catch (e) { toast('The original could not be shown: ' + errText(e)); } renderOrigCard(); };
+    if ($('origDl')) $('origDl').onclick = async () => { const got = await ASSET.getSourceBytes(project, a.id); if (!got.ok) return toast(got.message); save(a.filename, new Blob([got.bytes], { type: 'model/gltf-binary' })); };
+    if ($('origRebuild')) $('origRebuild').onclick = async () => { const got = await ASSET.getSourceBytes(project, a.id); if (!got.ok) return toast(got.message); try { clearOrigView(); await aisBuild(got.bytes, g.name, { via: a.meta.provider || 'kept original', model: a.meta.model || '', prompt: a.meta.prompt || '', notes: [] }); toast('A new printable version was made from the kept original; the old one is unchanged.'); } catch (e) { toast(errText(e)); } };
+  } else {
+    el.innerHTML = `<b>Original AI models</b><div class="note" style="margin:2px 0 6px">${loose.length} kept original${loose.length > 1 ? 's' : ''} with no printable version in the scene (the conversion failed, or the printable version was deleted).</div>` +
+      loose.slice(0, 8).map(a => `<div style="border-top:1px solid var(--line,#3a3d48);padding:5px 0"><b>${esc(a.filename)}</b> · ${(a.size / 1024).toFixed(1)} KB · ${esc(a.meta.provider || '')}<br><button class="btn ghost" data-odl="${esc(a.id)}">Download original GLB</button></div>`).join('') + `<button class="btn ghost" id="origHide" style="margin-top:4px">Hide</button>`;
+    el.querySelectorAll('[data-odl]').forEach(b => b.onclick = async () => { const got = await ASSET.getSourceBytes(project, b.dataset.odl); if (!got.ok) return toast(got.message); save(got.asset.filename, new Blob([got.bytes], { type: 'model/gltf-binary' })); });
+    $('origHide').onclick = () => el.remove();
+  }
 }
 function repairObject(o) {
   if (o.type !== 'mesh') { toast('Only meshes need repair; this shape is already solid.'); return null; }
@@ -5595,7 +5665,7 @@ async function benchMeasure() {
 // v17k.2 Gate 4: one print export (STL + 3MF, both read back inside core) for the stress test; returns byte sizes
 async function benchExport() { await engineReady(); return tracked(() => { const { solid } = G.printSolid(project, printOpts()); const m = core.meshArrays(solid); const a = core.toSTL(m, 'm'), b = core.to3MF(m, 'm'); return { stl: a.length, tmf: b.length, tris: m.idx.length / 3 }; }); }
 async function benchReset() { loadProject(S.newProject(), S.newId('p')); await new Promise(r => setTimeout(r, 300)); }
-window.NEXORA = { mem: () => memStats(), lai: { get state() { return lai.state; }, get job() { return lai.job; }, get providers() { return lai.providers.map(p => ({ id: p.info.id, kind: p.info.kind, health: p.health })); }, run: (id, kind) => laiRun(id, kind), cancel: () => lai.job && lai.mgr.cancel(lai.job.id), get built() { return lai.built; } }, bench: { measure: benchMeasure, reset: benchReset, generate: t => generate(t), exportOnce: benchExport, ai: t => generateAI(t, false, true), undo: () => undo(), redo: () => redo(), get canUndo() { return hist.undoStack.length; }, get canRedo() { return hist.redoStack.length; }, msg: () => $('genMsg')?.textContent || '' }, get project() { return project; }, get wasm() { return wasm; }, PS, geoW, pwa, setupPWA, get printState() { return printState; }, engine: { tracked: f => tracked(f), get restarting() { return engineRestarting; }, isTrap, get mb() { return engineMB(); }, recycleMB: RECYCLE_MB }, printOpts, generate, runEdit, select, runPrintCheck, hist, nodes, saveLocal, loadProject,
+window.NEXORA = { g1: { build: async (b64, name, info = {}) => { const bytes = ASSET.fromB64(b64); try { const b = await aisBuild(bytes, name || 'Test model', { via: info.via || 'test file (not AI)', model: info.model || 'fixture', prompt: '', notes: [], jobId: info.jobId || '' }); return { ok: true, groupId: b.group.id, parts: b.parts, source: b.group.gen.source }; } catch (e) { return { ok: false, error: String(e.message || e) }; } }, assets: () => Object.values(project.assets || {}).map(a => ({ id: a.id, sha256: a.sha256, size: a.size, filename: a.filename, meta: a.meta })), bytes: async id => { const g = await ASSET.getSourceBytes(project, id); return g.ok ? { ok: true, b64: ASSET.toB64(g.bytes) } : g; }, show: async id => { const g = project.objects.find(o => o.id === id); select(id); const ok = await showOriginal(g); await renderOrigCard(); return ok; }, showing: () => ({ groupId: orig.groupId, view: !!orig.view, printableVisible: orig.groupId ? nodes.get(orig.groupId)?.visible : null, meshes: orig.view ? (() => { let n = 0, maps = 0; orig.view.traverse(x => { if (x.isMesh) { n++; const m = x.material; if (m.map) maps++; } }); return { n, maps }; })() : null }), printable: async () => { clearOrigView(); await renderOrigCard(); }, corrupt: id => { const a = project.assets[id]; a.data = a.data.slice(0, -8) + 'AAAAAAAA'; orig.info.delete(id); }, card: () => $('origCard')?.innerText || '', exportFiles: async () => { await engineReady(); return tracked(() => { const { solid } = G.printSolid(project, printOpts()); const m = core.meshArrays(solid); const a = core.toSTL(m, 'm'), b = core.to3MF(m, 'm'); const u = x => x instanceof Uint8Array ? x : new TextEncoder().encode(x); return { stl: ASSET.toB64(u(a)), tmf: ASSET.toB64(u(b)), tris: m.idx.length / 3 }; }); }, autosaveNow: () => { dirty = true; scheduleAutosave(); } }, mem: () => memStats(), lai: { get state() { return lai.state; }, get job() { return lai.job; }, get providers() { return lai.providers.map(p => ({ id: p.info.id, kind: p.info.kind, health: p.health })); }, run: (id, kind) => laiRun(id, kind), cancel: () => lai.job && lai.mgr.cancel(lai.job.id), get built() { return lai.built; } }, bench: { measure: benchMeasure, reset: benchReset, generate: t => generate(t), exportOnce: benchExport, ai: t => generateAI(t, false, true), undo: () => undo(), redo: () => redo(), get canUndo() { return hist.undoStack.length; }, get canRedo() { return hist.redoStack.length; }, msg: () => $('genMsg')?.textContent || '' }, get project() { return project; }, get wasm() { return wasm; }, PS, geoW, pwa, setupPWA, get printState() { return printState; }, engine: { tracked: f => tracked(f), get restarting() { return engineRestarting; }, isTrap, get mb() { return engineMB(); }, recycleMB: RECYCLE_MB }, printOpts, generate, runEdit, select, runPrintCheck, hist, nodes, saveLocal, loadProject,
     v2: { setMode, get mode() { return mode; }, get em() { return em; }, editSelect, setSelMode, editOp, addCurve, addMod, bakeMods, toEditable, repairObject, repairAllMeshes, curvePointOp, get curveEdit() { return curveEdit; }, set curveEdit(v) { curveEdit = v; drawCurveHandles(); }, pickAt, sculptBegin, sculptDabAt, sculptEnd, get stroke() { return stroke; }, bk, setTexture, exportParts, overlay, pivot, pivotDrag, pivotMove, gizmo, camera, frame, geometryFor, buildErrors, addDetail },
     v14: { ais: hideKeys(ais, ['hfToken', 'falKey']), GEN, aisMake, aisPaint, aisBuild, glbTriangles, renderAIStudio, selectionGLB }, v15: { ag: hideKeys(ag, ['key']), AG, agTalk, agBuild, agWire, renderAgent, agCodeSafe, planPrompt, scriptPrompt }, v17h: { DS, TRUSTED_CODE }, v17: { viewer, stageSet, stageHide, setViewMode, renderAssets, vpStatsShow, hybridAdd, HYBRID, aiCleanup, etsyPack, packPhotos, validateListing, acc, accRun, accOne, accReport, ACC },
     v13: { mc, MC, AI, motionFromVideo, motionRigOf, skinCharacter, skinKids, skinBonesFor, quickTheme, claudeTheme, themeParts, svc: hideKeys(svc, ['key']), svcCall, renderSvc, svcHost },

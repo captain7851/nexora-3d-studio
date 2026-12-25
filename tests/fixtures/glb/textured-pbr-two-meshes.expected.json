@@ -1,0 +1,112 @@
+{
+ "file": "textured-pbr-two-meshes.glb",
+ "sha256": "6daf0641c392598cbe141ac38602d7e6bdd03954452e7c254694b7540e96b5b6",
+ "bytes": 46588,
+ "meshes": 2,
+ "primitives": 2,
+ "materials": [
+  {
+   "name": "BodyMat",
+   "baseColorTexture": true,
+   "metallicRoughnessTexture": true,
+   "normalTexture": true,
+   "alphaMode": "OPAQUE",
+   "baseColorFactor": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "metallicFactor": 1.0,
+   "roughnessFactor": 1.0
+  },
+  {
+   "name": "GlassMat",
+   "baseColorTexture": true,
+   "metallicRoughnessTexture": true,
+   "normalTexture": true,
+   "alphaMode": "BLEND",
+   "baseColorFactor": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "metallicFactor": 1.0,
+   "roughnessFactor": 1.0
+  }
+ ],
+ "textures": 6,
+ "images": [
+  {
+   "mimeType": "image/png",
+   "bufferView": 4
+  },
+  {
+   "mimeType": "image/png",
+   "bufferView": 5
+  },
+  {
+   "mimeType": "image/png",
+   "bufferView": 6
+  },
+  {
+   "mimeType": "image/png",
+   "bufferView": 11
+  },
+  {
+   "mimeType": "image/png",
+   "bufferView": 12
+  },
+  {
+   "mimeType": "image/png",
+   "bufferView": 13
+  }
+ ],
+ "triangles": 540,
+ "uv": 2,
+ "vertexColours": 0,
+ "nodes": [
+  {
+   "name": "Body",
+   "mesh": 0,
+   "translation": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "rotation": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "name": "Box",
+   "mesh": 1,
+   "translation": [
+    1.6,
+    0.4,
+    -0.3
+   ],
+   "rotation": [
+    0.0,
+    0.2955,
+    0.0,
+    0.9553
+   ],
+   "scale": [
+    1.0,
+    0.7,
+    1.5
+   ]
+  }
+ ],
+ "by": "pygltflib 1.16.5"
+}

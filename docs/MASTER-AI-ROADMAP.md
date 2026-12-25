@@ -83,7 +83,7 @@ weights in Git, no template ever labelled AI.
 | Stage | Goal | Done only when (all true) |
 |---|---|---|
 | **G0 Hardware gate** | know the machines | probe JSON for laptop and office PC saved in `tests/evidence/`; model chosen from the tree above; Shahid approves the install |
-| **G1 Source preservation** (can start now, no AI needed) | keep AI appearance | every AI/import job stores the original file unchanged next to a separate printable derivative; GLB re-exported with its textures opens in an independent viewer (three.js + Blender bpy) with the same texture count and triangle count ±0; tested with 3 sample GLBs of known content |
+| **G1 Source preservation** — DONE (see docs/G1-SOURCE-PRESERVATION.md; 53/53 + 36/36 tests, test files not AI) | keep AI appearance | every AI/import job stores the original file unchanged next to a separate printable derivative; GLB re-exported with its textures opens in an independent viewer (three.js + Blender bpy) with the same texture count and triangle count ±0; tested with 3 sample GLBs of known content |
 | **G2 First real image-to-3D** | one model works | 10 different reference images, each job: real model inference (log shows model id + version + seed), output file saved, mesh validation report, time and peak VRAM/RAM recorded; 0 template fallbacks; failures listed with reasons; Shahid has seen all 10 outputs |
 | **G3 Text-to-3D** | words work | native text-to-3D model run on the 15-prompt benchmark **or** a documented "not feasible" plus a text→image→3D pipeline that is labelled as two steps in the UI and in metadata |
 | **G4 Creative benchmark** | measure quality | 15 prompts × chosen route; human scores filled (shape, detail, realism, colour, material, prompt adherence, completeness, each 0–5); printability scored separately |
@@ -110,6 +110,6 @@ and colours · export workspace · generation history with metadata and recovery
 ## 7. Next approval needed from Shahid
 
 1. Run `scripts\hardware-probe.bat` on the office PC (or confirm it has no NVIDIA card).
-2. Approve **G1 Source preservation** (no AI, no downloads) to start now.
+2. ~~Approve G1~~ G1 is done: originals are kept byte-identical with checksums; Original / Printable switch in the viewer.
 3. Approve (or not) using a free Kaggle account for the first real model test, accepting that test pictures are uploaded
    to Kaggle.

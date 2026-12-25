@@ -1,0 +1,273 @@
+{
+ "at": "2026-12-25T09:42:21.928Z",
+ "pass": 53,
+ "fail": 0,
+ "rows": [
+  {
+   "name": "textured-pbr-two-meshes: fixture checksum matches the independent record",
+   "ok": true,
+   "detail": "6daf0641c392"
+  },
+  {
+   "name": "textured-pbr-two-meshes: meshes / primitives",
+   "ok": true,
+   "detail": "2/2 vs 2/2"
+  },
+  {
+   "name": "textured-pbr-two-meshes: triangles",
+   "ok": true,
+   "detail": "540 vs 540"
+  },
+  {
+   "name": "textured-pbr-two-meshes: textures and images",
+   "ok": true,
+   "detail": "6 textures, 6 images, all valid: true"
+  },
+  {
+   "name": "textured-pbr-two-meshes: UV sets and vertex colours",
+   "ok": true,
+   "detail": "uv 2/2, colour 0/0"
+  },
+  {
+   "name": "textured-pbr-two-meshes: materials, PBR maps, factors, alpha mode",
+   "ok": true,
+   "detail": "BodyMat[3 maps,OPAQUE] GlassMat[3 maps,BLEND]"
+  },
+  {
+   "name": "textured-pbr-two-meshes: node names and transforms",
+   "ok": true,
+   "detail": "Body, Box"
+  },
+  {
+   "name": "textured-pbr-two-meshes: plain-language summary written",
+   "ok": true,
+   "detail": "2 materials with colour, normal, roughness/metal maps"
+  },
+  {
+   "name": "vertex-colours: fixture checksum matches the independent record",
+   "ok": true,
+   "detail": "45e0a970e0a9"
+  },
+  {
+   "name": "vertex-colours: meshes / primitives",
+   "ok": true,
+   "detail": "1/1 vs 1/1"
+  },
+  {
+   "name": "vertex-colours: triangles",
+   "ok": true,
+   "detail": "320 vs 320"
+  },
+  {
+   "name": "vertex-colours: textures and images",
+   "ok": true,
+   "detail": "0 textures, 0 images, all valid: true"
+  },
+  {
+   "name": "vertex-colours: UV sets and vertex colours",
+   "ok": true,
+   "detail": "uv 1/1, colour 1/1"
+  },
+  {
+   "name": "vertex-colours: materials, PBR maps, factors, alpha mode",
+   "ok": true,
+   "detail": "VC[0 maps,OPAQUE]"
+  },
+  {
+   "name": "vertex-colours: node names and transforms",
+   "ok": true,
+   "detail": "Blob"
+  },
+  {
+   "name": "vertex-colours: plain-language summary written",
+   "ok": true,
+   "detail": "1 material (plain colours, no picture maps)"
+  },
+  {
+   "name": "plain-shape: fixture checksum matches the independent record",
+   "ok": true,
+   "detail": "7d42d837c648"
+  },
+  {
+   "name": "plain-shape: meshes / primitives",
+   "ok": true,
+   "detail": "1/1 vs 1/1"
+  },
+  {
+   "name": "plain-shape: triangles",
+   "ok": true,
+   "detail": "1152 vs 1152"
+  },
+  {
+   "name": "plain-shape: textures and images",
+   "ok": true,
+   "detail": "0 textures, 0 images, all valid: true"
+  },
+  {
+   "name": "plain-shape: UV sets and vertex colours",
+   "ok": true,
+   "detail": "uv 1/1, colour 0/0"
+  },
+  {
+   "name": "plain-shape: materials, PBR maps, factors, alpha mode",
+   "ok": true,
+   "detail": "Plain[0 maps,OPAQUE]"
+  },
+  {
+   "name": "plain-shape: node names and transforms",
+   "ok": true,
+   "detail": "Ring"
+  },
+  {
+   "name": "plain-shape: plain-language summary written",
+   "ok": true,
+   "detail": "1 material (plain colours, no picture maps)"
+  },
+  {
+   "name": "no-mesh: fixture checksum matches the independent record",
+   "ok": true,
+   "detail": "56568b3cb04c"
+  },
+  {
+   "name": "no-mesh: meshes / primitives",
+   "ok": true,
+   "detail": "0/0 vs 0/0"
+  },
+  {
+   "name": "no-mesh: triangles",
+   "ok": true,
+   "detail": "0 vs 0"
+  },
+  {
+   "name": "no-mesh: textures and images",
+   "ok": true,
+   "detail": "0 textures, 0 images, all valid: true"
+  },
+  {
+   "name": "no-mesh: UV sets and vertex colours",
+   "ok": true,
+   "detail": "uv 0/0, colour 0/0"
+  },
+  {
+   "name": "no-mesh: materials, PBR maps, factors, alpha mode",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no-mesh: node names and transforms",
+   "ok": true,
+   "detail": "NothingHere"
+  },
+  {
+   "name": "no-mesh: plain-language summary written",
+   "ok": true,
+   "detail": "0 materials (plain colours, no picture maps)"
+  },
+  {
+   "name": "cut-short GLB is refused",
+   "ok": true,
+   "detail": "The GLB file is cut short or has extra bytes."
+  },
+  {
+   "name": "non-GLB bytes are refused",
+   "ok": true,
+   "detail": "Not a GLB file (no glTF header)."
+  },
+  {
+   "name": "new asset created with a stable id from its checksum",
+   "ok": true,
+   "detail": "src-6daf0641c392598cbe141ac3"
+  },
+  {
+   "name": "stored checksum is the SHA-256 of the exact bytes",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "metadata kept separately from the bytes (allowed keys only)",
+   "ok": true,
+   "detail": "{\"provider\":\"Test provider\",\"model\":\"fixture\",\"inputMethod\":\"photo\",\"jobId\":\"job-1\"}"
+  },
+  {
+   "name": "changing the caller's buffer afterwards does not change the stored file",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the same bytes again reuse the first asset (not overwritten, use recorded)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "different bytes make a separate asset (a new version)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "an id clash with different contents is refused, nothing overwritten",
+   "ok": true,
+   "detail": "An original model with this id already exists with different contents; it was not overwritten."
+  },
+  {
+   "name": "empty AI output is refused (nothing fake kept)",
+   "ok": true,
+   "detail": "There is no file to keep (the AI returned no bytes)."
+  },
+  {
+   "name": "saved and reopened project returns byte-identical original",
+   "ok": true,
+   "detail": "6daf0641c392"
+  },
+  {
+   "name": "reopened group still points at its original",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "both versions survive the round trip",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "a second save/reopen is still byte-identical",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "older project files without originals still open",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "a damaged original is reported as damaged",
+   "ok": true,
+   "detail": "The original AI model is damaged: 46590 bytes stored, 46588 expected."
+  },
+  {
+   "name": "a truncated original is reported as damaged",
+   "ok": true,
+   "detail": "The original AI model is damaged: 300 bytes stored, 46588 expected."
+  },
+  {
+   "name": "a missing original is reported as missing",
+   "ok": true,
+   "detail": "The original AI model is missing from this project."
+  },
+  {
+   "name": "malformed asset records in a file are dropped on load",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "undo snapshots do not include the original files",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "undo leaves the kept originals in place",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "note": "Fixtures are Blender test files, not AI output."
+}
