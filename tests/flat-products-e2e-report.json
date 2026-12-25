@@ -1,0 +1,96 @@
+{
+ "pass": 18,
+ "fail": 0,
+ "rows": [
+  {
+   "name": "flat-keychain: added as a group of 2 colour parts labelled precision-generated",
+   "ok": true,
+   "detail": "{\"group\": \"Procedural / precision-generated\", \"kids\": 2, \"errors\": [null, null]}"
+  },
+  {
+   "name": "flat-keychain: builds with real letters and exports STL + 3MF (read back)",
+   "ok": true,
+   "detail": "{\"tris\": 5670, \"stl\": 378112, \"tmf\": 445544}"
+  },
+  {
+   "name": "flat-coaster: added as a group of 2 colour parts labelled precision-generated",
+   "ok": true,
+   "detail": "{\"group\": \"Procedural / precision-generated\", \"kids\": 2, \"errors\": [null, null]}"
+  },
+  {
+   "name": "flat-coaster: builds with real letters and exports STL + 3MF (read back)",
+   "ok": true,
+   "detail": "{\"tris\": 6236, \"stl\": 415848, \"tmf\": 513268}"
+  },
+  {
+   "name": "flat-plant-label: added as a group of 2 colour parts labelled precision-generated",
+   "ok": true,
+   "detail": "{\"group\": \"Procedural / precision-generated\", \"kids\": 2, \"errors\": [null, null]}"
+  },
+  {
+   "name": "flat-plant-label: builds with real letters and exports STL + 3MF (read back)",
+   "ok": true,
+   "detail": "{\"tris\": 1324, \"stl\": 88380, \"tmf\": 101548}"
+  },
+  {
+   "name": "flat-nameplate: added as a group of 2 colour parts labelled precision-generated",
+   "ok": true,
+   "detail": "{\"group\": \"Procedural / precision-generated\", \"kids\": 2, \"errors\": [null, null]}"
+  },
+  {
+   "name": "flat-nameplate: builds with real letters and exports STL + 3MF (read back)",
+   "ok": true,
+   "detail": "{\"tris\": 10448, \"stl\": 696648, \"tmf\": 819832}"
+  },
+  {
+   "name": "flat-tag: added as a group of 2 colour parts labelled precision-generated",
+   "ok": true,
+   "detail": "{\"group\": \"Procedural / precision-generated\", \"kids\": 2, \"errors\": [null, null]}"
+  },
+  {
+   "name": "flat-tag: builds with real letters and exports STL + 3MF (read back)",
+   "ok": true,
+   "detail": "{\"tris\": 4174, \"stl\": 278380, \"tmf\": 328184}"
+  },
+  {
+   "name": "settings panel says \"Made by: Procedural / precision-generated \u2026 not AI\"",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "good default sizes show the printable-sizes note",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "a 1 mm plate shows a \"too thin\" warning at once",
+   "ok": true,
+   "detail": "Plate 1 mm is too thin to hold together; use at least 1.6 mm."
+  },
+  {
+   "name": "changing the setting on one colour part changes it on the other part too",
+   "ok": true,
+   "detail": "[1, 1]"
+  },
+  {
+   "name": "\"a keychain that says Shahid\" opens the precision maker, not AI",
+   "ok": true,
+   "detail": "{\"method\": \"Procedural / precision-generated\", \"word\": \"Shahid\", \"msg\": \"This is a flat product, so NEXORA made it with its precision maker (exact sizes in mm, not AI) with the text \\u201cShahid\\u201d"
+  },
+  {
+   "name": "\u2026 with the quoted name filled in and a \"Use AI instead\" choice",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "a non-flat request is not routed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

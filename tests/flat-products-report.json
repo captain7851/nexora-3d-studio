@@ -1,0 +1,208 @@
+{
+ "at": "2026-12-25T11:57:04.438Z",
+ "pass": 40,
+ "fail": 0,
+ "rows": [
+  {
+   "name": "five flat products are in the template list",
+   "ok": true,
+   "detail": "flat-keychain, flat-coaster, flat-plant-label, flat-nameplate, flat-tag"
+  },
+  {
+   "name": "every flat product is labelled precision-generated, not AI",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "flat-keychain: builds with its defaults",
+   "ok": true,
+   "detail": "65.1 × 22 × 4 mm"
+  },
+  {
+   "name": "flat-keychain: both colour parts are closed solids",
+   "ok": true,
+   "detail": "3933 mm³, 572 mm³"
+  },
+  {
+   "name": "flat-keychain: STL and 3MF export with read-back",
+   "ok": true,
+   "detail": "STL 74584 B, 3MF 85697 B"
+  },
+  {
+   "name": "flat-keychain: no warnings with its defaults",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "flat-coaster: builds with its defaults",
+   "ok": true,
+   "detail": "95 × 95 × 4 mm"
+  },
+  {
+   "name": "flat-coaster: both colour parts are closed solids",
+   "ok": true,
+   "detail": "27351 mm³, 991 mm³"
+  },
+  {
+   "name": "flat-coaster: STL and 3MF export with read-back",
+   "ok": true,
+   "detail": "STL 60184 B, 3MF 75400 B"
+  },
+  {
+   "name": "flat-coaster: no warnings with its defaults",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "flat-plant-label: builds with its defaults",
+   "ok": true,
+   "detail": "110 × 22 × 2.4 mm"
+  },
+  {
+   "name": "flat-plant-label: both colour parts are closed solids",
+   "ok": true,
+   "detail": "3959 mm³, 288 mm³"
+  },
+  {
+   "name": "flat-plant-label: STL and 3MF export with read-back",
+   "ok": true,
+   "detail": "STL 13284 B, 3MF 15700 B"
+  },
+  {
+   "name": "flat-plant-label: no warnings with its defaults",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "flat-nameplate: builds with its defaults",
+   "ok": true,
+   "detail": "150 × 50 × 5.2 mm"
+  },
+  {
+   "name": "flat-nameplate: both colour parts are closed solids",
+   "ok": true,
+   "detail": "29813 mm³, 2522 mm³"
+  },
+  {
+   "name": "flat-nameplate: STL and 3MF export with read-back",
+   "ok": true,
+   "detail": "STL 127884 B, 3MF 149303 B"
+  },
+  {
+   "name": "flat-nameplate: no warnings with its defaults",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "flat-tag: builds with its defaults",
+   "ok": true,
+   "detail": "55 × 54.5 × 3.2 mm"
+  },
+  {
+   "name": "flat-tag: both colour parts are closed solids",
+   "ok": true,
+   "detail": "4137 mm³, 328 mm³"
+  },
+  {
+   "name": "flat-tag: STL and 3MF export with read-back",
+   "ok": true,
+   "detail": "STL 125084 B, 3MF 147208 B"
+  },
+  {
+   "name": "flat-tag: no warnings with its defaults",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "plate is exactly the typed width × height",
+   "ok": true,
+   "detail": "70 × 25 × 3.2"
+  },
+  {
+   "name": "plate thickness is exact, raised detail adds its height",
+   "ok": true,
+   "detail": "plate 3.2 mm, total 4.2 mm"
+  },
+  {
+   "name": "inlay is flush: total height = plate thickness",
+   "ok": true,
+   "detail": "100 × 100 × 4"
+  },
+  {
+   "name": "inlay parts do not overlap",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "inlay depth is capped to leave 0.6 mm under the letters",
+   "ok": true,
+   "detail": "1.4 mm deep"
+  },
+  {
+   "name": "ring tab hole goes through",
+   "ok": true,
+   "detail": "left 1, top 1"
+  },
+  {
+   "name": "two screw holes go through",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no hole means no through-hole",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "window cut-out goes through",
+   "ok": true,
+   "detail": "genus 1"
+  },
+  {
+   "name": "all 240 shape × hole × window × text-style combinations build as closed solids",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no text and no border gives a clear message",
+   "ok": true,
+   "detail": "Add some text or a border: the second colour needs something to show."
+  },
+  {
+   "name": "warns: plate too thin",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "warns: border thinner than two lines",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "warns: hole too small for a key ring",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "warns: letters too small",
+   "ok": true,
+   "detail": "error: Letters will be about 2.5 mm tall: too small to print readably. Shorten the text or enlarge the plate."
+  },
+  {
+   "name": "warns: screw hole too close to the edge",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "routing: flat product words go to the precision maker",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "routing: other things stay with AI",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "note": "Node test: letters are blocks; the browser test uses real fonts."
+}

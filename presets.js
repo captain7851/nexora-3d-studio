@@ -1,4 +1,5 @@
 import { PRESETS_V17K } from './presets-v17k.js';
+import { PRESETS_FLAT } from './presets-flat.js';
 // Ready-made designs. Each code string is the body of function (P, lib) and must return a Manifold.
 export const PRESETS = [
   {
@@ -325,4 +326,5 @@ if (String(P.word || '').trim()) {
 return lib.union(...parts);`
   },
   ...PRESETS_V17K,
+  ...PRESETS_FLAT,
 ];
