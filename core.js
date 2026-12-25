@@ -1,5 +1,6 @@
 // NEXORA core: modelling helpers + printability checks + exporters.
 // Shared by the web page and the Node test harness.
+import { estimate as estimatePrint } from './nx-estimate.js';
 
 export function makeLib(wasm, extra = {}) {
   const { Manifold: M, CrossSection: CS } = wasm;
@@ -433,7 +434,10 @@ export function analyse(mesh, opt = {}) {
   }
   const footprint = size[0] * size[1];
   const shellVol = Math.min(vol, area * 0.8); // two 0.4 mm perimeters
-  const grams = (shellVol + Math.max(0, vol - shellVol) * 0.15) / 1000 * 1.24;
+  // filament and time: fitted to PrusaSlicer (0.2 mm layers, 2 walls, 15 % infill, PLA), see nx-estimate.js
+  const est = estimatePrint({ pos, idx: mesh.idx });
+  const grams = est ? est.grams : (shellVol + Math.max(0, vol - shellVol) * 0.15) / 1000 * 1.24;
+  const printSeconds = est ? est.seconds : null;
   const checks = [];
   checks.push({ id: 'water', ok: bad === 0, label: 'Closed, watertight solid', detail: bad === 0 ? 'Every edge is shared by exactly two faces.' : bad + ' open or doubled edges.' });
   const fits = size.every((s, i) => s <= bed[i] + 1e-6);
@@ -448,7 +452,7 @@ export function analyse(mesh, opt = {}) {
   checks.push({ id: 'pieces', ok: pieces === 1, warn: pieces > 1, label: 'One connected piece', detail: pieces === 1 ? 'Prints as one part.' : `${pieces} separate parts or hidden holes inside. Fine for a set; otherwise something is floating.` });
   checks.push({ id: 'size', ok: Math.min(...size) >= 3, label: 'Big enough to print', detail: `Smallest side ${Math.min(...size).toFixed(1)} mm.` });
   const score = Math.round(100 * checks.reduce((s, c) => s + (c.ok ? 1 : c.warn ? 0.5 : 0), 0) / checks.length);
-  return { size, lo, hi, pieces, tris: nt, volume: vol, area, baseArea, overPct, grams, checks, score, over, watertight: bad === 0 };
+  return { size, lo, hi, pieces, tris: nt, volume: vol, area, baseArea, overPct, grams, printSeconds, checks, score, over, watertight: bad === 0 };
 }
 
 // Wall check, layer by layer (what the slicer sees), plus thin floors/roofs from side views.

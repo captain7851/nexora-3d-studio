@@ -742,6 +742,8 @@ export function parseProject(text) {
   if (typeof o.version !== 'number' || o.version > FORMAT_VERSION) throw new Error(`This project was saved by a newer version (format ${o.version}).`);
   const p = newProject(String(o.name || 'Untitled project').slice(0, 80));
   p.created = o.created || p.created; p.history = Array.isArray(o.history) ? o.history.slice(-200) : [];
+  // print results the buyer recorded (plain values only)
+  p.printLog = Array.isArray(o.printLog) ? o.printLog.filter(x => x && (x.result === 'worked' || x.result === 'failed')).slice(-20).map(x => ({ at: String(x.at || '').slice(0, 40), result: x.result, note: String(x.note || '').slice(0, 200) })) : [];
   p.versions = Array.isArray(o.versions) ? o.versions.filter(v => v && Array.isArray(v.objects)).slice(-20).map(v => ({ name: String(v.name || 'Version'), at: v.at, objects: v.objects.map(cleanObject).filter(Boolean) })) : [];
   p.settings = { ...p.settings, ...(o.settings && typeof o.settings === 'object' ? o.settings : {}) };
   // milestone 9 print settings: units, pegs between split pieces, remesh detail

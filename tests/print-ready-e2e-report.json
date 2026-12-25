@@ -1,0 +1,91 @@
+{
+ "pass": 17,
+ "fail": 0,
+ "rows": [
+  {
+   "name": "ladybug glass marker: ladder shown after the print check",
+   "ok": true,
+   "detail": "Print readiness: Fits the printer | Closed solid PASS | Every edge is shared by exac"
+  },
+  {
+   "name": "ladybug glass marker: closed solid and fits printer PASS, nothing else claimed",
+   "ok": true,
+   "detail": "['PASS', 'PASS', 'NOT CHECKED', 'NOT CHECKED', 'NOT CHECKED', 'NOT CHECKED']"
+  },
+  {
+   "name": "ladybug glass marker: grams and print time shown",
+   "ok": true,
+   "detail": "{'g': 4.445387694878617, 's': 1989.1369415007023, 't': '33 min'}"
+  },
+  {
+   "name": "ladybug glass marker: grams within 15 % of PrusaSlicer on the exported file",
+   "ok": true,
+   "detail": "NEXORA 4.4 g vs slicer 4.34 g (2 %)"
+  },
+  {
+   "name": "ladybug glass marker: time within 30 % of PrusaSlicer on the exported file",
+   "ok": true,
+   "detail": "NEXORA 33 min vs slicer 29 min (16 %)"
+  },
+  {
+   "name": "moon lantern: ladder shown after the print check",
+   "ok": true,
+   "detail": "Print readiness: Fits the printer | Closed solid PASS | Every edge is shared by exac"
+  },
+  {
+   "name": "moon lantern: closed solid and fits printer PASS, nothing else claimed",
+   "ok": true,
+   "detail": "['PASS', 'PASS', 'NOT CHECKED', 'NOT CHECKED', 'NOT CHECKED', 'NOT CHECKED']"
+  },
+  {
+   "name": "moon lantern: grams and print time shown",
+   "ok": true,
+   "detail": "{'g': 102.99118978330193, 's': 28872.841905911795, 't': '8 h 1 min'}"
+  },
+  {
+   "name": "moon lantern: grams within 15 % of PrusaSlicer on the exported file",
+   "ok": true,
+   "detail": "NEXORA 103.0 g vs slicer 102.31 g (1 %)"
+  },
+  {
+   "name": "moon lantern: time within 30 % of PrusaSlicer on the exported file",
+   "ok": true,
+   "detail": "NEXORA 481 min vs slicer 471 min (2 %)"
+  },
+  {
+   "name": "after export: \"Export file verified\" PASS, says it was read back",
+   "ok": true,
+   "detail": " PASS The STL file was read back and matched (every triangle, same size). Sliced NOT CHECK"
+  },
+  {
+   "name": "after an edit: the old export no longer counts as verified",
+   "ok": true,
+   "detail": "NOT CHECKED"
+  },
+  {
+   "name": "after Check quality: walls step shows the measured result",
+   "ok": true,
+   "detail": "PASS"
+  },
+  {
+   "name": "recorded print: Printed PASS with the note as plain text",
+   "ok": true,
+   "detail": " PASS You recorded on 12/25/2026: it printed well (<b>Bambu A1</b>, PLA).  Estimate: about 103 g of PLA and 8 "
+  },
+  {
+   "name": "no markup injected from the note",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the print record is saved in the project",
+   "ok": true,
+   "detail": "[{'at': '2026-12-25T18:21:11.827Z', 'result': 'worked', 'note': '<b>Bambu A1</b>, PLA'}]"
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}

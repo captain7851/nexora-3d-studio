@@ -1,6 +1,6 @@
 {
   "url": "http://127.0.0.1:8765/index.html",
-  "when": "2026-12-25 21:52",
+  "when": "2026-12-25 23:13",
   "browsers": [
     {
       "browser": "chromium",
@@ -8,7 +8,7 @@
       "checks": {
         "startup": {
           "ok": true,
-          "detail": "ready in 2.5 s"
+          "detail": "ready in 1.5 s"
         },
         "webgl": {
           "ok": true,
@@ -48,7 +48,7 @@
         },
         "memory": {
           "ok": true,
-          "detail": "{\"geometries\": 31, \"textures\": 4, \"programs\": 10, \"engineMB\": 16, \"heapMB\": 15, \"heapLimitMB\": 4108}"
+          "detail": "{\"geometries\": 31, \"textures\": 4, \"programs\": 10, \"engineMB\": 16, \"heapMB\": 14, \"heapLimitMB\": 4108}"
         }
       },
       "version": "158.0.8127.107"

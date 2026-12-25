@@ -1,0 +1,56 @@
+{
+ "model": "grams = 1.24/1000 * (1.043*shell + 0.153*inner); seconds = 197.9*grams + 29.44*horizArea/100 + 6.98*layers",
+ "coef": {
+  "g": [
+   1.043,
+   0.1534,
+   0.0
+  ],
+  "t": [
+   0,
+   197.909,
+   6.983,
+   0
+  ],
+  "tHoriz": 29.442
+ },
+ "heldOut_all": {
+  "n": 18,
+  "grams_median_p80_max": [
+   7.0,
+   9.6,
+   50.0
+  ],
+  "time_median_p80_max": [
+   5.9,
+   24.4,
+   49.9
+  ]
+ },
+ "heldOut_products": {
+  "n": 12,
+  "grams_median_p80_max": [
+   6.4,
+   8.4,
+   11.0
+  ],
+  "time_median_p80_max": [
+   3.0,
+   8.3,
+   26.6
+  ]
+ },
+ "fit_all": {
+  "n": 18,
+  "grams_median_p80_max": [
+   3.3,
+   7.4,
+   13.9
+  ],
+  "time_median_p80_max": [
+   6.4,
+   14.4,
+   42.0
+  ]
+ }
+}

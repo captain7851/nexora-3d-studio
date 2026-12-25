@@ -12,6 +12,7 @@ import { PRESETS } from './presets.js';
 import { flatWarnings, FLAT_RE, flatPresetFor } from './presets-flat.js';
 import { analyzeQuality, qualityAdvice } from './nx-quality.js';
 import * as PREP from './nx-prep.js';
+import * as EST from './nx-estimate.js';
 import Module from './manifold.js';
 import { wasmBytes, wasmModule, wasmSource } from './nx-wasm.js';
 // performance: start downloading and compiling the 3D engine at once, while the page draws
@@ -1696,11 +1697,12 @@ async function runPrintCheck() {
   }, 30));
 }
 function renderPrintReport() {
+  try { renderLadder(); } catch (e) { console.error(e); }
   const r = printState.report; $('printReport').hidden = false;
   $('pScore').textContent = r.score + '/100';
   const bad = r.checks.filter(c => !c.ok && !c.warn).length, warn = r.checks.filter(c => c.warn).length;
   $('pVerdict').textContent = bad ? `${bad} problem${bad > 1 ? 's' : ''} to fix before selling.` : warn ? 'Passes the hard checks. Read the yellow notes.' : 'Passes every check. Ready for the slicer.';
-  { const u = m9Unit(); $('pSize').textContent = r.size.map(v => PR.toUnit(v, u).toFixed(u === 'mm' ? 0 : u === 'cm' ? 1 : 2)).join('×'); if ($('pSizeU')) $('pSizeU').textContent = 'Size ' + u; } $('pGrams').textContent = r.grams.toFixed(0) + ' g'; $('pTris').textContent = r.tris > 9999 ? (r.tris / 1000).toFixed(0) + 'k' : r.tris;
+  { const u = m9Unit(); $('pSize').textContent = r.size.map(v => PR.toUnit(v, u).toFixed(u === 'mm' ? 0 : u === 'cm' ? 1 : 2)).join('×'); if ($('pSizeU')) $('pSizeU').textContent = 'Size ' + u; } $('pGrams').textContent = r.grams.toFixed(0) + ' g'; if ($('pTime')) $('pTime').textContent = r.printSeconds ? EST.timeText(r.printSeconds) : '–'; $('pTris').textContent = r.tris > 9999 ? (r.tris / 1000).toFixed(0) + 'k' : r.tris;
   $('pChecks').innerHTML = r.checks.map(c => `<li class="${c.ok ? 'ok' : c.warn ? 'warn' : 'bad'}"><span class="i">${c.ok ? '✓' : c.warn ? '!' : '✕'}</span><span>${esc(c.label)}<small>${esc(c.detail)}</small></span></li>`).join('');
   $('pSkipped').textContent = printState.skipped.length ? 'Left out because they could not be built: ' + printState.skipped.map(s => s.name + ' (' + s.reason + ')').join(', ') : 'This check is on the merged model of every visible part. It is a geometry check, not a test print.';
 }
@@ -1742,11 +1744,41 @@ async function save(filename, data, el) {
 }
 const pname = () => { const top = project.objects.find(o => !o.parent); return slug(/^untitled/i.test(project.name || '') && top ? top.name : project.name); };
 // v17j (audit fix): exports are checked; broken geometry is refused and an open mesh is reported
+// ---------- print-readiness ladder: what is proven about this model, step by step (nothing claimed without proof) ----------
+const ladder = { exportRev: -1, exportWhat: '' };
+function renderLadder() {
+  const el = $('readyLadder'); if (!el) return;
+  if (!project.objects.length) { el.innerHTML = '<b>Print readiness</b><p class="note" style="margin:4px 0 0">Make or open a model, then press Run print check.</p>'; return; }
+  const r = printState && !printState.stale ? printState.report : null;
+  const water = r ? r.checks.find(c => c.id === 'water') : null, bed = r ? r.checks.find(c => c.id === 'bed') : null;
+  const q = lastQuality && project.objects.some(o => o.id === lastQuality.id) ? lastQuality.rep.overall : null;
+  const log = (project.printLog || []).slice(-1)[0];
+  const steps = [
+    ['Closed solid', !r ? 'NOT CHECKED' : water?.ok ? 'PASS' : 'FAIL', !r ? 'Press Run print check.' : water?.detail || ''],
+    ['Fits your printer', !r ? 'NOT CHECKED' : bed?.ok ? 'PASS' : 'FAIL', !r ? '' : bed?.detail || ''],
+    ['Walls and details measured', q || 'NOT CHECKED', q ? 'Measured quality check (select the model, Model tab → Check quality).' : 'Select the model and press Check quality to measure walls and small details.'],
+    ['Export file verified', ladder.exportRev === projRev ? 'PASS' : 'NOT CHECKED', ladder.exportRev === projRev ? ladder.exportWhat + ' was read back and matched (every triangle, same size).' : 'Export STL or 3MF: NEXORA reads the file back before calling it saved.'],
+    ['Sliced', 'NOT CHECKED', 'Not done in the browser. Open the 3MF in your slicer (PrusaSlicer, Bambu Studio, Cura) and look at the layer preview.'],
+    ['Printed', log ? (log.result === 'worked' ? 'PASS' : 'FAIL') : 'NOT CHECKED', log ? `You recorded on ${new Date(log.at).toLocaleDateString()}: it ${log.result === 'worked' ? 'printed well' : 'failed'}${log.note ? ' (' + log.note + ')' : ''}.` : 'Only a real print can prove it. Record the result here after printing.'],
+  ];
+  const col = { PASS: 'var(--ok,#3fb950)', WARNING: 'var(--warn,#d29922)', FAIL: 'var(--err,#f85149)', 'NOT CHECKED': 'var(--muted,#8b949e)' };
+  let reached = 0; for (const [, st] of steps) { if (st === 'PASS' || st === 'WARNING') reached++; else break; }
+  const level = ['Not checked yet', 'Closed solid', 'Fits the printer', 'Measured', 'Verified print file', 'Sliced', 'Printed and confirmed'][reached];
+  const est = r && r.printSeconds ? `<p class="note" style="margin:6px 0 0">Estimate: about <b>${Math.round(r.grams)} g</b> of PLA and <b>${esc(EST.timeText(r.printSeconds))}</b> (0.2 mm layers, 2 walls, 15 % infill; usually within ${EST.ACCURACY.gramsTypicalPct} % of PrusaSlicer for grams and ${EST.ACCURACY.timeTypicalPct} % for time, more for very thin or tiny parts).</p>` : '';
+  el.innerHTML = `<b>Print readiness: ${esc(level)}</b><ol style="margin:6px 0 0 18px;padding:0">${steps.map(([n, st, d]) => `<li style="margin:3px 0"><b>${esc(n)}</b> <span style="color:${col[st]};font-weight:700">${st}</span><br><small class="note">${esc(d)}</small></li>`).join('')}</ol>${est}
+    <div class="row" style="margin-top:6px;flex-wrap:wrap"><span class="note" style="margin:0">After printing:</span><input id="logNote" maxlength="200" placeholder="Note: printer, material… (optional)" aria-label="Note about the print" style="flex:1;min-width:140px"><button class="btn ghost sm" id="logWorked">It printed well</button><button class="btn ghost sm" id="logFailed">It failed</button></div>`;
+  $('logWorked').onclick = () => recordPrint('worked'); $('logFailed').onclick = () => recordPrint('failed');
+}
+function recordPrint(result) {
+  const note = String($('logNote')?.value || '').trim().slice(0, 200);
+  project.printLog = [...(project.printLog || []), { at: new Date().toISOString(), result, note }].slice(-20); dirty = true; scheduleAutosave(); renderLadder();
+}
 async function exportOne(kind) {
   const p = await ensurePrint(); if (!p) return;
   try {
     const ok = kind === 'stl' ? await save(pname() + '.stl', core.toSTL(p.mesh, pname()), 'expMsg')
       : await save(pname() + '-3mf.zip', core.zip([{ name: pname() + '.3mf', data: core.to3MF(p.mesh, pname()) }]), 'expMsg');
+    if (ok) { ladder.exportRev = projRev; ladder.exportWhat = kind === 'stl' ? 'The STL file' : 'The 3MF file'; renderLadder(); }
     const w = ok && core.exportWarning(p.mesh); if (w) say('expMsg', w, 'warn');
   } catch (e) { say('expMsg', errText(e), 'err'); }
 }
@@ -2138,7 +2170,7 @@ $('savedList').onclick = e => {
 function loadProject(p, id) {
   project = p; project.id = id || p.id || S.newId('p');
   hist.clear(); sel = null; printState = null; photos = []; pendingPlan = null; $('planBox').hidden = true;
-  $('projName').value = project.name; syncPrintSettings(); refresh(); frame(); renderSelPanel(); renderMatPanel(); renderHistory(); renderVersions(); renderSaved(); updateUndo();
+  $('projName').value = project.name; syncPrintSettings(); refresh(); frame(); ladder.exportRev = -1; renderSelPanel(); renderMatPanel(); renderHistory(); renderVersions(); renderSaved(); updateUndo();
   $('printReport').hidden = true; $('kit').innerHTML = ''; $('photos').innerHTML = '';
   v7.imgs.clear(); v7.lastPhoto = null; renderRefs(); renderChat(); seeRefs();
   dirty = false;
@@ -2462,6 +2494,7 @@ function runQuality(o) {
   renderQualityCard(); return rep;
 }
 function renderQualityCard() {
+  try { renderLadder(); } catch (e) { console.error(e); }
   let el = $('qcCard'); if (!lastQuality) { if (el) el.remove(); return; }
   if (!el) { el = document.createElement('section'); el.id = 'qcCard'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Geometry quality report'); el.style.cssText = 'position:fixed;left:calc(var(--rail, 76px) + 14px);top:64px;z-index:71;max-width:400px;max-height:72vh;overflow:auto;background:var(--panel,#1d1f26);border:1px solid var(--line,#3a3d48);border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.45;box-shadow:0 8px 30px rgba(0,0,0,.35)'; document.body.appendChild(el); }
   const Q = lastQuality, r = Q.rep; const col = { PASS: 'var(--ok,#3fb950)', WARNING: 'var(--warn,#d29922)', FAIL: 'var(--err,#f85149)', 'NOT CHECKED': 'var(--muted,#8b949e)' };

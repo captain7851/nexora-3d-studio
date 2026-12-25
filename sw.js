@@ -2,10 +2,10 @@
 // The app's own files are kept in this browser the first time they load, so NEXORA opens and works
 // without internet afterwards. Big optional files (AI models, the CAD reader) are kept the first time
 // they are used. It never sends anything anywhere and never touches other sites' data.
-const CACHE = 'nexora-v17perf2';
+const CACHE = 'nexora-v17print';
 // performance: only the files the app really loads (the joined app.min.js, the engine binary, the helpers and the
 // libraries); the readable sources and the base64 engine fall-back are kept only if they are ever used.
-const CORE = ['./', './index.html', './app.min.js', './core.js', './nx-scene.js', './nx-geom.js', './nx-geom-worker.js', './nx-design-worker.js', './nx-sandbox.js', './nx-rig.js', './nx-mat.js', './nx-particles.js', './nx-physics.js', './nx-trace.js', './nx-trace-worker.js', './nx-tex.js', './ai/assets/asset-store.js', './manifold.js', './nx-wasm.js', './manifold.wasm', './manifest.webmanifest', './icon.svg', './vendor/three.min.js', './vendor/OrbitControls.js', './vendor/TransformControls.js', './vendor/BufferGeometryUtils.js', './vendor/GLTFExporter.js', './vendor/RoomEnvironment.js', './vendor/GLTFLoader.js', './vendor/PLYLoader.js', './vendor/RGBELoader.js', './vendor/cannon-es.js', './vendor/acorn/acorn.js'];
+const CORE = ['./', './index.html', './app.min.js', './core.js', './nx-estimate.js', './nx-scene.js', './nx-geom.js', './nx-geom-worker.js', './nx-design-worker.js', './nx-sandbox.js', './nx-rig.js', './nx-mat.js', './nx-particles.js', './nx-physics.js', './nx-trace.js', './nx-trace-worker.js', './nx-tex.js', './ai/assets/asset-store.js', './manifold.js', './nx-wasm.js', './manifold.wasm', './manifest.webmanifest', './icon.svg', './vendor/three.min.js', './vendor/OrbitControls.js', './vendor/TransformControls.js', './vendor/BufferGeometryUtils.js', './vendor/GLTFExporter.js', './vendor/RoomEnvironment.js', './vendor/GLTFLoader.js', './vendor/PLYLoader.js', './vendor/RGBELoader.js', './vendor/cannon-es.js', './vendor/acorn/acorn.js'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', e => {
