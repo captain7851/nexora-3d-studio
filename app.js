@@ -6,6 +6,7 @@ import * as MT from './nx-mat.js';
 import * as core from './core.js';
 import * as M from './nx-mesh.js';
 import { safeRepair, repairSummary } from './nx-repair.js';
+import { intersectionText } from './nx-intersect.js';
 import { installFastPick, refitBVH } from './nx-fast.js';
 import { PRESETS } from './presets.js';
 import Module from './manifold.js';
@@ -367,6 +368,7 @@ function materialFor(o) {
 }
 function applyTransform(node, t) { node.position.set(...t.p); node.rotation.set(t.r[0] * DEG, t.r[1] * DEG, t.r[2] * DEG); node.scale.set(...t.s); }
 function refresh() {
+  if (lastRepair) setTimeout(renderRepairCard, 0); // v17k.5: re-check whether the repaired model still matches
   gizmo.detach();
   content.traverse(n => { if (n.material) n.material.dispose(); });
   content.clear(); nodes.clear(); buildErrors.clear(); ned.errs.clear();
@@ -2294,11 +2296,40 @@ function writeBack(o, mesh) {
 function setMaskB64(o, mask) { if (!mask.some(v => v > 0.002)) { delete o.geo.mask; return; } const u8 = new Uint8Array(mask.length); for (let i = 0; i < mask.length; i++) u8[i] = Math.round(Math.max(0, Math.min(1, mask[i])) * 255); o.geo.mask = b64FromArray(u8); }
 function maskFromB64(b64) { const u8 = arrayFromB64(b64, Uint8Array); const f = new Float32Array(u8.length); for (let i = 0; i < u8.length; i++) f[i] = u8[i] / 255; return f; }
 function saveMaskNow(label) { const o = em && curObj(em.id); if (!o || !em.mask) return; change(label + ' (' + o.name + ')', () => { setMaskB64(o, em.mask); em.maskSrc = o.geo.mask; }, { keepPanels: true, light: true }); }
+// v17k.5 stage 2: the latest repair result stays on screen in its own box. Autosave, undo/redo and other messages
+// never replace it; only a new repair or the close button does. If the model changes afterwards, the box says so.
+let lastRepair = null;
+const geoSig = o => { const g = o && o.geo; if (!g) return ''; const P = String(g.pos ?? ''), I = String(g.idx ?? ''); return P.length + ':' + I.length + ':' + P.slice(0, 48) + I.slice(-48); };
+function setRepairResult(items) { lastRepair = { at: new Date(), items: items.map(it => ({ id: it.o.id, name: it.o.name, r: it.r, sig: null })) }; renderRepairCard(); }
+function renderRepairCard() {
+  let el = $('repairCard');
+  if (!lastRepair) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement('section'); el.id = 'repairCard'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Repair result'); el.style.cssText = 'position:fixed;left:calc(var(--rail, 76px) + 14px);bottom:40px;z-index:70;max-width:min(440px, calc(100vw - 110px));max-height:46vh;overflow:auto;background:var(--panel,#1b1d24);color:inherit;border:1px solid var(--line,#3a3d48);border-radius:10px;padding:10px 12px;font-size:13px;box-shadow:0 6px 24px #0006'; document.body.appendChild(el); }
+  const li = (arr) => arr.length ? '<ul style="margin:2px 0 6px 18px;padding:0">' + arr.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>' : '<div class="note" style="margin:0 0 6px">none</div>';
+  const t = lastRepair.at; const when = t.toLocaleTimeString();
+  const body = lastRepair.items.map(it => {
+    const o = project.objects.find(x => x.id === it.id); const r = it.r;
+    if (o && it.sig === null) it.sig = geoSig(o);
+    const stale = !o ? 'This model has been deleted since the repair.' : geoSig(o) !== it.sig ? 'The model has changed since this repair (undo, edit or a new import); this result may be out of date.' : '';
+    const st = { repaired: 'Repaired', unchanged: 'Nothing needed fixing', partial: 'Partly repaired: problems remain', blocked: 'Not repaired: the file is damaged (export blocked)' }[r.status] || r.status;
+    return `<div style="border-top:1px solid var(--line,#3a3d48);padding-top:6px;margin-top:6px"><b>${esc(it.name)}</b> — <span class="${r.status === 'repaired' || r.status === 'unchanged' ? 'ok' : r.status === 'blocked' ? 'err' : 'warn'}" style="color:var(${r.status === 'repaired' || r.status === 'unchanged' ? '--ok' : r.status === 'blocked' ? '--bad' : '--warn'})">${st}</span>
+      ${stale ? `<div class="msg warn" style="margin:4px 0">${esc(stale)}</div>` : ''}
+      <div><b>Fixed</b></div>${li(r.ops.filter(x => x.kept).map(x => x.text))}
+      <div><b>Tried and undone</b> (it would have made the model worse)</div>${li((r.undone || []).map(x => `${x.op}: ${x.why}`))}
+      <div><b>Still to check</b></div>${li(r.unresolved.map(p => p.text))}
+      <div><b>Checked</b></div>${li(r.status === 'blocked' ? [] : ['Closed surface, winding, flat and doubled triangles, separate pieces, size and scale'].concat(r.intersections && r.intersections.status === 'NONE' ? [intersectionText(r.intersections)] : []))}
+      <div><b>Not checked here</b></div>${li(r.notChecked || [])}
+      <div>Original mesh kept unchanged: <b>${r.originalKept ? 'yes' : 'no — the repaired version replaced it (Undo brings the original back)'}</b></div></div>`;
+  }).join('');
+  el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Repair result · ${esc(when)}</b><button class="btn ghost" id="repairCardClose" aria-label="Close repair result" style="padding:2px 8px">✕</button></div>${body}`;
+  $('repairCardClose').onclick = () => { lastRepair = null; renderRepairCard(); };
+}
 function repairObject(o) {
   if (o.type !== 'mesh') { toast('Only meshes need repair; this shape is already solid.'); return null; }
   // v17k.5: safe repair: fixes only what has one right answer, names the rest, never changes a blocked file
   const base = G.baseMesh(o, project); const r = safeRepair(base);
   if (r.mesh !== base) change('Repair ' + o.name, () => writeBack(o, r.mesh));
+  setRepairResult([{ o, r }]); if (lastRepair) lastRepair.items[0].sig = geoSig(o);
   toast(o.name + ': ' + repairSummary(r)); return r;
 }
 
@@ -2418,7 +2449,7 @@ function editOp(name, a = {}) {
       case 'flip': needF(); res = M.flipFaces(m, faces); keepFaces = faces; break;
       case 'fill': { const r = M.fillHoles(m); if (!r.filled) throw new Error('There are no holes to fill.'); res = r.mesh; toast(`Filled ${r.filled} hole${r.filled > 1 ? 's' : ''}.`); break; }
       case 'smooth': needV(); res = M.smoothVerts(m, verts, 0.5, a.iter ?? 2); break;
-      case 'repair': { const r = safeRepair(m); if (r.status === 'blocked') throw new Error(repairSummary(r)); res = r.mesh; toast(repairSummary(r)); break; } // v17k.5: safe repair
+      case 'repair': { const r = safeRepair(m); if (r.status === 'blocked') throw new Error(repairSummary(r)); res = r.mesh; toast(repairSummary(r)); const eo = curObj(em.id); if (eo) setTimeout(() => setRepairResult([{ o: eo, r }]), 0); break; } // v17k.5: safe repair
       case 'bevelEdges': {
         const ed = edgesForBevel(); if (!ed.length) throw new Error('Select some edges first (Edges mode, key 2), or faces to bevel their rim.');
         if (!(a.width > 0)) throw new Error('Set a bevel width above 0.');
@@ -2739,8 +2770,9 @@ function repairAllMeshes() {
   const list = project.objects.filter(o => o.type === 'mesh' && S.isVisible(project, o)); if (!list.length) { say('printMsg', 'There are no imported or edited meshes to repair. Shapes made here are always solid.', ''); return; }
   hist.push(project, 'Repair meshes'); const out = [];
   let bad = false;
-  for (const o of list) { const base = G.baseMesh(o, project); const r = safeRepair(base); if (r.mesh !== base) writeBack(o, r.mesh); if (r.status !== 'repaired' && r.status !== 'unchanged') bad = true; out.push(o.name + ': ' + repairSummary(r)); }
-  afterChange(); say('printMsg', out.join(' · '), bad ? '' : 'ok');
+  const items = [];
+  for (const o of list) { const base = G.baseMesh(o, project); const r = safeRepair(base); if (r.mesh !== base) writeBack(o, r.mesh); if (r.status !== 'repaired' && r.status !== 'unchanged') bad = true; out.push(o.name + ': ' + repairSummary(r)); items.push({ o, r }); }
+  afterChange(); setRepairResult(items); for (const it of lastRepair.items) it.sig = geoSig(project.objects.find(x => x.id === it.id)); say('printMsg', out.join(' · '), bad ? '' : 'ok');
 }
 
 // clicks in the view that belong to edit mode or curve points; returns true when handled

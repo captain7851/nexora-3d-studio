@@ -7,6 +7,7 @@
 //   4. physical:   never decided here (needs a real print).
 // It logs every repair it makes (welding, dropping collapsed triangles). Works in the browser and in Node.
 import { meshCheck } from '../core.js';
+import { detectSelfIntersections, intersectionText } from '../nx-intersect.js';
 
 export function parseSTL(u8) {
   if (!u8 || u8.length < 15) throw new Error('empty STL');
@@ -96,6 +97,10 @@ export function analyseOutput(mesh, { units = 'unknown' } = {}) {
     if (big > 1000) rep.printable.problems.push(`${big.toFixed(0)} mm across: far bigger than any print bed, the scale is probably wrong`);
     if (big < 1) rep.printable.problems.push(`${big.toFixed(3)} mm across: too small to print, the scale is probably wrong`);
   } else rep.scaleNote = 'The file has no real-world units; NEXORA scales it to the height you choose before printing.';
+  // v17k.5: self-intersections are reported (not repaired); a check that ran out of time is not a pass
+  const si = detectSelfIntersections(w.mesh, { timeMs: 1500 }); rep.stats.selfIntersections = si.status;
+  if (si.status === 'FOUND') rep.printable.problems.push(intersectionText(si).replace(/^Self-intersections: /, '').replace(/\.$/, ''));
+  else if (si.status !== 'NONE') rep.notChecked = intersectionText(si);
   rep.printable.ok = !rep.printable.problems.length;
   rep.mesh.ok = true; rep.welded = w.mesh;
   return rep;

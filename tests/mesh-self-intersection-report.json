@@ -1,0 +1,374 @@
+[
+ {
+  "case": "two triangles crossing (X)",
+  "expected": "FOUND",
+  "got": "FOUND",
+  "count": 1,
+  "sameShell": 0,
+  "betweenShells": 1,
+  "tested": 1,
+  "ms": 1,
+  "text": "Self-intersections: 1 pairs of triangles pass through each other (between separate pieces: they overlap). Not repaired: rebuild it as a solid or fix it in the source program."
+ },
+ {
+  "case": "one closed surface folded through itself (a corner pushed through the opposite side)",
+  "expected": "FOUND",
+  "got": "FOUND",
+  "count": 3,
+  "sameShell": 3,
+  "betweenShells": 0,
+  "tested": 62,
+  "ms": 1,
+  "text": "Self-intersections: 3 pairs of triangles pass through each other (within one piece: the surface folds through itself). Not repaired: rebuild it as a solid or fix it in the source program."
+ },
+ {
+  "case": "two cubes overlapping by 10 mm",
+  "expected": "FOUND",
+  "got": "FOUND",
+  "count": 6,
+  "sameShell": 0,
+  "betweenShells": 6,
+  "tested": 132,
+  "ms": 3,
+  "text": "Self-intersections: 6 pairs of triangles pass through each other (between separate pieces: they overlap). Not repaired: rebuild it as a solid or fix it in the source program."
+ },
+ {
+  "case": "two cubes touching only at a corner",
+  "expected": "NONE",
+  "got": "NONE",
+  "count": 0,
+  "sameShell": 0,
+  "betweenShells": 0,
+  "tested": 144,
+  "ms": 2,
+  "text": "Self-intersections: none found (every triangle checked)."
+ },
+ {
+  "case": "two cubes touching only along an edge",
+  "expected": "NONE",
+  "got": "NONE",
+  "count": 0,
+  "sameShell": 0,
+  "betweenShells": 0,
+  "tested": 164,
+  "ms": 1,
+  "text": "Self-intersections: none found (every triangle checked)."
+ },
+ {
+  "case": "two cubes pressed face to face (stacked)",
+  "expected": "NONE",
+  "got": "NONE",
+  "count": 0,
+  "sameShell": 0,
+  "betweenShells": 0,
+  "tested": 192,
+  "ms": 2,
+  "text": "Self-intersections: none found (every triangle checked)."
+ },
+ {
+  "case": "two separate cubes",
+  "expected": "NONE",
+  "got": "NONE",
+  "count": 0,
+  "sameShell": 0,
+  "betweenShells": 0,
+  "tested": 108,
+  "ms": 0,
+  "text": "Self-intersections: none found (every triangle checked)."
+ },
+ {
+  "case": "adjacent triangles in one plane (a square of 2 triangles)",
+  "expected": "NONE",
+  "got": "NONE",
+  "count": 0,
+  "sameShell": 0,
+  "betweenShells": 0,
+  "tested": 1,
+  "ms": 0,
+  "text": "Self-intersections: none found (every triangle checked)."
+ },
+ {
+  "case": "a closed cube",
+  "expected": "NONE",
+  "got": "NONE",
+  "count": 0,
+  "sameShell": 0,
+  "betweenShells": 0,
+  "tested": 54,
+  "ms": 0,
+  "text": "Self-intersections: none found (every triangle checked)."
+ },
+ {
+  "case": "a hollow cube (inner cube turned inward, wall 5 mm)",
+  "expected": "NONE",
+  "got": "NONE",
+  "count": 0,
+  "sameShell": 0,
+  "betweenShells": 0,
+  "tested": 108,
+  "ms": 0,
+  "text": "Self-intersections: none found (every triangle checked)."
+ },
+ {
+  "case": "a finer closed cube (768 triangles)",
+  "expected": "NONE",
+  "got": "NONE",
+  "count": 0,
+  "sameShell": 0,
+  "betweenShells": 0,
+  "tested": 6480,
+  "ms": 21,
+  "text": "Self-intersections: none found (every triangle checked)."
+ },
+ {
+  "case": "the same finer cube as STL soup (no shared corners)",
+  "expected": "NONE",
+  "got": "NONE",
+  "count": 0,
+  "sameShell": 0,
+  "betweenShells": 0,
+  "tested": 6480,
+  "ms": 19,
+  "text": "Self-intersections: none found (every triangle checked)."
+ },
+ {
+  "case": "a small cube fully inside a big one (both facing out: overlapping solids, no surface crossing)",
+  "expected": "NONE",
+  "got": "NONE",
+  "count": 0,
+  "sameShell": 0,
+  "betweenShells": 0,
+  "tested": 108,
+  "ms": 0,
+  "text": "Self-intersections: none found (every triangle checked)."
+ },
+ {
+  "case": "two cubes overlapping by only 0.05 mm (still a real crossing)",
+  "expected": "FOUND",
+  "got": "FOUND",
+  "count": 8,
+  "sameShell": 0,
+  "betweenShells": 8,
+  "tested": 124,
+  "ms": 0,
+  "text": "Self-intersections: 8 pairs of triangles pass through each other (between separate pieces: they overlap). Not repaired: rebuild it as a solid or fix it in the source program."
+ },
+ {
+  "case": "a corner 0.002 mm through a face (float rounding: counted as touching)",
+  "expected": "NONE",
+  "got": "NONE",
+  "count": 0,
+  "sameShell": 0,
+  "betweenShells": 0,
+  "tested": 54,
+  "ms": 0,
+  "text": "Self-intersections: none found (every triangle checked)."
+ },
+ {
+  "case": "a corner 0.1 mm through a face (real)",
+  "expected": "FOUND",
+  "got": "FOUND",
+  "count": 1,
+  "sameShell": 0,
+  "betweenShells": 1,
+  "tested": 56,
+  "ms": 0,
+  "text": "Self-intersections: 1 pairs of triangles pass through each other (between separate pieces: they overlap). Not repaired: rebuild it as a solid or fix it in the source program."
+ },
+ {
+  "case": "a T-junction: a triangle whose edge lies on a face, touching only",
+  "expected": "NONE",
+  "got": "NONE",
+  "count": 0,
+  "sameShell": 0,
+  "betweenShells": 0,
+  "tested": 56,
+  "ms": 0,
+  "text": "Self-intersections: none found (every triangle checked)."
+ },
+ {
+  "case": "a thin fin poking through a face",
+  "expected": "FOUND",
+  "got": "FOUND",
+  "count": 2,
+  "sameShell": 0,
+  "betweenShells": 2,
+  "tested": 56,
+  "ms": 3,
+  "text": "Self-intersections: 2 pairs of triangles pass through each other (between separate pieces: they overlap). Not repaired: rebuild it as a solid or fix it in the source program."
+ },
+ {
+  "case": "43 200-triangle soup",
+  "got": "NONE",
+  "tested": 367152,
+  "ms": 673
+ },
+ {
+  "case": "product ladybug/colour-1.stl",
+  "triangles": 13930,
+  "got": "NONE",
+  "count": 0,
+  "tested": 110796,
+  "ms": 852
+ },
+ {
+  "case": "product ladybug/colour-2.stl",
+  "triangles": 12634,
+  "got": "NONE",
+  "count": 0,
+  "tested": 90359,
+  "ms": 1121
+ },
+ {
+  "case": "product ladybug/colour-3.stl",
+  "triangles": 2616,
+  "got": "NONE",
+  "count": 0,
+  "tested": 17898,
+  "ms": 38
+ },
+ {
+  "case": "product ladybug/colour-4.stl",
+  "triangles": 1024,
+  "got": "NONE",
+  "count": 0,
+  "tested": 6456,
+  "ms": 5
+ },
+ {
+  "case": "product ladybug/model.stl",
+  "triangles": 11540,
+  "got": "NONE",
+  "count": 0,
+  "tested": 100978,
+  "ms": 570
+ },
+ {
+  "case": "product moon-lantern/colour-1.stl",
+  "triangles": 15348,
+  "got": "NONE",
+  "count": 0,
+  "tested": 155550,
+  "ms": 2762
+ },
+ {
+  "case": "product moon-lantern/model.stl",
+  "triangles": 15348,
+  "got": "NONE",
+  "count": 0,
+  "tested": 155550,
+  "ms": 2859
+ },
+ {
+  "case": "product flexi-axolotl/colour-1.stl",
+  "triangles": 4386,
+  "got": "NONE",
+  "count": 0,
+  "tested": 67472,
+  "ms": 259
+ },
+ {
+  "case": "product flexi-axolotl/colour-2.stl",
+  "triangles": 696,
+  "got": "NONE",
+  "count": 0,
+  "tested": 7776,
+  "ms": 8
+ },
+ {
+  "case": "product flexi-axolotl/colour-3.stl",
+  "triangles": 572,
+  "got": "NONE",
+  "count": 0,
+  "tested": 4298,
+  "ms": 4
+ },
+ {
+  "case": "product flexi-axolotl/model.stl",
+  "triangles": 5528,
+  "got": "NONE",
+  "count": 0,
+  "tested": 80851,
+  "ms": 196
+ },
+ {
+  "case": "product plant-label/colour-1.stl",
+  "triangles": 2304,
+  "got": "NONE",
+  "count": 0,
+  "tested": 28430,
+  "ms": 59
+ },
+ {
+  "case": "product plant-label/colour-2.stl",
+  "triangles": 2060,
+  "got": "NONE",
+  "count": 0,
+  "tested": 21788,
+  "ms": 24
+ },
+ {
+  "case": "product plant-label/model.stl",
+  "triangles": 1262,
+  "got": "NONE",
+  "count": 0,
+  "tested": 17949,
+  "ms": 36
+ },
+ {
+  "case": "product lucky-pig/colour-1.stl",
+  "triangles": 17870,
+  "got": "NONE",
+  "count": 0,
+  "tested": 150639,
+  "ms": 639
+ },
+ {
+  "case": "product lucky-pig/colour-2.stl",
+  "triangles": 6432,
+  "got": "NONE",
+  "count": 0,
+  "tested": 42262,
+  "ms": 47
+ },
+ {
+  "case": "product lucky-pig/colour-3.stl",
+  "triangles": 7286,
+  "got": "NONE",
+  "count": 0,
+  "tested": 57739,
+  "ms": 67
+ },
+ {
+  "case": "product lucky-pig/colour-4.stl",
+  "triangles": 5466,
+  "got": "NONE",
+  "count": 0,
+  "tested": 36431,
+  "ms": 33
+ },
+ {
+  "case": "product lucky-pig/colour-5.stl",
+  "triangles": 3136,
+  "got": "NONE",
+  "count": 0,
+  "tested": 19416,
+  "ms": 14
+ },
+ {
+  "case": "product lucky-pig/colour-6.stl",
+  "triangles": 3136,
+  "got": "NONE",
+  "count": 0,
+  "tested": 19416,
+  "ms": 13
+ },
+ {
+  "case": "product lucky-pig/model.stl",
+  "triangles": 23574,
+  "got": "NONE",
+  "count": 0,
+  "tested": 197640,
+  "ms": 2124
+ }
+]

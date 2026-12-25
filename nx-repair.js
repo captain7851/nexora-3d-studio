@@ -11,6 +11,7 @@
 //   BLOCKED (no file is made)         empty · NaN/Infinity corners · triangle points to a missing corner · all flat
 import { meshCheck, fixSlivers } from './core.js';
 import * as M from './nx-mesh.js';
+import { detectSelfIntersections, intersectionText } from './nx-intersect.js';
 
 const MAX_PASSES = 3;
 const HOLE_MAX_AREA = 0.05;   // a hole may be closed only if it is under 5% of the surface area...
@@ -78,7 +79,7 @@ export function inspect(mesh, { units = 'mm' } = {}) {
 export function safeRepair(mesh, opts = {}) {
   const original = mesh; const ops = []; const notes = [];
   const pre = inspect(mesh, opts);
-  if (pre.blocked) return { status: 'blocked', exportAllowed: false, mesh: original, original, ops, unresolved: [{ kind: 'blocked', text: pre.blocked }], notes: [pre.blocked], before: pre, after: pre, stats: M.meshStats(original.idx.length ? original : { pos: new Float32Array(0), idx: new Uint32Array(0) }) };
+  if (pre.blocked) return { status: 'blocked', exportAllowed: false, notChecked: ['Self-intersections: not checked (the file is damaged).', 'Physical print: not done.'], originalKept: true, undone: [], at: new Date().toISOString(), mesh: original, original, ops, unresolved: [{ kind: 'blocked', text: pre.blocked }], notes: [pre.blocked], before: pre, after: pre, stats: M.meshStats(original.idx.length ? original : { pos: new Float32Array(0), idx: new Uint32Array(0) }) };
   const b0 = box(mesh); const tolBox = b0.diag * 1e-3; // volume can only be trusted as a check when the input is closed AND consistently wound
   const closed0 = pre.check.openEdges === 0 && pre.check.nonManifoldEdges === 0 && pre.check.flipped === 0; const vol0 = Math.abs(volume(mesh));
   let cur = { pos: Float32Array.from(mesh.pos), idx: Uint32Array.from(mesh.idx) };
@@ -112,6 +113,13 @@ export function safeRepair(mesh, opts = {}) {
   cur = M.compact(cur).mesh;
   const post = inspect(cur, opts);
   const unresolved = [...post.problems];
+  // v17k.5 stage 2: self-intersections are detected and reported, never repaired (no face is moved or deleted)
+  const si = opts.intersections === false ? null : detectSelfIntersections(cur, { timeMs: opts.intersectionTimeMs ?? 1500 });
+  const notChecked = [];
+  if (!si) notChecked.push('Self-intersections: not checked (turned off).');
+  else if (si.status === 'FOUND') unresolved.push({ kind: 'self-intersection', count: si.count, text: intersectionText(si).replace(/^Self-intersections: /, '').replace(/\.$/, '') });
+  else if (si.status !== 'NONE') notChecked.push(intersectionText(si));
+  notChecked.push('Local thin walls, overhangs and bridges: checked by Check print (slicing), not here.', 'Physical print: not done.');
   // explain the ambiguous ones in plain words
   if (post.check.nonManifoldEdges) unresolved.find(p => p.kind === 'non-manifold').text += '. NEXORA cannot tell which triangles are wanted, so it changed none of them (fix in the source program, or separate the touching parts)';
   if (post.check.openEdges) { const loops = M.boundaryLoops(cur); const surf = surfaceArea(cur); const big = loops.map(l => holeInfo(cur, l, surf)).filter(h => !h.ok); const p = unresolved.find(p => p.kind === 'open'); if (p) p.text += big.length ? `: ${big.length} opening${big.length > 1 ? 's are' : ' is'} too large or too bent to close safely (it may be meant to be open, or the model is a single sheet with no inside)` : ''; }
@@ -120,7 +128,8 @@ export function safeRepair(mesh, opts = {}) {
   const status = !changed && !unresolved.length ? 'unchanged' : !unresolved.length ? 'repaired' : 'partial';
   if (!changed) notes.push('Nothing could be fixed safely' + (unresolved.length ? '' : ' (nothing needed fixing)'));
   const b1 = box(cur);
-  return { status, exportAllowed: true, printable, mesh: changed ? cur : original, original, ops, unresolved, notes, before: pre, after: post,
+  const printableNow = printable && !(si && si.status === 'FOUND');
+  return { status, exportAllowed: true, printable: printableNow, intersections: si, notChecked, originalKept: !changed, undone: ops.filter(o => !o.kept), at: new Date().toISOString(), mesh: changed ? cur : original, original, ops, unresolved, notes, before: pre, after: post,
     sizeBefore: b0.size, sizeAfter: b1.size, stats: M.meshStats(changed ? cur : original) };
 }
 

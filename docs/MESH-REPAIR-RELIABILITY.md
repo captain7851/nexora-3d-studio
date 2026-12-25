@@ -1,4 +1,4 @@
-# Mesh repair reliability (v17k.5)
+# Mesh repair reliability (v17k.5, stages 1 and 2)
 
 NEXORA's **Repair for printing** button (and Repair all, and Repair in Edit mode) now uses `nx-repair.js`. Its rule:
 **fix only what has one correct answer; name everything else; never invent or delete geometry it is unsure about.**
@@ -56,10 +56,42 @@ Raw results: `tests/mesh-repair-audit.json` (`node tests/mesh-repair-audit.mjs`)
 A watertight mesh is not automatically printable: thin features, overhangs and small details are judged by the print
 check (wall thickness by slicing, overhangs, bridges), which runs separately.
 
+## Self-intersection detection (stage 2, `nx-intersect.js`)
+
+Detects triangles that pass through each other. **It never changes or repairs the mesh.**
+
+- Method: triangle boxes in a uniform grid; each candidate pair is tested by the plane-interval method: both triangles
+  must reach strictly to both sides of the other's plane, and their pieces along the planes' meeting line must overlap.
+  Triangles in one plane facing the same way overlap if their insides overlap; faces pressed together from opposite
+  sides are contact, not crossing. Neighbours along an edge are skipped.
+- Tolerance: overlaps shallower than **5 microns** (or 0.1% of a smaller model) count as touching. That is float32
+  STL rounding, far below a 0.2 mm layer. Tested: a 0.002 mm poke counts as touching; a 0.1 mm poke and a 0.05 mm
+  overlap are found.
+- Results: `NONE` (every pair checked), `FOUND` (with the count, and whether it is within one piece or between pieces),
+  `INCONCLUSIVE` (time or pair budget reached: what was checked was clean, but this is **not a pass**), `NOT_CHECKED`
+  (empty, NaN or bad corners). Default budget in the app: 1.5 s.
+- Accuracy on the defined cases (`tests/mesh-self-intersection.mjs`, 65/65): found X-crossing triangles, a surface
+  folded through itself, overlapping cubes (10 mm and 0.05 mm), a fin through a face, a 0.1 mm poke; not flagged:
+  cubes touching at a corner, along an edge or face to face, separate cubes, adjacent coplanar triangles, a closed
+  cube, a hollow cube, a cube inside a cube, STL soup, a T-junction, a 0.002 mm rounding poke.
+- Performance (this 2-core workspace): 43,200-triangle soup fully checked in about 0.6 s; product colour files of
+  1,000–24,000 triangles in 3 ms to about 3 s. With a 1 ms budget the same mesh correctly says INCONCLUSIVE.
+- On the five products' exported STLs: none found.
+- Two bugs found while building it: a crossing exactly on a face's diagonal was missed; a "touching" T-junction was
+  flagged. Both are covered by tests now.
+- Used in: safe repair (reported under "Still to check", never repaired) and AI output validation.
+
+## Repair result box (stage 2)
+
+After any repair, a **Repair result** box stays on screen with: the time, Fixed, Tried and undone (with the reason),
+Still to check, Checked, Not checked here, and whether the original mesh was kept. Autosave and other messages never
+replace it. After an undo, an edit or a new import, it stays and says the model has changed since the repair. A new
+repair replaces it; the ✕ closes it. Tested in a real browser (`tests/repair-browser-e2e.py`, 14/14); screenshot:
+`tests/evidence/repair-result-box.png`.
+
 ## Remaining limitations
 
 - Thin walls are only detected for the whole model's thinnest direction here; local thin features need the print check.
-- Self-intersecting triangles are not detected by this repair (the Manifold engine rebuilds such meshes when a model
-  is turned into a printable solid).
+- Self-intersections are detected and reported, never repaired (the Manifold engine can rebuild such meshes when a
+  model is turned into a printable solid). Very large meshes may end INCONCLUSIVE within the 1.5 s budget.
 - Hole closing uses a fan from the hole's centre: good for small flat holes only, which is why larger ones are reported.
-- The repair message appears in the status bar, where the next autosave note can replace it after a few seconds.

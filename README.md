@@ -67,7 +67,13 @@ Changes in v17k.5 (Stage 3.3: geometry reliability and safe repair; ChatGPT's pl
   Every step is re-checked and undone if it makes things worse, grows the model or changes a closed solid's volume;
   at most 3 passes; the original is always kept. All three Repair buttons use it.
 - core.js: an all-flat model is now blocked at export.
-- Tests: mesh-repair-adversarial.mjs 118/118 (22 broken meshes plus every benchmark STL), repair-browser-e2e.py 6/6.
+- Tests: mesh-repair-adversarial.mjs 118/118 (22 broken meshes plus every benchmark STL), repair-browser-e2e.py 14/14.
+- Stage 2: nx-intersect.js self-intersection detection (report only, never repair; NONE / FOUND / INCONCLUSIVE /
+  NOT_CHECKED; 5-micron touching tolerance; grid acceleration; 1.5 s budget in the app), used by safe repair and AI
+  output validation. tests/mesh-self-intersection.mjs 65/65 incl. false-positive cases and all product STLs.
+  Persistent "Repair result" box (Fixed / Tried and undone / Still to check / Checked / Not checked here / original
+  kept); survives autosave, undo/redo and other actions, says when the model changed since; screenshot in
+  tests/evidence/repair-result-box.png.
 
 Changes in v17k.4 (Stage 3.2: free open-source AI architecture; ChatGPT's plan):
 - No AI model is installed or claimed to work. This step builds the path a free local model will use, and tests it.
