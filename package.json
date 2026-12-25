@@ -1,0 +1,12 @@
+{
+  "name": "nexora-3d-studio",
+  "private": true,
+  "type": "module",
+  "description": "NEXORA 3D STUDIO build tools (the app itself needs no install)",
+  "scripts": {
+    "build": "node scripts/build.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.2"
+  }
+}

@@ -6,6 +6,9 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' data: blob: https: http://127.0.0.1:* http://localhost:*; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'; manifest-src 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NEXORA 3D STUDIO</title>
+<!-- performance: the app and its 3D library start downloading at once, side by side -->
+<link rel="modulepreload" href="app.min.js">
+<link rel="preload" href="vendor/three.min.js" as="script">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#14141c">
@@ -256,8 +259,9 @@ body{padding-left:var(--rail)}
 .hchip{border:1px solid #33395a;background:#151829;color:#d7dcf3;border-radius:99px;padding:6px 13px;cursor:pointer;font-size:13px}
 .hchip:hover,.hchip.on{border-color:transparent;background:linear-gradient(100deg,var(--hot2),var(--hot1));color:#fff}
 .hero{position:relative;display:grid;grid-template-columns:1.15fr 1fr;gap:20px;align-items:center;min-height:440px;border-radius:28px;padding:44px;overflow:hidden;background:linear-gradient(135deg,#1a1240,#0f1a3a 55%,#2a0f33);border:1px solid rgba(255,255,255,.08)}
-.aur{position:absolute;border-radius:50%;filter:blur(60px);opacity:.75;animation:aur 14s ease-in-out infinite alternate}
-.a1{width:420px;height:420px;background:#7c5cff;left:-120px;top:-140px}.a2{width:360px;height:360px;background:#ff4fd8;right:-80px;bottom:-160px;animation-delay:-5s}.a3{width:300px;height:300px;background:#21d4fd;right:30%;top:-120px;opacity:.45;animation-delay:-9s}
+.aur{position:absolute;border-radius:50%;opacity:.75;animation:aur 14s ease-in-out infinite alternate;will-change:transform}
+.a1{width:540px;height:540px;background:radial-gradient(closest-side,#7c5cff,rgba(124,92,255,.55) 45%,rgba(124,92,255,0));left:-180px;top:-200px}.a2{width:480px;height:480px;background:radial-gradient(closest-side,#ff4fd8,rgba(255,79,216,.55) 45%,rgba(255,79,216,0));right:-140px;bottom:-220px;animation-delay:-5s}.a3{width:420px;height:420px;background:radial-gradient(closest-side,#21d4fd,rgba(33,212,253,.55) 45%,rgba(33,212,253,0));right:27%;top:-180px;opacity:.45;animation-delay:-9s}
+/* performance: the soft lights are gradients, not a 60 px blur, which is very slow to draw on phones */
 @keyframes aur{0%{transform:translate(0,0) scale(1)}50%{transform:translate(60px,30px) scale(1.15)}100%{transform:translate(-30px,60px) scale(.95)}}
 .heroTxt{position:relative;z-index:1}
 .hero h1{font:800 52px/1.04 Inter;letter-spacing:-.02em;margin:16px 0 14px}
@@ -576,15 +580,15 @@ kbd{background:#1f2440;border:1px solid #3a4170;border-bottom-width:3px;border-r
 <input type="color" id="hiddenColor" hidden>
 <div class="dropOv" id="dropOv"><div><b id="dropWhat">Drop to add</b><p class="note" id="dropHint">Photos become references, 3D files become editable parts, pictures dropped on a part can become its texture, .hdr files light the scene.</p></div></div>
 
-<script src="vendor/three.min.js"></script>
-<script src="vendor/OrbitControls.js"></script>
-<script src="vendor/TransformControls.js"></script>
-<script src="vendor/BufferGeometryUtils.js"></script>
-<script src="vendor/GLTFExporter.js"></script>
-<script src="vendor/RoomEnvironment.js"></script>
-<script src="vendor/GLTFLoader.js"></script>
-<script src="vendor/PLYLoader.js"></script>
-<script src="vendor/RGBELoader.js"></script>
-<script type="module" src="app.js"></script>
+<script defer src="vendor/three.min.js"></script>
+<script defer src="vendor/OrbitControls.js"></script>
+<script defer src="vendor/TransformControls.js"></script>
+<script defer src="vendor/BufferGeometryUtils.js"></script>
+<script defer src="vendor/GLTFExporter.js"></script>
+<script defer src="vendor/RoomEnvironment.js"></script>
+<script defer src="vendor/GLTFLoader.js"></script>
+<script defer src="vendor/PLYLoader.js"></script>
+<script defer src="vendor/RGBELoader.js"></script>
+<script type="module" src="app.min.js"></script>
 </body>
 </html>

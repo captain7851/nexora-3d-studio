@@ -6,6 +6,7 @@
 //                                     zero-area slivers folded into their neighbour (keeps the mesh closed) ·
 //                                     exact duplicate triangles removed · winding made consistent, closed pieces
 //                                     turned outside-out · small, nearly flat holes closed
+//                                     closed parts pushed into each other joined (needs the 3D engine)
 //   REPORTED (never guessed)          non-manifold edges · large or bent holes · open sheets/open boxes · separate
 //                                     pieces and loose crumbs · suspicious scale · walls thinner than 0.8 mm overall
 //   BLOCKED (no file is made)         empty · NaN/Infinity corners · triangle points to a missing corner · all flat
@@ -38,6 +39,16 @@ function shells(m) {
   for (let t = 0; t < m.idx.length; t += 3) { const r = f(m.idx[t]); par[f(m.idx[t + 1])] = r; par[f(m.idx[t + 2])] = r; }
   const g = new Map(); for (let t = 0; t < m.idx.length; t += 3) { const r = f(m.idx[t]); if (!g.has(r)) g.set(r, []); g.get(r).push(t); }
   return [...g.values()].map(ts => { const sm = { pos: m.pos, idx: Uint32Array.from(ts.flatMap(t => [m.idx[t], m.idx[t + 1], m.idx[t + 2]])) }; const used = new Set(sm.idx); const b = box({ pos: Float32Array.from([...used].flatMap(i => P(m, i))) }); return { tris: ts.length, diag: b.diag, volume: Math.abs(volume(sm)) }; });
+}
+
+// each separate piece as its own small mesh (own corner list), for joining
+function shellMeshes(m) {
+  const nv = m.pos.length / 3, par = new Int32Array(nv).map((_, i) => i); const f = x => { while (par[x] !== x) { par[x] = par[par[x]]; x = par[x]; } return x; };
+  for (let t = 0; t < m.idx.length; t += 3) { const r = f(m.idx[t]); par[f(m.idx[t + 1])] = r; par[f(m.idx[t + 2])] = r; }
+  const g = new Map();
+  for (let t = 0; t < m.idx.length; t += 3) { const r = f(m.idx[t]); if (!g.has(r)) g.set(r, { map: new Map(), pos: [], idx: [] }); const s = g.get(r);
+    for (let k = 0; k < 3; k++) { const v = m.idx[t + k]; let j = s.map.get(v); if (j === undefined) { j = s.pos.length / 3; s.map.set(v, j); s.pos.push(m.pos[v * 3], m.pos[v * 3 + 1], m.pos[v * 3 + 2]); } s.idx.push(j); } }
+  return [...g.values()].map(s => ({ pos: Float32Array.from(s.pos), idx: Uint32Array.from(s.idx) }));
 }
 
 // a hole is safe to close only when it is small and nearly flat; otherwise it may be a real opening
@@ -112,9 +123,37 @@ export function safeRepair(mesh, opts = {}) {
   }
   cur = M.compact(cur).mesh;
   const post = inspect(cur, opts);
-  const unresolved = [...post.problems];
+  let unresolved = [...post.problems];
   // v17k.5 stage 2: self-intersections are detected and reported, never repaired (no face is moved or deleted)
-  const si = opts.intersections === false ? null : detectSelfIntersections(cur, { timeMs: opts.intersectionTimeMs ?? 1500 });
+  let si = opts.intersections === false ? null : detectSelfIntersections(cur, { timeMs: opts.intersectionTimeMs ?? 1500 });
+  // Stage R (8.5): closed parts pushed into each other (common in AI models and kit-bashed files) have one correct
+  // answer: the solid a printer would make, their union. Done only when EVERY piece is closed, the crossings are
+  // only BETWEEN pieces, and an engine is available; checked after: size not grown, volume between the biggest piece
+  // and the sum, closed, no crossings left. Otherwise nothing is changed and the crossing stays reported.
+  if (si && si.status === 'FOUND' && !si.sameShell && si.betweenShells && typeof opts.union === 'function' && !post.check.openEdges && !post.check.nonManifoldEdges && !post.check.flipped) {
+        const pieces = shellMeshes(cur);
+    let ok = pieces.length > 1 && pieces.every(p => { const c = meshCheck(p); return !c.openEdges && !c.nonManifoldEdges && !c.flipped; });
+    let why = ok ? '' : 'not every piece is a closed solid';
+    if (ok) {
+      try {
+        const u = opts.union(pieces); const uc = meshCheck(u); const bu = box(u); const bc = box(cur);
+        const vols = pieces.map(p => Math.abs(volume(p))); const vu = Math.abs(volume(u)); const tol = Math.max(...vols) * 0.005;
+        const grew = bu.lo.some((v, k) => v < bc.lo[k] - tolBox) || bu.hi.some((v, k) => v > bc.hi[k] + tolBox);
+        const si2 = detectSelfIntersections(u, { timeMs: opts.intersectionTimeMs ?? 1500 });
+        if (!uc.tris || uc.openEdges || uc.nonManifoldEdges || uc.flipped) why = 'the joined shape was not a closed solid';
+        else if (grew) why = 'it would have changed the model\'s size';
+        else if (vu < Math.max(...vols) - tol || vu > vols.reduce((a, b) => a + b, 0) + tol) why = 'the joined volume was not between the biggest piece and the sum of the pieces';
+        else if (si2.status !== 'NONE') why = 'crossings were still found after joining';
+        else {
+          const n = pieces.length;
+          ops.push({ op: 'join overlapping closed parts', kept: true, count: si.count, text: `Joined ${n} closed parts that were pushed into each other into one solid (${si.count} crossing triangle pairs removed; volume ${vols.reduce((a, b) => a + b, 0).toFixed(1)} → ${vu.toFixed(1)} mm³, the overlap counted once)` });
+          notes.push(ops[ops.length - 1].text); cur = u; si = si2;
+          unresolved = [...inspect(cur, opts).problems];
+        }
+      } catch (e) { why = 'the 3D engine could not join them (' + (e?.message || e) + ')'; }
+    }
+    if (why) ops.push({ op: 'join overlapping closed parts', kept: false, count: si.count, why });
+  }
   const notChecked = [];
   if (!si) notChecked.push('Self-intersections: not checked (turned off).');
   else if (si.status === 'FOUND') unresolved.push({ kind: 'self-intersection', count: si.count, text: intersectionText(si).replace(/^Self-intersections: /, '').replace(/\.$/, '') });

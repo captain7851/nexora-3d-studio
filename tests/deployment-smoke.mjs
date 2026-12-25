@@ -13,7 +13,7 @@ const rows = []; const add = (group, name, ok, detail, warn = false) => { rows.p
 const SKIP = new Set(['.git', 'tests', 'node_modules', '__pycache__']);
 function walk(d, out = []) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { if (SKIP.has(e.name)) continue; const f = path.join(d, e.name); e.isDirectory() ? walk(f, out) : out.push(f); } return out; }
 const files = walk(ROOT); const rel = f => path.relative(ROOT, f).split(path.sep).join('/'); const relSet = new Set(files.map(rel));
-const code = files.filter(f => /\.(m?js|html)$/.test(f) && !rel(f).startsWith('vendor/') && !rel(f).startsWith('models/') && !/manifold(-wasm)?\.js$/.test(f)); // the engine's own files: its wasm is bundled in manifold-wasm.js, 'manifold.wasm' there is only an unused fallback name
+const code = files.filter(f => /\.(m?js|html)$/.test(f) && !rel(f).startsWith('vendor/') && !rel(f).startsWith('models/') && rel(f) !== 'scripts/build.mjs' && rel(f) !== 'app.min.js' && !rel(f).startsWith('node_modules/') && !/manifold(-wasm)?\.js$/.test(f)); // the engine's own files: its wasm is bundled in manifold-wasm.js, 'manifold.wasm' there is only an unused fallback name
 
 // 1. what the app loads: imports, dynamic imports, workers, fetches, src/href
 const refs = new Map();
@@ -41,7 +41,7 @@ const big = files.map(f => [rel(f), fs.statSync(f).size]).sort((a, b) => b[1] - 
 add('size', 'no file over 100 MB (GitHub hard limit)', big[0][1] < 100e6, `largest ${big[0][0]} ${(big[0][1] / 1e6).toFixed(1)} MB`);
 const over50 = big.filter(([, n]) => n > 50e6); add('size', 'no file over 50 MB (GitHub warns)', !over50.length, over50.length ? over50.map(([f, n]) => f + ' ' + (n / 1e6).toFixed(1) + ' MB').join(', ') : 'none', !!over50.length);
 add('size', 'site under 1 GB (GitHub Pages limit)', total < 1e9, `${(total / 1e6).toFixed(0)} MB in ${files.length} files`);
-const first = ['index.html', 'app.js', 'core.js', 'manifold.js', 'manifold-wasm.js', 'vendor/three.min.js'].filter(f => relSet.has(f)).reduce((s, f) => s + fs.statSync(path.join(ROOT, f)).size, 0);
+const first = ['index.html', 'app.min.js', 'manifold.js', 'manifold.wasm', 'nx-wasm.js', 'vendor/three.min.js'].filter(f => relSet.has(f)).reduce((s, f) => s + fs.statSync(path.join(ROOT, f)).size, 0);
 add('size', 'first-load download', true, `about ${(first / 1e6).toFixed(1)} MB before the app can start (AI models load only when used)`);
 
 // 3. secrets

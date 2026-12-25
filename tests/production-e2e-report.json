@@ -60,7 +60,7 @@
   {
    "name": "storage protection status is stated after a save",
    "ok": true,
-   "detail": "base. Using 6.4 MB of 10246 MB. Not protected yet: if the disk gets full the browser may clear them, so also keep a downloaded project file."
+   "detail": "base. Using 5.9 MB of 10246 MB. Not protected yet: if the disk gets full the browser may clear them, so also keep a downloaded project file."
   },
   {
    "name": "stuck model download ends with a clear message",

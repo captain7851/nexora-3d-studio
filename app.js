@@ -13,7 +13,14 @@ import { flatWarnings, FLAT_RE, flatPresetFor } from './presets-flat.js';
 import { analyzeQuality, qualityAdvice } from './nx-quality.js';
 import * as PREP from './nx-prep.js';
 import Module from './manifold.js';
-import wasmB64 from './manifold-wasm.js';
+import { wasmBytes, wasmModule, wasmSource } from './nx-wasm.js';
+// performance: start downloading and compiling the 3D engine at once, while the page draws
+const engineEarly = wasmModule(); engineEarly.catch(() => { });
+const mark = n => { try { performance.mark('nx:' + n); } catch { } };
+// performance: the home screen opens before the 3D engine is ready; anything that needs the engine waits for it
+let engineUpResolve; const engineUp = new Promise(r => { engineUpResolve = r; });
+function whenEngine(f) { if (G) return f(); busy('Starting the 3D engine…'); return engineUp.then(() => { busy(''); return f(); }); }
+mark('module');
 import * as I from './nx-image.js';
 import * as AI from './nx-ai.js';
 import * as MC from './nx-mocap.js';
@@ -86,17 +93,18 @@ function textShape(L, str, size, o = {}) {
 }
 // v17j (audit fix): if the engine cannot be loaded, the start fails with a message instead of waiting for ever.
 async function startEngine() {
-  const bin = Uint8Array.from(atob(wasmB64), c => c.charCodeAt(0));
+  let mod = null; try { mod = await engineEarly.then(m => m, () => wasmModule()); } catch { mod = null; }
+  const bin = mod ? null : await wasmBytes();
   wasmMem = null;
   let wasmFail = () => { };
   let startTimer = null;
   const failed = new Promise((_, rej) => { wasmFail = e => rej(new Error('The 3D engine could not be loaded in this browser (' + (e?.message || e) + ').')); startTimer = setTimeout(() => rej(new Error('The 3D engine took more than 60 seconds to start. Reload the page.')), 60000); });
   failed.catch(() => { });
   wasm = await Promise.race([failed, Module({
-    wasmBinary: bin.buffer,
+    ...(bin ? { wasmBinary: bin.buffer } : {}),
     // keep a handle on the engine's memory so a tab that has grown big can be given a fresh engine while idle
     instantiateWasm(imports, receive) {
-      WebAssembly.instantiate(bin, imports).then(r => {
+      (mod ? WebAssembly.instantiate(mod, imports).then(instance => ({ instance, module: mod })) : WebAssembly.instantiate(bin, imports)).then(r => {
         wasmMem = Object.values(r.instance.exports).find(v => v instanceof WebAssembly.Memory) || Object.values(imports.env || {}).find(v => v instanceof WebAssembly.Memory) || null;
         receive(r.instance, r.module);
       }, e => { console.error(e); wasmFail(e); });
@@ -283,10 +291,23 @@ function drawBed() {
   const edge = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(x, 0.01, y)), new THREE.LineBasicMaterial({ color: 0x7c5cff })); bedGroup.add(edge);
   bedGroup.visible = $('bedBtn').getAttribute('aria-pressed') === 'true';
 }
-function resize() { const w = canvas.clientWidth || 800, h = canvas.clientHeight || 600; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+// performance: the drawing buffer is remade only when the size or sharpness really changed, and not while the home
+// screen covers the 3D view (on phones remaking it is slow); the view is sized when it shows again
+const hubCovers = () => typeof document !== 'undefined' && document.body.classList.contains('hubOn');
+let sized = '', resizeWaiting = false;
+function resize() {
+  if (hubCovers()) { resizeWaiting = true; return; }
+  resizeWaiting = false;
+  const w = canvas.clientWidth || 800, h = canvas.clientHeight || 600, key = w + 'x' + h + '@' + renderer.getPixelRatio();
+  if (key === sized) return; sized = key;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
 new ResizeObserver(resize).observe(canvas);
 const viewer = { wire: false, stats: false, wireMat: null, mode: 'colour', genWire: false, clayMat: null };
 function loop() {
+  // performance: nothing is drawn while the home screen covers the 3D view (saves battery and keeps taps quick)
+  if (hubCovers()) { requestAnimationFrame(loop); return; }
+  if (resizeWaiting) resize();
   orbit.update(); if (selBox) selBox.update();
   if (viewer.mode !== 'colour' || viewer.genWire) { // v17 view modes: plain clay to judge the shape (also while a model is being made)
     if (!viewer.clayMat) viewer.clayMat = new THREE.MeshStandardMaterial({ color: 0xc9c6c1, roughness: 0.72, metalness: 0 });
@@ -416,6 +437,11 @@ function attachSelection() {
 const cur = () => project.objects.find(o => o.id === sel) || null;
 function select(id) { if (v6.wp && id !== v6.wp.id) { v6.wp = null; refresh(); } if (mode !== 'object' && em && id !== em.id) setMode('object'); if (curveEdit && id !== curveEdit.id) { curveEdit = null; clearDispose(overlay); } sel = id; attachSelection(); renderTree(); renderSelPanel(); renderMatPanel(); renderKeyList(); syncNodeEd(); if (orig.groupId && aiSourceOf(id)?.id !== orig.groupId) clearOrigView(); renderOrigCard(); }
 
+// repair stage R: the 3D engine joins closed parts that were pushed into each other (see nx-repair.js)
+function engineUnion(parts) {
+  return tracked(() => { const sols = parts.map(p => { const me = new wasm.Mesh({ numProp: 3, vertProperties: p.pos, triVerts: p.idx }); me.merge(); return new wasm.Manifold(me); }); let u = sols[0]; for (let i = 1; i < sols.length; i++) u = u.add(sols[i]); const m = core.meshArrays(u); return { pos: m.pos, idx: m.idx }; });
+}
+const repairOpts = () => (wasm ? { union: engineUnion } : {});
 // changes: every edit goes through here so undo, autosave and the print check stay right
 function change(label, fn, opt = {}) {
   hist.push(project, label);
@@ -1792,7 +1818,7 @@ async function makePhotos(size = 1400) {
   const wasPrint = printGroup.visible; if (wasPrint) togglePrintView(false);
   gizmo.visible = false; if (selBox) selBox.visible = false; const bedVis = bedGroup.visible; bedGroup.visible = false;
   v11busy = true; scene.background = new THREE.Color('#f3eff8');
-  renderer.setPixelRatio(1); renderer.setSize(size, size, false); camera.aspect = 1; camera.updateProjectionMatrix();
+  renderer.setPixelRatio(1); renderer.setSize(size, size, false); sized = ''; camera.aspect = 1; camera.updateProjectionMatrix();
   const box = new THREE.Box3(); content.children.forEach(n => n.visible && box.expandByObject(n));
   const c = box.getCenter(new THREE.Vector3()), r = box.getSize(new THREE.Vector3()).length() / 2 || 50; const d = r / Math.sin(camera.fov * DEG / 2) * 0.92;
   const out = [];
@@ -2408,10 +2434,12 @@ function renderRepairCard() {
       <div><b>Still to check</b></div>${li(r.unresolved.map(p => p.text))}
       <div><b>Checked</b></div>${li(r.status === 'blocked' ? [] : ['Closed surface, winding, flat and doubled triangles, separate pieces, size and scale'].concat(r.intersections && r.intersections.status === 'NONE' ? [intersectionText(r.intersections)] : []))}
       <div><b>Not checked here</b></div>${li(r.notChecked || [])}
-      <div>Original mesh kept unchanged: <b>${r.originalKept ? 'yes' : 'no — the repaired version replaced it (Undo brings the original back)'}</b></div></div>`;
+      <div>Original mesh kept unchanged: <b>${r.originalKept ? 'yes' : 'no — the repaired version replaced it (Undo brings the original back)'}</b></div>
+      ${o && !stale && r.status === 'partial' && r.unresolved.some(p => /^(non-manifold|open|self-intersection)$/.test(p.kind)) ? `<div class="msg warn" style="margin:6px 0 0">Next step if you need a printable file: rebuild it as one closed solid. The surface moves slightly (NEXORA measures and shows by how much), fine details may soften, and Undo brings this version back.<div class="row" style="margin-top:6px"><button class="btn ghost sm" data-rebuild="${esc(it.id)}">Rebuild as one closed solid</button></div></div>` : ''}</div>`;
   }).join('');
   el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Repair result · ${esc(when)}</b><button class="btn ghost" id="repairCardClose" aria-label="Close repair result" style="padding:2px 8px">✕</button></div>${body}`;
   $('repairCardClose').onclick = () => { lastRepair = null; renderRepairCard(); };
+  el.querySelectorAll('[data-rebuild]').forEach(b => b.onclick = () => { const id = b.dataset.rebuild; if (!project.objects.some(o => o.id === id)) return; select(id); showTab('print'); $('remeshBtn')?.click(); });
 }
 // ---------- G3: geometry quality control (report only; never changes a model) ----------
 let lastQuality = null;
@@ -2510,7 +2538,7 @@ async function renderOrigCard() {
 function repairObject(o) {
   if (o.type !== 'mesh') { toast('Only meshes need repair; this shape is already solid.'); return null; }
   // v17k.5: safe repair: fixes only what has one right answer, names the rest, never changes a blocked file
-  const base = G.baseMesh(o, project); const r = safeRepair(base);
+  const base = G.baseMesh(o, project); const r = safeRepair(base, repairOpts());
   if (r.mesh !== base) change('Repair ' + o.name, () => writeBack(o, r.mesh));
   setRepairResult([{ o, r }]); if (lastRepair) lastRepair.items[0].sig = geoSig(o);
   toast(o.name + ': ' + repairSummary(r)); return r;
@@ -2632,7 +2660,7 @@ function editOp(name, a = {}) {
       case 'flip': needF(); res = M.flipFaces(m, faces); keepFaces = faces; break;
       case 'fill': { const r = M.fillHoles(m); if (!r.filled) throw new Error('There are no holes to fill.'); res = r.mesh; toast(`Filled ${r.filled} hole${r.filled > 1 ? 's' : ''}.`); break; }
       case 'smooth': needV(); res = M.smoothVerts(m, verts, 0.5, a.iter ?? 2); break;
-      case 'repair': { const r = safeRepair(m); if (r.status === 'blocked') throw new Error(repairSummary(r)); res = r.mesh; toast(repairSummary(r)); const eo = curObj(em.id); if (eo) setTimeout(() => setRepairResult([{ o: eo, r }]), 0); break; } // v17k.5: safe repair
+      case 'repair': { const r = safeRepair(m, repairOpts()); if (r.status === 'blocked') throw new Error(repairSummary(r)); res = r.mesh; toast(repairSummary(r)); const eo = curObj(em.id); if (eo) setTimeout(() => setRepairResult([{ o: eo, r }]), 0); break; } // v17k.5: safe repair
       case 'bevelEdges': {
         const ed = edgesForBevel(); if (!ed.length) throw new Error('Select some edges first (Edges mode, key 2), or faces to bevel their rim.');
         if (!(a.width > 0)) throw new Error('Set a bevel width above 0.');
@@ -2954,7 +2982,7 @@ function repairAllMeshes() {
   hist.push(project, 'Repair meshes'); const out = [];
   let bad = false;
   const items = [];
-  for (const o of list) { const base = G.baseMesh(o, project); const r = safeRepair(base); if (r.mesh !== base) writeBack(o, r.mesh); if (r.status !== 'repaired' && r.status !== 'unchanged') bad = true; out.push(o.name + ': ' + repairSummary(r)); items.push({ o, r }); }
+  for (const o of list) { const base = G.baseMesh(o, project); const r = safeRepair(base, repairOpts()); if (r.mesh !== base) writeBack(o, r.mesh); if (r.status !== 'repaired' && r.status !== 'unchanged') bad = true; out.push(o.name + ': ' + repairSummary(r)); items.push({ o, r }); }
   afterChange(); setRepairResult(items); for (const it of lastRepair.items) it.sig = geoSig(project.objects.find(x => x.id === it.id)); say('printMsg', out.join(' · '), bad ? '' : 'ok');
 }
 
@@ -4086,7 +4114,7 @@ async function studioRender(opt = v5.rnd) {
     fits = !!blob && blob.size <= ETSY_MAX_BYTES;
   } else blob = await new Promise(res => out.toBlob(res, 'image/png'));
   if (!blob) throw new Error('The browser could not make the picture.');
-  v5.last = { frame, blob, W, H, passes: traced ? traced.spp : passes, summed, engine: traced ? 'trace' : 'fast', trace: traced ? { spp: traced.spp, secs: traced.secs, workers: traced.workers, cover: traced.cover, light: traced.light, denoise: traced.denoise } : null, bg: bgKey, type: etsy ? 'jpg' : 'png', quality, fits, preset: etsy ? opt.preset : 'custom', frame, dof: lens ? { blur: dof.blur, focus: dof.focus, dist: lens.df, lens: lens.r, at: lens.focus.toArray() } : null };
+  v5.last = { frame, blob, W, H, passes: traced ? traced.spp : passes, summed, engine: traced ? 'trace' : 'fast', trace: traced ? { spp: traced.spp, secs: traced.secs, workers: traced.workers, cover: traced.cover, light: traced.light, denoise: traced.denoise } : null, bg: bgKey, type: etsy ? 'jpg' : 'png', quality, fits, preset: etsy ? opt.preset : 'custom', dof: lens ? { blur: dof.blur, focus: dof.focus, dist: lens.df, lens: lens.r, at: lens.focus.toArray() } : null };
   return v5.last;
 }
 function renderRenderPanel() {
@@ -5704,11 +5732,11 @@ function setupHub() {
     showTab,
     focusPrompt: () => { showTab('create'); $('prompt').focus(); },
     pickImage: () => $('startImage').click(),
-    create: text => { showTab('create'); $('prompt').value = text || ''; if (text) $('genBtn').click(); else $('prompt').focus(); },
+    create: text => { showTab('create'); $('prompt').value = text || ''; if (text) whenEngine(() => $('genBtn').click()); else $('prompt').focus(); },
     agent: text => { showTab('create'); const b = $('agBox'); if (b) { b.open = true; b.scrollIntoView?.({ block: 'start' }); } if ($('agIn')) { if (text) $('agIn').value = text; $('agIn').focus(); } },
     getStyle: () => ais.style, setStyle: k => { if (['toy', 'real', 'product'].includes(k)) { ais.style = k; aisSave(); } },
-    aiStudio: text => { showTab('create'); renderAIStudio(); const b = $('aisBox'); if (b) { b.open = true; b.scrollIntoView?.({ block: 'start' }); } $('method').value = 'ai'; if (text) { $('prompt').value = text; generateAI(text, false, true); } else $('prompt')?.focus(); },
-    openItem: galleryOpen,
+    aiStudio: text => { showTab('create'); renderAIStudio(); const b = $('aisBox'); if (b) { b.open = true; b.scrollIntoView?.({ block: 'start' }); } $('method').value = 'ai'; if (text) { $('prompt').value = text; whenEngine(() => generateAI(text, false, true)); } else $('prompt')?.focus(); },
+    openItem: it => whenEngine(() => galleryOpen(it)),
     counts: () => ({ templates: PRESETS.length + 4, looks: TX.LOOK_KEYS.length, finishes: Object.keys(S.MATERIALS).length }),
   });
   return hubApi;
@@ -5716,15 +5744,21 @@ function setupHub() {
 
 // ---------- start ----------
 async function start() {
+  mark('start');
+  try { setupHub(); if (hubApi && !project.objects.length && !$('restoreBanner').classList.contains('on') && !/[?&]studio\b/.test(window.location?.search || '')) hubApi.open('home'); } catch (e) { console.error(e); } mark('home');
+  // performance: the rest of the start is done in small steps, so a tap on the home screen is answered quickly
+  const yieldNow = () => new Promise(r => setTimeout(r, 0));
+  await yieldNow(); mark('yield');
   try { installFastPick(THREE, 20000); } catch (e) { console.error(e); }
-  setupPWA();
-  resize(); drawBed(); loop();
-  renderPrimButtons(); renderLibrary(); renderMatrix(); renderRenderPanel(); renderSelPanel(); renderMatPanel(); renderTree(); renderHistory(); renderSaved(); renderVersions(); updateUndo();
+  mark('pick'); setupPWA(); mark('pwa'); await yieldNow();
+  resize(); mark('resize'); await yieldNow(); drawBed(); mark('bed'); await yieldNow(); loop(); mark('viewport'); await yieldNow();
+  renderPrimButtons(); renderLibrary(); renderMatrix(); renderRenderPanel(); renderSelPanel(); renderMatPanel(); renderTree(); renderHistory(); renderSaved(); renderVersions(); updateUndo(); mark('panels');
   if (store.get('nexora.mode') === 'pro') $('modeBtn').click();
   applyQuality(store.get('nexora.quality') || PR.pickQuality({ memory: navigator.deviceMemory, cores: navigator.hardwareConcurrency }));
+
   busy('Starting the 3D engine…');
-  try { await startEngine(); } catch (e) { busy(''); say('genMsg', 'The 3D engine did not start: ' + errText(e), 'err'); return; }
-  busy('');
+  try { await startEngine(); engineUpResolve(); } catch (e) { busy(''); say('genMsg', 'The 3D engine did not start: ' + errText(e), 'err'); return; }
+  mark('engine'); busy('');
   try { await document.fonts?.load?.('700 20px Fredoka'); } catch { }
   try { await PS.init(); } catch (e) { console.error(e); }
   if (PS.migrated) toast(PS.migrated + ' saved project(s) moved to the browser database, which has much more room.');
@@ -5742,7 +5776,8 @@ async function start() {
     } catch { PS.delAuto(); }
   }
   refresh(); frame();
-  try { setupHub(); if (hubApi && !project.objects.length && !$('restoreBanner').classList.contains('on') && !/[?&]studio\b/.test(window.location?.search || '')) hubApi.open('home'); } catch (e) { console.error(e); }
+  // the home screen was opened before the engine; a last session to restore is shown in the studio instead
+  if (hubApi?.page && (project.objects.length || $('restoreBanner').classList.contains('on'))) hubApi.close();
   if (!window.claude?.use) $('aiNote').textContent = 'This copy runs on its own website. Templates, photo to 3D and every tool work. The AI methods (plans, scripts, restyle, listing text) work once you connect a brain with your own key in NEXORA Agent at the top.';
   window.claude?.use?.('sample')?.then(s => { claudeSample = s || null; sample = s; if (!s) agWire(); renderAgent(); if (!s) $('aiNote').textContent = 'Claude is not connected on this page, so the free templates and quick edits work, and Claude methods are off.'; else { Promise.resolve(s.limits?.()).then(l => { canImages = !!l?.images; }, () => { }); } }).catch(() => { });
   if (!window.claude?.use) agWire(); renderAgent(); try { renderAccept(); } catch (e) { console.error(e); }
@@ -5781,7 +5816,7 @@ async function benchMeasure() {
 // v17k.2 Gate 4: one print export (STL + 3MF, both read back inside core) for the stress test; returns byte sizes
 async function benchExport() { await engineReady(); return tracked(() => { const { solid } = G.printSolid(project, printOpts()); const m = core.meshArrays(solid); const a = core.toSTL(m, 'm'), b = core.to3MF(m, 'm'); return { stl: a.length, tmf: b.length, tris: m.idx.length / 3 }; }); }
 async function benchReset() { loadProject(S.newProject(), S.newId('p')); await new Promise(r => setTimeout(r, 300)); }
-window.NEXORA = { p1: { loadScript: (l, m) => AI.loadScript(l, m).then(s => ({ ok: true, s }), e => ({ ok: false, e: String(e.message || e) })), serialize: () => S.serialize(project), parse: t => S.parseProject(t), crashLog: () => crash.log.slice(), crashText: () => $('crashBanner')?.innerText || '', storeText: () => $('storeInfo')?.textContent || '', fetchBytes: (u, ms) => aisFetchBytes(u, ms).then(b => ({ ok: true, n: b.length }), e => ({ ok: false, error: String(e.message || e) })), setFetch: f => { ais.fetch = f; } }, g1: { build: async (b64, name, info = {}) => { const bytes = ASSET.fromB64(b64); try { const b = await aisBuild(bytes, name || 'Test model', { via: info.via || 'test file (not AI)', model: info.model || 'fixture', prompt: info.prompt || '', notes: [], jobId: info.jobId || '' }); return { ok: true, groupId: b.group.id, parts: b.parts, source: b.group.gen.source }; } catch (e) { return { ok: false, error: String(e.message || e) }; } }, assets: () => Object.values(project.assets || {}).map(a => ({ id: a.id, sha256: a.sha256, size: a.size, filename: a.filename, meta: a.meta })), bytes: async id => { const g = await ASSET.getSourceBytes(project, id); return g.ok ? { ok: true, b64: ASSET.toB64(g.bytes) } : g; }, show: async id => { const g = project.objects.find(o => o.id === id); select(id); const ok = await showOriginal(g); await renderOrigCard(); return ok; }, showing: () => ({ groupId: orig.groupId, view: !!orig.view, printableVisible: orig.groupId ? nodes.get(orig.groupId)?.visible : null, meshes: orig.view ? (() => { let n = 0, maps = 0; orig.view.traverse(x => { if (x.isMesh) { n++; const m = x.material; if (m.map) maps++; } }); return { n, maps }; })() : null }), printable: async () => { clearOrigView(); await renderOrigCard(); }, corrupt: id => { const a = project.assets[id]; a.data = a.data.slice(0, -8) + 'AAAAAAAA'; orig.info.delete(id); }, card: () => $('origCard')?.innerText || '', quality: id => { const o = project.objects.find(x => x.id === id); return o ? runQuality(o) : null; }, qualityCard: () => $('qcCard')?.innerText || '', exportFiles: async () => { await engineReady(); return tracked(() => { const { solid } = G.printSolid(project, printOpts()); const m = core.meshArrays(solid); const a = core.toSTL(m, 'm'), b = core.to3MF(m, 'm'); const u = x => x instanceof Uint8Array ? x : new TextEncoder().encode(x); return { stl: ASSET.toB64(u(a)), tmf: ASSET.toB64(u(b)), tris: m.idx.length / 3 }; }); }, autosaveNow: () => { dirty = true; scheduleAutosave(); }, lib: () => lib, core }, mem: () => memStats(), lai: { get state() { return lai.state; }, get job() { return lai.job; }, get providers() { return lai.providers.map(p => ({ id: p.info.id, kind: p.info.kind, health: p.health })); }, run: (id, kind) => laiRun(id, kind), cancel: () => lai.job && lai.mgr.cancel(lai.job.id), get built() { return lai.built; } }, bench: { measure: benchMeasure, reset: benchReset, generate: t => generate(t), exportOnce: benchExport, ai: t => generateAI(t, false, true), undo: () => undo(), redo: () => redo(), get canUndo() { return hist.undoStack.length; }, get canRedo() { return hist.redoStack.length; }, msg: () => $('genMsg')?.textContent || '' }, get project() { return project; }, get wasm() { return wasm; }, PS, geoW, pwa, setupPWA, get printState() { return printState; }, engine: { tracked: f => tracked(f), get restarting() { return engineRestarting; }, isTrap, get mb() { return engineMB(); }, recycleMB: RECYCLE_MB }, printOpts, generate, runEdit, select, runPrintCheck, hist, nodes, saveLocal, loadProject,
+window.NEXORA = { p1: { wasmSource: () => wasmSource(), engineUp: () => !!G, loadScript: (l, m) => AI.loadScript(l, m).then(s => ({ ok: true, s }), e => ({ ok: false, e: String(e.message || e) })), serialize: () => S.serialize(project), parse: t => S.parseProject(t), crashLog: () => crash.log.slice(), crashText: () => $('crashBanner')?.innerText || '', storeText: () => $('storeInfo')?.textContent || '', fetchBytes: (u, ms) => aisFetchBytes(u, ms).then(b => ({ ok: true, n: b.length }), e => ({ ok: false, error: String(e.message || e) })), setFetch: f => { ais.fetch = f; } }, g1: { build: async (b64, name, info = {}) => { const bytes = ASSET.fromB64(b64); try { const b = await aisBuild(bytes, name || 'Test model', { via: info.via || 'test file (not AI)', model: info.model || 'fixture', prompt: info.prompt || '', notes: [], jobId: info.jobId || '' }); return { ok: true, groupId: b.group.id, parts: b.parts, source: b.group.gen.source }; } catch (e) { return { ok: false, error: String(e.message || e) }; } }, assets: () => Object.values(project.assets || {}).map(a => ({ id: a.id, sha256: a.sha256, size: a.size, filename: a.filename, meta: a.meta })), bytes: async id => { const g = await ASSET.getSourceBytes(project, id); return g.ok ? { ok: true, b64: ASSET.toB64(g.bytes) } : g; }, show: async id => { const g = project.objects.find(o => o.id === id); select(id); const ok = await showOriginal(g); await renderOrigCard(); return ok; }, showing: () => ({ groupId: orig.groupId, view: !!orig.view, printableVisible: orig.groupId ? nodes.get(orig.groupId)?.visible : null, meshes: orig.view ? (() => { let n = 0, maps = 0; orig.view.traverse(x => { if (x.isMesh) { n++; const m = x.material; if (m.map) maps++; } }); return { n, maps }; })() : null }), printable: async () => { clearOrigView(); await renderOrigCard(); }, corrupt: id => { const a = project.assets[id]; a.data = a.data.slice(0, -8) + 'AAAAAAAA'; orig.info.delete(id); }, card: () => $('origCard')?.innerText || '', quality: id => { const o = project.objects.find(x => x.id === id); return o ? runQuality(o) : null; }, qualityCard: () => $('qcCard')?.innerText || '', exportFiles: async () => { await engineReady(); return tracked(() => { const { solid } = G.printSolid(project, printOpts()); const m = core.meshArrays(solid); const a = core.toSTL(m, 'm'), b = core.to3MF(m, 'm'); const u = x => x instanceof Uint8Array ? x : new TextEncoder().encode(x); return { stl: ASSET.toB64(u(a)), tmf: ASSET.toB64(u(b)), tris: m.idx.length / 3 }; }); }, autosaveNow: () => { dirty = true; scheduleAutosave(); }, lib: () => lib, core }, mem: () => memStats(), lai: { get state() { return lai.state; }, get job() { return lai.job; }, get providers() { return lai.providers.map(p => ({ id: p.info.id, kind: p.info.kind, health: p.health })); }, run: (id, kind) => laiRun(id, kind), cancel: () => lai.job && lai.mgr.cancel(lai.job.id), get built() { return lai.built; } }, bench: { measure: benchMeasure, reset: benchReset, generate: t => generate(t), exportOnce: benchExport, ai: t => generateAI(t, false, true), undo: () => undo(), redo: () => redo(), get canUndo() { return hist.undoStack.length; }, get canRedo() { return hist.redoStack.length; }, msg: () => $('genMsg')?.textContent || '' }, get project() { return project; }, get wasm() { return wasm; }, PS, geoW, pwa, setupPWA, get printState() { return printState; }, engine: { tracked: f => tracked(f), get restarting() { return engineRestarting; }, isTrap, get mb() { return engineMB(); }, recycleMB: RECYCLE_MB }, printOpts, generate, runEdit, select, runPrintCheck, hist, nodes, saveLocal, loadProject,
     v2: { setMode, get mode() { return mode; }, get em() { return em; }, editSelect, setSelMode, editOp, addCurve, addMod, bakeMods, toEditable, repairObject, repairAllMeshes, curvePointOp, get curveEdit() { return curveEdit; }, set curveEdit(v) { curveEdit = v; drawCurveHandles(); }, pickAt, sculptBegin, sculptDabAt, sculptEnd, get stroke() { return stroke; }, bk, setTexture, exportParts, overlay, pivot, pivotDrag, pivotMove, gizmo, camera, frame, geometryFor, buildErrors, addDetail },
     v14: { ais: hideKeys(ais, ['hfToken', 'falKey']), GEN, aisMake, aisPaint, aisBuild, glbTriangles, renderAIStudio, selectionGLB }, v15: { ag: hideKeys(ag, ['key']), AG, agTalk, agBuild, agWire, renderAgent, agCodeSafe, planPrompt, scriptPrompt }, v17h: { DS, TRUSTED_CODE }, v17: { viewer, stageSet, stageHide, setViewMode, renderAssets, vpStatsShow, hybridAdd, HYBRID, aiCleanup, etsyPack, packPhotos, validateListing, acc, accRun, accOne, accReport, ACC },
     v13: { mc, MC, AI, motionFromVideo, motionRigOf, skinCharacter, skinKids, skinBonesFor, quickTheme, claudeTheme, themeParts, svc: hideKeys(svc, ['key']), svcCall, renderSvc, svcHost },

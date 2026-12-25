@@ -1,0 +1,61 @@
+{
+ "pass": 11,
+ "fail": 0,
+ "rows": [
+  {
+   "name": "home screen is shown before the 3D engine is ready",
+   "ok": true,
+   "detail": "{'engine': False, 'home': True}"
+  },
+  {
+   "name": "a product asked for before the engine was ready is still made",
+   "ok": true,
+   "detail": "5 parts"
+  },
+  {
+   "name": "engine loaded from the binary file",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "export works after an early request",
+   "ok": true,
+   "detail": "11540"
+  },
+  {
+   "name": "no page errors (early request)",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "engine binary missing (404): engine still starts from the base64 copy",
+   "ok": true,
+   "detail": "base64"
+  },
+  {
+   "name": "engine binary missing (404): products are still made",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "engine binary missing (404): no page errors",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "engine binary damaged: engine still starts from the base64 copy",
+   "ok": true,
+   "detail": "base64"
+  },
+  {
+   "name": "engine binary damaged: products are still made",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "engine binary damaged: no page errors",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}

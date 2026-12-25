@@ -19,6 +19,8 @@ def stl(faces, verts=C):
 CASES = {
     'mixed-winding.stl': (stl([(f[0], f[2], f[1]) if i % 4 == 0 else f for i, f in enumerate(F)]), 'fixed'),
     'open-box.stl': (stl(F[2:]), 'named'),
+    # stage R: two closed 20 mm cubes pushed 10 mm into each other (like an AI or kit-bashed file)
+    'overlapping-cubes.stl': (stl(F + [(a + 8, b + 8, c + 8) for a, b, c in F], C + [(x + 10, y, z) for x, y, z in C]), 'joined'),
 }
 async def main():
     d = tempfile.mkdtemp(); paths = {}
@@ -46,6 +48,11 @@ async def main():
             n1 = await pg.evaluate('() => NEXORA.project.objects.find(o => o.type === "mesh").geo.idx.length')
             if want == 'named': test(f'{n}: mesh left as it was', n0 == n1)
             if want == 'fixed': test(f'{n}: winding fixed and said so', 'Turned' in toast and 'face outwards' in toast, toast[:200])
+            elif want == 'joined':
+                test(f'{n}: the two solids are joined into one and it says so', 'Joined 2 closed parts' in toast, toast[:240])
+                mm = await pg.evaluate('() => NEXORA.bench.measure().then(r => r.pieces)')
+                v = sum(p['volume'] for p in mm)
+                test(f'{n}: the result is one piece of 12000 mm³ (the overlap counted once)', len(mm) == 1 and abs(v - 12000) < 5, f'{len(mm)} piece(s), {round(v, 1)} mm³')
             else: test(f'{n}: open box not guessed: opening named, not closed', 'open edges' in toast and 'too large or too bent' in toast, toast[:240])
         # persistent repair result (v17k.5 stage 2): import mixed winding, repair, then autosave / undo / redo / other actions
         await pg.evaluate('() => NEXORA.bench.reset()')
@@ -80,6 +87,21 @@ async def main():
         await pg.evaluate('() => { const o = NEXORA.project.objects.find(o => o.type === "mesh"); NEXORA.select(o.id); }'); await pg.wait_for_timeout(300)
         await pg.evaluate('() => document.getElementById("repairBtn").click()'); await pg.wait_for_timeout(600); c4 = await card()
         test('a new repair replaces the box: open box shown as partly repaired with the opening named, original kept', 'Partly repaired' in c4 and 'too large or too bent' in c4 and 'Original mesh kept unchanged: yes' in c4 and 'Turned 21' not in c4, c4.replace('\n', ' | ')[:200])
+        # stage R: the card offers the next step for what safe repair cannot fix, and it really gives one closed solid
+        has = await pg.evaluate('() => !!document.querySelector("#repairCard [data-rebuild]")')
+        test('open box: the card offers "Rebuild as one closed solid" as the next step', has and 'surface moves slightly' in c4, c4[-200:].replace('\n', ' | '))
+        if has:
+            await pg.evaluate('() => document.querySelector("#repairCard [data-rebuild]").click()')
+            for _ in range(60):
+                m = await pg.evaluate('() => document.getElementById("prepMsg")?.innerText || ""')
+                if m: break
+                await pg.wait_for_timeout(500)
+            test('rebuild: says how far the surface moved', 'surface moved' in m, m[:220])
+            meas = await pg.evaluate('() => NEXORA.bench.measure().then(r => r.check)')
+            test('rebuild: the result is one closed, consistent solid', meas.get('openEdges') == 0 and meas.get('nonManifoldEdges') == 0 and meas.get('flipped', 0) == 0, meas)
+            await pg.evaluate('async () => { await NEXORA.bench.undo(); }'); await pg.wait_for_timeout(800)
+            meas2 = await pg.evaluate('() => NEXORA.bench.measure().then(r => r.check, e => ({ err: String(e.message || e) }))')
+            test('rebuild: Undo brings the open version back (not a closed solid again)', 'Not manifold' in meas2.get('err', '') or meas2.get('openEdges', 0) > 0, meas2)
         test('no page errors', not errs, errs)
         await b.close()
     print(f'{sum(rows)}/{len(rows)} passed'); sys.exit(0 if all(rows) else 1)

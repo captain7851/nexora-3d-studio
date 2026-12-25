@@ -1,3 +1,4 @@
 tests/product-benchmark-out/**/*.gcode
 __pycache__/
 scripts/hardware-report.json
+node_modules/

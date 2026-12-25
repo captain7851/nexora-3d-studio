@@ -4,7 +4,7 @@
 // no page, no keys, no storage, no network. Only plain mesh numbers go back to the page, and the
 // page stops this helper if a script takes too long.
 import Module from './manifold.js';
-import wasmB64 from './manifold-wasm.js';
+import { wasmBytes } from './nx-wasm.js';
 import * as core from './core.js';
 import { parse as acornParse } from './vendor/acorn/acorn.js';
 core.setScriptParser(acornParse); // v17j.2: real JavaScript parser for the import check
@@ -17,7 +17,7 @@ const TEXT_MISS = 'NX_NEED_TEXT';
 async function boot() {
   if (booted) return booted;
   booted = (async () => {
-    const bin = Uint8Array.from(atob(wasmB64), c => c.charCodeAt(0));
+    const bin = await wasmBytes();
     wasm = await Module({ wasmBinary: bin.buffer });
     wasm.setup(); T = core.installTracker(wasm);
   })();

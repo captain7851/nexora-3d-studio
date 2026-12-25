@@ -1,0 +1,188 @@
+{
+ "before-gzip": {
+  "label": "before-gzip",
+  "conditions": "Slow 4G 1.6 Mbit/s, 150 ms, CPU x4, 412x915 phone",
+  "first_visit": {
+   "fcp_ms": 728,
+   "usable_ms": 10426,
+   "engine_ready_ms": 10660,
+   "kb": 980,
+   "requests": 60
+  },
+  "repeat_visit": {
+   "fcp_ms": 368,
+   "usable_ms": 3114,
+   "engine_ready_ms": 3343,
+   "kb": 1,
+   "requests": 60,
+   "generate_ms": 310,
+   "export_ms": 2318,
+   "tris": 11540,
+   "heap_mb": 16
+  }
+ },
+ "wasm+bundle": {
+  "label": "wasm+bundle",
+  "conditions": "Slow 4G 1.6 Mbit/s, 150 ms, CPU x4, 412x915 phone",
+  "first_visit": {
+   "fcp_ms": 944,
+   "usable_ms": 9678,
+   "engine_ready_ms": 9898,
+   "kb": 802,
+   "requests": 23
+  },
+  "repeat_visit": {
+   "fcp_ms": 360,
+   "usable_ms": 3157,
+   "engine_ready_ms": 3383,
+   "kb": 1,
+   "requests": 23,
+   "generate_ms": 514,
+   "export_ms": 1804,
+   "tris": 11540,
+   "heap_mb": 18
+  }
+ },
+ "home-first": {
+  "label": "home-first",
+  "conditions": "Slow 4G 1.6 Mbit/s, 150 ms, CPU x4, 412x915 phone",
+  "first_visit": {
+   "fcp_ms": 688,
+   "usable_ms": 9597,
+   "engine_ready_ms": 9750,
+   "kb": 920,
+   "requests": 24
+  },
+  "repeat_visit": {
+   "fcp_ms": 444,
+   "usable_ms": 3273,
+   "engine_ready_ms": 3452,
+   "kb": 1,
+   "requests": 24,
+   "generate_ms": 324,
+   "export_ms": 1670,
+   "tris": 11540,
+   "heap_mb": 16
+  }
+ },
+ "after-1": {
+  "label": "after-1",
+  "conditions": "CPU x4, 412x915 phone; slow4g 1.6 Mbit/s 150 ms; 4g 9 Mbit/s 60 ms",
+  "first_slow4g": {
+   "fcp_ms": 996,
+   "home_ms": 7704,
+   "engine_ms": 9756,
+   "longest_task_after_home_ms": 171,
+   "kb": 920,
+   "requests": 25
+  },
+  "repeat_slow4g": {
+   "fcp_ms": 428,
+   "home_ms": 2260,
+   "engine_ms": 2900,
+   "longest_task_after_home_ms": 116,
+   "kb": 1,
+   "requests": 24,
+   "generate_ms": 515,
+   "export_ms": 2078,
+   "tris": 11540,
+   "heap_mb": 18
+  },
+  "first_4g": {
+   "fcp_ms": 668,
+   "home_ms": 3840,
+   "engine_ms": 4586,
+   "longest_task_after_home_ms": 121,
+   "kb": 920,
+   "requests": 24
+  },
+  "repeat_4g": {
+   "fcp_ms": 580,
+   "home_ms": 2396,
+   "engine_ms": 3151,
+   "longest_task_after_home_ms": 107,
+   "kb": 1,
+   "requests": 24
+  }
+ },
+ "after": {
+  "label": "after",
+  "conditions": "CPU x4, 412x915 phone; slow4g 1.6 Mbit/s 150 ms; 4g 9 Mbit/s 60 ms",
+  "first_slow4g": {
+   "fcp_ms": 760,
+   "home_ms": 7654,
+   "engine_ms": 9712,
+   "longest_task_after_home_ms": 194,
+   "kb": 920,
+   "requests": 25
+  },
+  "repeat_slow4g": {
+   "fcp_ms": 468,
+   "home_ms": 2561,
+   "engine_ms": 3714,
+   "longest_task_after_home_ms": 118,
+   "kb": 1,
+   "requests": 24,
+   "generate_ms": 488,
+   "export_ms": 2674,
+   "tris": 11540,
+   "heap_mb": 19
+  },
+  "first_4g": {
+   "fcp_ms": 688,
+   "home_ms": 3910,
+   "engine_ms": 4651,
+   "longest_task_after_home_ms": 151,
+   "kb": 920,
+   "requests": 24
+  },
+  "repeat_4g": {
+   "fcp_ms": 584,
+   "home_ms": 2543,
+   "engine_ms": 3576,
+   "longest_task_after_home_ms": 105,
+   "kb": 1,
+   "requests": 24
+  }
+ },
+ "after-final": {
+  "label": "after-final",
+  "conditions": "CPU x4, 412x915 phone; slow4g 1.6 Mbit/s 150 ms; 4g 9 Mbit/s 60 ms",
+  "first_slow4g": {
+   "fcp_ms": 788,
+   "home_ms": 4076,
+   "engine_ms": 6079,
+   "longest_task_after_home_ms": 521,
+   "kb": 933,
+   "requests": 24
+  },
+  "repeat_slow4g": {
+   "fcp_ms": 560,
+   "home_ms": 1264,
+   "engine_ms": 2402,
+   "longest_task_after_home_ms": 593,
+   "kb": 1,
+   "requests": 24,
+   "generate_ms": 195,
+   "export_ms": 2073,
+   "tris": 11540,
+   "heap_mb": 14
+  },
+  "first_4g": {
+   "fcp_ms": 624,
+   "home_ms": 1553,
+   "engine_ms": 2717,
+   "longest_task_after_home_ms": 451,
+   "kb": 933,
+   "requests": 24
+  },
+  "repeat_4g": {
+   "fcp_ms": 564,
+   "home_ms": 1251,
+   "engine_ms": 2424,
+   "longest_task_after_home_ms": 599,
+   "kb": 1,
+   "requests": 24
+  }
+ }
+}

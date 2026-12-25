@@ -3,7 +3,7 @@
 // when that copy grows big the page simply closes this helper and starts a fresh one, which hands all
 // of its memory back. It only reads the project it is sent and sends results back. No network, no storage.
 import Module from './manifold.js';
-import wasmB64 from './manifold-wasm.js';
+import { wasmBytes } from './nx-wasm.js';
 import * as core from './core.js';
 import { makeGeom } from './nx-geom.js';
 import { solidFromResult } from './nx-sandbox.js';
@@ -12,7 +12,7 @@ let wasm = null, T = null, G = null, mem = null, designs = {};
 const MAIN_ONLY = 'NX_MAIN_ONLY';
 async function boot() {
   if (G) return;
-  const bin = Uint8Array.from(atob(wasmB64), c => c.charCodeAt(0));
+  const bin = await wasmBytes();
   wasm = await Module({
     wasmBinary: bin.buffer,
     instantiateWasm(imports, receive) {

@@ -1,0 +1,97 @@
+{
+ "when": "2026-12-25T18:07:57.648Z",
+ "pass": 18,
+ "fail": 0,
+ "rows": [
+  {
+   "name": "overlapping cubes: joined into one solid",
+   "ok": true,
+   "detail": "Fixed: Joined 2 closed parts that were pushed into each other into one solid (12 crossing triangle pairs removed; volume 2000.0 → 1500.0 mm³, the overlap counted once). No problems left that NEXORA can detect. Not physically printed yet."
+  },
+  {
+   "name": "overlapping cubes: volume is the union (1500 mm³), overlap counted once",
+   "ok": true,
+   "detail": "1500.00"
+  },
+  {
+   "name": "overlapping cubes: no crossings left",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "overlapping cubes: size unchanged (15 × 10 × 10)",
+   "ok": true,
+   "detail": "15,10,10"
+  },
+  {
+   "name": "overlapping cubes: input mesh untouched",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "overlapping cubes: a second repair changes nothing",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "character (body, head, two arms): crossings found before",
+   "ok": true,
+   "detail": "216"
+  },
+  {
+   "name": "character: joined into one closed solid with no crossings",
+   "ok": true,
+   "detail": "Fixed: Joined 4 closed parts that were pushed into each other into one solid (216 crossing triangle pairs removed; volume 5582.2 → 5232.4 mm³, the overlap count"
+  },
+  {
+   "name": "character: volume equals the engine's own union",
+   "ok": true,
+   "detail": "5232.4 vs 5232.4"
+  },
+  {
+   "name": "overlap with an open box (whole top missing): NOT joined, still reported",
+   "ok": true,
+   "detail": "Nothing needed or could be fixed safely. Still to check: 4 open edges: 1 opening is too large or too bent to close safely (it may be meant to be open, or the mo"
+  },
+  {
+   "name": "cubes touching face to face: nothing joined",
+   "ok": true,
+   "detail": "partial"
+  },
+  {
+   "name": "a piece folded through itself: NOT joined (no single right answer)",
+   "ok": true,
+   "detail": "FOUND sameShell=3"
+  },
+  {
+   "name": "engine failure: nothing changed, reason recorded, crossing still reported",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "a joined shape that grows the model is refused",
+   "ok": true,
+   "detail": "it would have changed the model's size"
+  },
+  {
+   "name": "a joined shape with too little volume is refused",
+   "ok": true,
+   "detail": "the joined volume was not between the biggest piece and the sum of the pieces"
+  },
+  {
+   "name": "without the engine: crossing reported, nothing joined",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "two 5000-triangle spheres joined",
+   "ok": true,
+   "detail": "1567 ms"
+  },
+  {
+   "name": "joined in under 10 s",
+   "ok": true,
+   "detail": "1567 ms"
+  }
+ ]
+}
