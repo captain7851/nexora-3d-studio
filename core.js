@@ -610,7 +610,41 @@ export function toSTL(mesh, name = 'model') {
     for (const v of [a, b, c]) { dv.setFloat32(o, pos[v], true); dv.setFloat32(o + 4, pos[v + 1], true); dv.setFloat32(o + 8, pos[v + 2], true); o += 12; }
     o += 2;
   }
-  return new Uint8Array(buf);
+  const out = new Uint8Array(buf); verifySTL(out, mesh); return out;
+}
+// v17k.2: every file is read back before it is called saved. A file that does not read back the same way is an error.
+export function readSTL(u8) {
+  if (!u8 || u8.length < 84) throw new Error('STL too short');
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength); const n = dv.getUint32(80, true);
+  if (u8.length !== 84 + n * 50) throw new Error('STL size does not match its triangle count');
+  const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+  for (let t = 0; t < n; t++) for (let v = 0; v < 3; v++) for (let k = 0; k < 3; k++) { const x = dv.getFloat32(84 + t * 50 + 12 + v * 12 + k * 4, true); if (!Number.isFinite(x)) throw new Error('STL holds a broken number'); if (x < lo[k]) lo[k] = x; if (x > hi[k]) hi[k] = x; }
+  return { tris: n, lo, hi };
+}
+function boxOf(mesh) { const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity]; const P = mesh.pos; for (let i = 0; i < P.length; i++) { const k = i % 3; if (P[i] < lo[k]) lo[k] = P[i]; if (P[i] > hi[k]) hi[k] = P[i]; } return { lo, hi }; }
+function verifySTL(u8, mesh) {
+  let r; try { r = readSTL(u8); } catch (e) { throw new Error('The STL file did not read back (' + e.message + '), so it was not saved.'); }
+  const b = boxOf(mesh), want = mesh.idx.length / 3;
+  if (r.tris !== want || r.tris === 0) throw new Error(`The STL file read back with ${r.tris} triangles instead of ${want}, so it was not saved.`);
+  for (let k = 0; k < 3; k++) if (Math.abs(r.lo[k] - b.lo[k]) > 1e-3 || Math.abs(r.hi[k] - b.hi[k]) > 1e-3) throw new Error('The STL file read back with a different size, so it was not saved.');
+}
+// a stored (not compressed) zip: names and bytes, checked against the central directory
+export function readZip(u8) {
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength); const out = {}; let o = 0; const dec = new TextDecoder();
+  while (o + 30 <= u8.length && dv.getUint32(o, true) === 0x04034b50) {
+    const method = dv.getUint16(o + 8, true), csize = dv.getUint32(o + 18, true), size = dv.getUint32(o + 22, true), nl = dv.getUint16(o + 26, true), xl = dv.getUint16(o + 28, true);
+    const name = dec.decode(u8.subarray(o + 30, o + 30 + nl)); const start = o + 30 + nl + xl;
+    if (start + csize > u8.length) throw new Error('zip entry ' + name + ' runs past the end');
+    out[name] = { method, size, data: u8.subarray(start, start + csize) }; o = start + csize;
+  }
+  const eocd = u8.length - 22; if (eocd < 0 || dv.getUint32(eocd, true) !== 0x06054b50) throw new Error('zip has no end record');
+  if (dv.getUint16(eocd + 10, true) !== Object.keys(out).length) throw new Error('zip entry count does not match');
+  return out;
+}
+function verify3MFModel(xml, nv, nt) {
+  const v = (xml.match(/<vertex /g) || []).length, t = (xml.match(/<triangle /g) || []).length;
+  if (v !== nv || t !== nt) throw new Error(`The 3MF model read back with ${v} corners and ${t} triangles instead of ${nv} and ${nt}, so it was not saved.`);
+  if (!/unit="millimeter"/.test(xml) || !/<build>/.test(xml)) throw new Error('The 3MF model is missing its units or build list, so it was not saved.');
 }
 
 export function to3MF(mesh, name = 'model') {
@@ -623,11 +657,16 @@ export function to3MF(mesh, name = 'model') {
   for (let i = 0; i < idx.length; i += 3) parts.push(`<triangle v1="${idx[i]}" v2="${idx[i + 1]}" v3="${idx[i + 2]}"/>`);
   parts.push('</triangles></mesh></object></resources><build><item objectid="1"/></build></model>');
   const enc = new TextEncoder();
-  return zip([
+  const out = zip([
     { name: '[Content_Types].xml', data: enc.encode('<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>') },
     { name: '_rels/.rels', data: enc.encode('<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>') },
     { name: '3D/3dmodel.model', data: enc.encode(parts.join('')) },
   ]);
+  // v17k.2: read the package back: three parts, and the model holds every corner and triangle
+  let z; try { z = readZip(out); } catch (e) { throw new Error('The 3MF package did not read back (' + e.message + '), so it was not saved.'); }
+  for (const nm of ['[Content_Types].xml', '_rels/.rels', '3D/3dmodel.model']) if (!z[nm]) throw new Error('The 3MF package is missing ' + nm + ', so it was not saved.');
+  verify3MFModel(new TextDecoder().decode(z['3D/3dmodel.model'].data), pos.length / 3, idx.length / 3);
+  return out;
 }
 // Version 10: a slicer-ready 3MF plate. One object per colour (or per part), each with its colour in a
 // basematerials list, all moved so the whole set sits centred on the printer bed with its bottom at Z = 0.
@@ -656,6 +695,7 @@ export function plate3MF(parts, opt = {}) {
   out.push('</resources>\n<build>');
   parts.forEach((p, n) => out.push(`<item objectid="${n + 2}" printable="1"/>`));
   out.push('</build>\n</model>');
+  { const xml = out.join(''); verify3MFModel(xml, parts.reduce((n, p) => n + p.mesh.pos.length / 3, 0), parts.reduce((n, p) => n + p.mesh.idx.length / 3, 0)); } // v17k.2: read back
   const enc = new TextEncoder();
   const size = [0, 1, 2].map(k => hi[k] - lo[k]);
   return { files: [
@@ -683,12 +723,18 @@ export function paint3MF(ps, opt = {}) {
   for (let t = 0; t < I.length / 3; t++) { const c = ps.tri[t] || 0; const code = cols.length > 1 ? paintCode(c) : ''; out.push(`<triangle v1="${I[t * 3]}" v2="${I[t * 3 + 1]}" v3="${I[t * 3 + 2]}"${code ? ` slic3rpe:mmu_segmentation="${code}" paint_color="${code}"` : ''}/>`); }
   out.push('</triangles></mesh></object>\n</resources>\n<build><item objectid="1" printable="1"/></build>\n</model>');
   const enc = new TextEncoder(); const size = [0, 1, 2].map(k => hi[k] - lo[k]);
-  const prusaCfg = `; generated by NEXORA 3D Studio\n; filament_colour = ${cols.join(';')}\n; extruder_colour = ${cols.join(';')}\n`;
+  // v17k.2: the purge table has one entry per pair of filaments. Without it, PrusaSlicer 2.7 crashed (segfault) on
+  // 7-colour files with the wipe tower on, because its default table is sized for fewer filaments.
+  const nCol = cols.length, purge = Array.from({ length: nCol * nCol }, (_, i) => (Math.floor(i / nCol) === i % nCol ? 0 : 140)).join(',');
+  const prusaCfg = `; generated by NEXORA 3D Studio\n; filament_colour = ${cols.join(';')}\n; extruder_colour = ${cols.join(';')}\n; wiping_volumes_matrix = ${purge}\n; wiping_volumes_extruders = ${Array(nCol * 2).fill(70).join(',')}\n`;
   const bambuCfg = JSON.stringify({ filament_colour: cols, extruder_colour: cols, version: '01.09.00.00', from: 'project' });
+  // v17k.2: the model is read back before it is used: every corner, every triangle, and a colour on every triangle
+  const xmlP = out.join(''); verify3MFModel(xmlP, P.length / 3, I.length / 3);
+  if ((xmlP.match(/ paint_color="/g) || []).length !== (cols.length > 1 ? I.length / 3 : 0)) throw new Error('The painted 3MF lost some triangle colours, so it was not saved.');
   return { files: [
     { name: '[Content_Types].xml', data: enc.encode('<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/><Default Extension="config" ContentType="text/plain"/></Types>') },
     { name: '_rels/.rels', data: enc.encode('<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>') },
-    { name: '3D/3dmodel.model', data: enc.encode(out.join('')) },
+    { name: '3D/3dmodel.model', data: enc.encode(xmlP) },
     { name: 'Metadata/Slic3r_PE.config', data: enc.encode(prusaCfg) },
     { name: 'Metadata/project_settings.config', data: enc.encode(bambuCfg) },
   ], size, fits: size.every((v, k) => v <= bed[k] + 1e-6), colours: cols.length, triangles: I.length / 3 };
@@ -736,6 +782,9 @@ export function zip(files) {
   e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cdSize, true); e.setUint32(16, off, true);
   const all = [...chunks, ...central, new Uint8Array(e.buffer)].filter(a => a.length);
   const out = new Uint8Array(all.reduce((s, a) => s + a.length, 0)); let p = 0; for (const a of all) { out.set(a, p); p += a.length; }
+  // v17k.2: read the zip back: every file there, with its full size, before it is called saved
+  let z; try { z = readZip(out); } catch (er) { throw new Error('The zip did not read back (' + er.message + '), so it was not saved.'); }
+  for (const f of files) { const r = z[f.name]; const n = (f.deflated || (typeof f.data === 'string' ? enc.encode(f.data) : f.data)).length; if (!r || r.data.length !== n) throw new Error('The zip lost ' + f.name + ', so it was not saved.'); }
   return out;
 }
 

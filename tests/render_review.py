@@ -1,9 +1,10 @@
-# NEXORA 3D STUDIO v17k.1: review pictures for the product benchmark (Blender's Python module, bpy).
+# NEXORA 3D STUDIO v17k.2: review pictures for the product benchmark (Blender's Python module, bpy).
 # python tests/render_review.py <folder with colour-*.stl and colours.json> -> view-1.png .. view-3.png in that folder.
+# python tests/render_review.py --six <folder> -> six-front.png, six-back, six-left, six-right, six-top, six-bottom (Gate 1 human review).
 # Plain studio pictures in the model's own colours, for a person to judge shape, detail and looks. Not marketing photos.
 import bpy, json, math, os, sys
 from mathutils import Vector
-d = sys.argv[-1]
+d = sys.argv[-1]; SIX = '--six' in sys.argv
 cols = json.load(open(os.path.join(d, 'colours.json')))
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
@@ -32,9 +33,19 @@ sc.render.engine = 'CYCLES'; sc.cycles.samples = 48; sc.cycles.use_denoising = T
 sc.render.resolution_x = sc.render.resolution_y = 800
 wd = bpy.data.worlds.new('w'); wd.use_nodes = True; bg = wd.node_tree.nodes['Background']; bg.inputs[0].default_value = (0.5, 0.52, 0.56, 1); bg.inputs[1].default_value = 0.35; sc.world = wd
 sc.view_settings.view_transform = 'Standard'
-views = [(1.0, -1.25, 0.75), (0.0, -1.6, 0.35), (-1.1, 0.9, 1.2)]
-for i, v in enumerate(views):
-    cam.location = c + Vector(v).normalized() * r * 3.6
-    cam.rotation_euler = (c - cam.location).to_track_quat('-Z', 'Y').to_euler()
-    sc.render.filepath = os.path.join(d, f'view-{i + 1}.png'); bpy.ops.render.render(write_still=True)
+if SIX:
+    # straight views, no perspective tricks; the floor is hidden so the bottom view shows the real underside
+    cam.data.type = 'ORTHO'; cam.data.ortho_scale = r * 2.3; sc.cycles.samples = 32; sc.render.resolution_x = sc.render.resolution_y = 700
+    for name, v in [('front', (0, -1, 0)), ('back', (0, 1, 0)), ('left', (-1, 0, 0)), ('right', (1, 0, 0)), ('top', (0, 0, 1)), ('bottom', (0, 0, -1))]:
+        fl.hide_render = name == 'bottom'
+        cam.location = c + Vector(v) * r * 4
+        # side views keep the model's up (Z) pointing up in the picture; top and bottom keep its back (+Y) at the top
+        cam.rotation_euler = (0, 0, 0) if name == 'top' else (math.pi, 0, 0) if name == 'bottom' else (c - cam.location).to_track_quat('-Z', 'Y').to_euler()
+        sc.render.filepath = os.path.join(d, f'six-{name}.png'); bpy.ops.render.render(write_still=True)
+else:
+    views = [(1.0, -1.25, 0.75), (0.0, -1.6, 0.35), (-1.1, 0.9, 1.2)]
+    for i, v in enumerate(views):
+        cam.location = c + Vector(v).normalized() * r * 3.6
+        cam.rotation_euler = (c - cam.location).to_track_quat('-Z', 'Y').to_euler()
+        sc.render.filepath = os.path.join(d, f'view-{i + 1}.png'); bpy.ops.render.render(write_still=True)
 print('rendered', d)

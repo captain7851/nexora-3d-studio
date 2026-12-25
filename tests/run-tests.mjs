@@ -106,6 +106,33 @@ function unzip(u8) {
 const sizeOf = m => { const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity]; for (let i = 0; i < m.pos.length; i += 3) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], m.pos[i + k]); hi[k] = Math.max(hi[k], m.pos[i + k]); } return hi.map((v, k) => v - lo[k]); };
 const sample = await solid('return lib.M.cube([30,20,10]).subtract(lib.M.cylinder(12,4,4,48).translate([15,10,-1]));');
 const stl = core.toSTL(sample, 'sample'); const mf = core.to3MF(sample, 'sample');
+// v17k.2 Gate 3: an export is only called saved after the file reads back the same
+await test('export', '100 STL + 100 3MF exports in a row: every file reads back, none empty', () => {
+  let bad = 0, empty = 0;
+  for (let i = 0; i < 100; i++) {
+    const a = core.toSTL(sample, 'sample'), b = core.to3MF(sample, 'sample');
+    if (!a.length || !b.length) empty++;
+    const r = core.readSTL(a), z = core.readZip(b);
+    if (!r.tris || !z['3D/3dmodel.model'] || !z['[Content_Types].xml']) bad++;
+  }
+  return { pass: bad === 0 && empty === 0, detail: `200 files, ${empty} empty, ${bad} did not read back` };
+});
+await test('export', 'a broken STL is caught by the read-back', () => {
+  const a = core.toSTL(sample, 'sample'); const cut = a.slice(0, a.length - 50); const nan = a.slice(); new DataView(nan.buffer).setFloat32(84 + 12, NaN, true);
+  let n = 0; for (const f of [cut, nan, new Uint8Array(0)]) { try { core.readSTL(f); } catch { n++; } }
+  return { pass: n === 3, detail: n + ' of 3 broken files refused (cut short, NaN corner, empty)' };
+});
+await test('export', 'a broken zip is caught by the read-back', () => {
+  const b = core.to3MF(sample, 'sample'); let n = 0;
+  for (const f of [b.slice(0, b.length - 30), b.slice(0, 200)]) { try { core.readZip(f); } catch { n++; } }
+  return { pass: n === 2, detail: n + ' of 2 cut-short packages refused' };
+});
+await test('export', 'a failed export leaves the mesh unchanged', () => {
+  const m = { pos: Float32Array.from(sample.pos), idx: Uint32Array.from(sample.idx) }; const bad = { pos: Float32Array.from([0, 0, NaN, 1, 0, 0, 0, 1, 0]), idx: Uint32Array.from([0, 1, 2]) };
+  try { core.toSTL(bad); } catch {} try { core.to3MF(bad); } catch {}
+  core.toSTL(m); const same = m.pos.every((v, i) => v === sample.pos[i]) && m.idx.length === sample.idx.length;
+  return { pass: same, detail: same ? 'source mesh untouched' : 'source mesh changed' };
+});
 await test('files', 'STL reads back with the same triangles and size', () => { const r = readSTL(stl); const s = sizeOf(sample); return { pass: r.n === sample.idx.length / 3 && r.size.every((v, k) => Math.abs(v - s[k]) < 1e-3), detail: r.n + ' triangles, ' + r.size.map(v => v.toFixed(2)).join(' x ') + ' mm' }; });
 await test('files', 'STL header says NEXORA', () => new TextDecoder().decode(stl.subarray(0, 20)).startsWith('NEXORA'));
 await test('files', '3MF package has its three parts', () => { const z = unzip(mf); return { pass: !!(z['[Content_Types].xml'] && z['_rels/.rels'] && z['3D/3dmodel.model']), detail: Object.keys(z).join(', ') }; });
@@ -176,6 +203,11 @@ const meshOf = m => core.meshArrays(m);
         const g = f3 + '.gcode'; execFileSync(slicer, ['--load', path.join(ROOT, 'tests', 'prusa-multicolour.ini'), '--export-gcode', '--output', g, f3], { stdio: 'ignore' });
         const tools = new Set((fs.readFileSync(g, 'utf8').match(/^T\d+/gm) || []));
         return { pass: tools.size === ps.colors.length, detail: 'filaments used: ' + [...tools].sort().join(' ') + ' (wipe tower off)' };
+      });
+      await test('multicolour', sp + ': slices with the wipe tower on (used to crash PrusaSlicer 2.7 with 7 colours)', () => {
+        const g = f3 + '.wipe.gcode'; let code = 0; try { execFileSync(slicer, ['--load', path.join(ROOT, 'tests', 'prusa-multicolour-wipe.ini'), '--export-gcode', '--output', g, f3], { stdio: 'ignore' }); } catch (e) { code = e.status ?? -1; }
+        const tools = fs.existsSync(g) ? new Set((fs.readFileSync(g, 'utf8').match(/^T\d+/gm) || [])) : new Set();
+        return { pass: code === 0 && tools.size === ps.colors.length, detail: 'exit ' + code + ', filaments used: ' + [...tools].sort().join(' ') };
       });
       await test('multicolour', sp + ': PrusaSlicer reads every per-colour STL as manifold', () => {
         const files = parts.map((p, i) => { const f = path.join(dir, `${sp}-${i + 1}.stl`); fs.writeFileSync(f, core.toSTL(p.mesh)); return f; });

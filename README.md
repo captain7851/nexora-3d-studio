@@ -1,4 +1,4 @@
-NEXORA 3D STUDIO v17k.1 - complete source (all 88 files of the live artifact)
+NEXORA 3D STUDIO v17k.2 - complete source (all 88 files of the live artifact)
 
 Everything the live app uses is in this ZIP: NEXORA's own code, the vendor libraries (three.js, Manifold WASM,
 cannon-es, OCCT CAD reader, ONNX Runtime, TensorFlow.js) with their licences, the in-browser AI model weights
@@ -54,6 +54,23 @@ Changes in v17k (Stage 1: reliable exports, honest claims, memory):
    80% of the page's limit. The shape cache now has a size limit (96, 192 or 384 MB by quality mode): before, each
    remesh + undo kept about 9 MB until 500 entries piled up. Remesh volume report now counts overlapping parts once.
 Tests: node tests/run-tests.mjs (71 tests) and python tests/browser-stress.py (memory in a real browser).
+
+Changes in v17k.2 (Stage 3, Gates 3 and 4: exports you can trust, and a stress test in a real browser):
+- Every STL, 3MF, painted 3MF, plate 3MF and zip is read back inside the app before it is called saved: triangle count,
+  size, every corner and triangle in the 3MF, a colour on every painted triangle, every zip entry at full size. A file
+  that does not read back the same is an error with a plain message; nothing is downloaded and the project is unchanged.
+- An empty file is never handed to the browser as a download.
+- Painted 3MF files carry a purge table for every pair of colours. Without it PrusaSlicer 2.7.2 crashed (segfault) on
+  7-colour files with the wipe tower on. Now tested: panda, bear and fox slice with the wipe tower on, all colours used.
+- Autosave fix: a reload no longer replaces your last session with an empty project before you can restore it.
+- tests/run-tests.mjs: 81 tests (adds 100 STL + 100 3MF exports in a row, broken files caught, failed export leaves the
+  mesh unchanged, wipe-tower slicing of 7-colour files).
+- tests/browser-stress-v2.py (Gate 4): for each of the 5 products, 50 create/delete cycles, 20 exports, 10 undo/redo;
+  autosave and reload recovery; a failed AI request with every outside website blocked; memory within +20%.
+  Result on 25 Dec 2026 (headless Chromium): all checks passed, 0 page errors, memory 13 MB -> 19 MB.
+- tests/render_review.py --six and tests/make-review-sheet.py (Gate 1 prep): six straight views of each product and a
+  scoring sheet (tests/product-review-sheet.html). Scores are for a person to give; nothing is scored by the computer.
+- Not done yet (needs a person or a decision): Gate 1 human scores, Gate 2 physical prints, free hosting.
 
 Changes in v17k.1 (Stage 2: the 5-product benchmark ChatGPT specified):
 - New free templates: ladybug glass marker, moon phase lantern, flexi axolotl (print-in-place, 4 captured joints),

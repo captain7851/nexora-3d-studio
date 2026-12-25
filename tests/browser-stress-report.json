@@ -1,0 +1,137 @@
+{
+  "url": "http://127.0.0.1:8765/index.html",
+  "cycles": 50,
+  "products": [
+    {
+      "prompt": "ladybug glass marker",
+      "cycleFails": 0,
+      "exportFails": [],
+      "undoFails": 0,
+      "objects": 5,
+      "seconds": 66.3,
+      "mem": {
+        "geometries": 34,
+        "textures": 4,
+        "programs": 12,
+        "engineMB": 248,
+        "heapMB": 22,
+        "heapLimitMB": 4108
+      }
+    },
+    {
+      "prompt": "moon lantern",
+      "cycleFails": 0,
+      "exportFails": [],
+      "undoFails": 0,
+      "objects": 1,
+      "seconds": 62.0,
+      "mem": {
+        "geometries": 35,
+        "textures": 4,
+        "programs": 12,
+        "engineMB": 358,
+        "heapMB": 16,
+        "heapLimitMB": 4108
+      }
+    },
+    {
+      "prompt": "flexi axolotl",
+      "cycleFails": 0,
+      "exportFails": [],
+      "undoFails": 0,
+      "objects": 8,
+      "seconds": 56.4,
+      "mem": {
+        "geometries": 42,
+        "textures": 4,
+        "programs": 12,
+        "engineMB": 429,
+        "heapMB": 16,
+        "heapLimitMB": 4108
+      }
+    },
+    {
+      "prompt": "plant label that says BASIL",
+      "cycleFails": 0,
+      "exportFails": [],
+      "undoFails": 0,
+      "objects": 3,
+      "seconds": 58.2,
+      "mem": {
+        "geometries": 47,
+        "textures": 4,
+        "programs": 12,
+        "engineMB": 429,
+        "heapMB": 17,
+        "heapLimitMB": 4108
+      }
+    },
+    {
+      "prompt": "lucky pig with a clover 60 mm tall",
+      "cycleFails": 0,
+      "exportFails": [],
+      "undoFails": 0,
+      "objects": 25,
+      "seconds": 82.4,
+      "mem": {
+        "geometries": 60,
+        "textures": 4,
+        "programs": 12,
+        "engineMB": 1190,
+        "heapMB": 27,
+        "heapLimitMB": 4108
+      }
+    }
+  ],
+  "checks": {
+    "autosave": {
+      "ok": true,
+      "detail": "autosave of the new product written after 1 s"
+    },
+    "reloadRecovery": {
+      "ok": true,
+      "detail": "5 parts before reload, restore banner shown, 5 parts after Restore"
+    },
+    "failedAI": {
+      "ok": true,
+      "detail": "message: 'The AI model did not come back: Could not reach black-forest-labs-flux-1-schnell.hf.space. If NEXORA is open on claude.ai, that page cannot reach other websites'; template still builds: 3 parts"
+    },
+    "memory": {
+      "ok": true,
+      "detail": "13 MB after first product, 19 MB at the end (limit 24)"
+    },
+    "cycles": {
+      "ok": true,
+      "detail": "50 create/delete cycles per product"
+    },
+    "exports": {
+      "ok": true,
+      "detail": "20 exports per product, each read back"
+    },
+    "undoRedo": {
+      "ok": true,
+      "detail": "10 undo/redo round trips per product"
+    },
+    "pageErrors": {
+      "ok": true,
+      "detail": "0 page errors"
+    }
+  },
+  "baseline": {
+    "geometries": 35,
+    "textures": 4,
+    "programs": 12,
+    "engineMB": 28,
+    "heapMB": 13,
+    "heapLimitMB": 4108
+  },
+  "end": {
+    "geometries": 60,
+    "textures": 4,
+    "programs": 11,
+    "engineMB": 1190,
+    "heapMB": 19,
+    "heapLimitMB": 4108
+  },
+  "pass": true
+}

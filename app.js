@@ -1527,6 +1527,8 @@ function plainDownload(filename, data) {
   setTimeout(() => URL.revokeObjectURL(u), 60000);
 }
 async function save(filename, data, el) {
+  // v17k.2: an empty or missing file is never handed to the browser as a download
+  if (!data || !(data.length || data.byteLength || data.size)) { say(el, 'Not saved: ' + filename + ' came out empty. Nothing was downloaded; your project is unchanged.', 'err'); return false; }
   if (!downloads && !window.claude) { try { plainDownload(filename, data); say(el, 'Saved ' + filename + ' to your Downloads folder.', 'ok'); return true; } catch (e) { say(el, 'Could not save the file: ' + errText(e), 'err'); return false; } }
   if (!downloads) { say(el, 'Downloads work when this page is open in Claude.', 'err'); return false; }
   try { await downloads.save({ filename, data }); say(el, 'Saved ' + filename + '.', 'ok'); return true; }
@@ -1950,7 +1952,10 @@ let autoTimer = 0;
 // v17h: a big project is written to browser storage only after a longer quiet moment, so sculpting and sliders stay smooth
 function projectBigness() { let n = 0; for (const o of project.objects) { const g = o.geo; if (g && typeof g.pos === 'string') n += g.pos.length + g.idx.length; if (g?.mask) n += g.mask.length; if (o.material?.tex) n += o.material.tex.length; } return n; }
 function autosaveDelay() { const mb = projectBigness() / 1048576; return mb > 60 ? 9000 : mb > 15 ? 5000 : mb > 3 ? 2500 : 1200; }
-function scheduleAutosave() { clearTimeout(autoTimer); autoTimer = setTimeout(() => { PS.setAuto({ at: new Date().toISOString(), id: project.id, dirty, data: S.serialize(project) }).then(ok => { $('stSave').textContent = ok ? 'Autosaved ' + new Date().toLocaleTimeString() : 'Autosave failed: no room in browser storage. Use Download project file.'; }); }, autosaveDelay()); }
+// v17k.2: no autosave until the page has checked for the last session, and an empty untouched project never
+// overwrites a saved one (a reload used to replace the last session with an empty project before it could be restored)
+let autoChecked = false;
+function scheduleAutosave() { clearTimeout(autoTimer); autoTimer = setTimeout(() => { if (!autoChecked || (!project.objects.length && !dirty)) return; PS.setAuto({ at: new Date().toISOString(), id: project.id, dirty, data: S.serialize(project) }).then(ok => { $('stSave').textContent = ok ? 'Autosaved ' + new Date().toLocaleTimeString() : 'Autosave failed: no room in browser storage. Use Download project file.'; }); }, autosaveDelay()); }
 
 // ---------- general exports ----------
 function exportParts() {
@@ -5411,7 +5416,7 @@ async function start() {
   try { await PS.init(); } catch (e) { console.error(e); }
   if (PS.migrated) toast(PS.migrated + ' saved project(s) moved to the browser database, which has much more room.');
   renderSaved(); storageLine();
-  const auto = await PS.getAuto();
+  const auto = await PS.getAuto(); autoChecked = true;
   if (auto?.data) {
     try {
       const p = S.parseProject(auto.data);
@@ -5460,8 +5465,10 @@ async function benchMeasure() {
     };
   });
 }
+// v17k.2 Gate 4: one print export (STL + 3MF, both read back inside core) for the stress test; returns byte sizes
+async function benchExport() { await engineReady(); return tracked(() => { const { solid } = G.printSolid(project, printOpts()); const m = core.meshArrays(solid); const a = core.toSTL(m, 'm'), b = core.to3MF(m, 'm'); return { stl: a.length, tmf: b.length, tris: m.idx.length / 3 }; }); }
 async function benchReset() { loadProject(S.newProject(), S.newId('p')); await new Promise(r => setTimeout(r, 300)); }
-window.NEXORA = { mem: () => memStats(), bench: { measure: benchMeasure, reset: benchReset, generate: t => generate(t), msg: () => $('genMsg')?.textContent || '' }, get project() { return project; }, get wasm() { return wasm; }, PS, geoW, pwa, setupPWA, get printState() { return printState; }, engine: { tracked: f => tracked(f), get restarting() { return engineRestarting; }, isTrap, get mb() { return engineMB(); }, recycleMB: RECYCLE_MB }, printOpts, generate, runEdit, select, runPrintCheck, hist, nodes, saveLocal, loadProject,
+window.NEXORA = { mem: () => memStats(), bench: { measure: benchMeasure, reset: benchReset, generate: t => generate(t), exportOnce: benchExport, ai: t => generateAI(t, false, true), undo: () => undo(), redo: () => redo(), get canUndo() { return hist.undoStack.length; }, get canRedo() { return hist.redoStack.length; }, msg: () => $('genMsg')?.textContent || '' }, get project() { return project; }, get wasm() { return wasm; }, PS, geoW, pwa, setupPWA, get printState() { return printState; }, engine: { tracked: f => tracked(f), get restarting() { return engineRestarting; }, isTrap, get mb() { return engineMB(); }, recycleMB: RECYCLE_MB }, printOpts, generate, runEdit, select, runPrintCheck, hist, nodes, saveLocal, loadProject,
     v2: { setMode, get mode() { return mode; }, get em() { return em; }, editSelect, setSelMode, editOp, addCurve, addMod, bakeMods, toEditable, repairObject, repairAllMeshes, curvePointOp, get curveEdit() { return curveEdit; }, set curveEdit(v) { curveEdit = v; drawCurveHandles(); }, pickAt, sculptBegin, sculptDabAt, sculptEnd, get stroke() { return stroke; }, bk, setTexture, exportParts, overlay, pivot, pivotDrag, pivotMove, gizmo, camera, frame, geometryFor, buildErrors, addDetail },
     v14: { ais: hideKeys(ais, ['hfToken', 'falKey']), GEN, aisMake, aisPaint, aisBuild, glbTriangles, renderAIStudio, selectionGLB }, v15: { ag: hideKeys(ag, ['key']), AG, agTalk, agBuild, agWire, renderAgent, agCodeSafe, planPrompt, scriptPrompt }, v17h: { DS, TRUSTED_CODE }, v17: { viewer, stageSet, stageHide, setViewMode, renderAssets, vpStatsShow, hybridAdd, HYBRID, aiCleanup, etsyPack, packPhotos, validateListing, acc, accRun, accOne, accReport, ACC },
     v13: { mc, MC, AI, motionFromVideo, motionRigOf, skinCharacter, skinKids, skinBonesFor, quickTheme, claudeTheme, themeParts, svc: hideKeys(svc, ['key']), svcCall, renderSvc, svcHost },
