@@ -1,0 +1,21 @@
+{
+ "pass": 3,
+ "fail": 0,
+ "rows": [
+  {
+   "name": "real app: mug WITH handle matches the picture, no warning",
+   "ok": true,
+   "detail": "90 % overlap, 3 % missing"
+  },
+  {
+   "name": "real app: mug WITHOUT handle is warned, missing part on the right",
+   "ok": true,
+   "detail": "Part of the object in the picture seems to be missing from the model (about 10.8 % of its outline, at the right). Compare the model with the"
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}

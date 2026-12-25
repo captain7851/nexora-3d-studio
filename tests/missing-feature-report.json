@@ -1,0 +1,52 @@
+{
+ "when": "2026-12-25T19:00:05.713Z",
+ "pass": 9,
+ "fail": 0,
+ "rows": [
+  {
+   "name": "the mug is found in the picture",
+   "ok": true,
+   "detail": "good"
+  },
+  {
+   "name": "mug WITH handle: no missing-part warning",
+   "ok": true,
+   "detail": "90 % overlap, missing 3 %, view 30° around, 20° from above"
+  },
+  {
+   "name": "mug WITHOUT handle (what SF3D made): warning fires",
+   "ok": true,
+   "detail": "Part of the object in the picture seems to be missing from the model (about 10.8 % of its outline, at the right). Compare the model with the picture; another photo angle or another engine may get it."
+  },
+  {
+   "name": "…and says where: on the right, like the handle in the picture",
+   "ok": true,
+   "detail": "right"
+  },
+  {
+   "name": "sphere vs its own outline: no warning",
+   "ok": true,
+   "detail": "99 %"
+  },
+  {
+   "name": "tall box vs its own outline: no warning",
+   "ok": true,
+   "detail": "100 %"
+  },
+  {
+   "name": "L-shape vs its own outline: no warning",
+   "ok": true,
+   "detail": "100 %"
+  },
+  {
+   "name": "L-shape picture, model without the upright arm: warned",
+   "ok": true,
+   "detail": "Part of the object in the picture seems to be missing from the model (about 38.7 % of its outline, at the left). Compare the model with the picture; another photo angle or another engine may get it."
+  },
+  {
+   "name": "empty picture mask: no claim either way",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

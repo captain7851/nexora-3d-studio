@@ -12,11 +12,14 @@ async def main():
         for name in NAMES:
             try: b = await getattr(pw, name).launch()
             except Exception as e: test(f'{name}: browser available', False, str(e).split('\n')[0][:120]); continue
-            pg = await (await b.new_context(viewport={'width': 1280, 'height': 900})).new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:160]))
-            await pg.goto(URL); ok = True
+            pg = await (await b.new_context(viewport={'width': 1280, 'height': 900})).new_page(); errs = []; cons = []; pg.on('pageerror', lambda e: errs.append(str(e)[:160])); pg.on('console', lambda m: m.type == 'error' and cons.append(m.text[:160]))
+            await pg.goto(URL); ok = True; why = ''
             try: await pg.wait_for_function('() => window.NEXORA && window.NEXORA.wasm', timeout=240000)
-            except Exception: ok = False
-            test(f'{name}: app and 3D engine start', ok)
+            except Exception as e:
+                ok = False; why = str(e).split('\n')[0][:200]
+                try: why += ' | page says: ' + (await pg.evaluate('() => (document.getElementById("genMsg")?.innerText || "") + " " + (document.getElementById("busy")?.innerText || "")'))[:200]
+                except Exception: pass
+            test(f'{name}: app and 3D engine start', ok, why + (' | console: ' + ' ; '.join(cons[:3]) if cons else ''))
             if ok:
                 gl = await pg.evaluate('() => NEXORA.p1.noGL()')
                 test(f'{name}: 3D view (WebGL) available or clearly reported', True, gl or 'WebGL on')
