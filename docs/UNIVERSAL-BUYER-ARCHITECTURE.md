@@ -74,3 +74,28 @@ commercial use); above that an Enterprise licence is needed. NEXORA must show th
 * "Unlimited" will never be shown. Quota left and queue state will be shown when the provider reports them.
 * A model is never called printable without validation, and never "physically printed" without a real print.
 * Shahid's PCs are development machines; nothing in the buyer path depends on them.
+
+## 6. Zero-budget path (Shahid, 25 Dec 2026: "outstanding, but zero budget")
+
+No HF PRO, no paid GPU, no paid hosting. The way to serve many buyers for $0:
+
+* **Each buyer uses their own free Hugging Face quota**, through a "Sign in with Hugging Face" button (OAuth with
+  PKCE, works from a plain static website, needs only a public client id — no secret in the page). The buyer's token
+  stays in the buyer's browser; NEXORA has no key to leak and pays nothing. Quota is per buyer, so 100 buyers do not
+  share one small daily allowance. Registering the free OAuth app needs Shahid's own HF account (his decision).
+* Without signing in, Spaces still work at the anonymous level (2 GPU-min/day per visitor).
+* App hosting: GitHub Pages (free) — only after Shahid says yes.
+* Kaggle (free, about 30 GPU-h/week): Shahid's private benchmark and cost measurements only, never the buyer path.
+
+What a free account really gets (from the Spaces' own code, before the live test):
+
+| Model | Space | Steps | GPU time reserved per call | Rough models/day on a free 5-min account |
+|---|---|---|---|---|
+| TripoSG (MIT) | VAST-AI/TripoSG | `run_segmentation` (background removal) → `image_to_3d` (steps 8–50, CFG, simplify, target faces 10k–1M) → optional `run_texture` | segmentation default, shape 90 s, texture 120 s | about 2 shapes, or 1 shape + texture |
+| SF3D (Stability Community) | stabilityai/stable-fast-3d | `requires_bg_remove` / `run_button` (label "Remove Background" then "Run"); foreground ratio 0.5–1.0, remesh none/triangle/quad, vertex count, texture 512–2048 | to be measured | to be measured (model itself is fast) |
+
+These numbers are from reading the code, **not yet measured**. G2-A must confirm endpoint names, inputs, outputs,
+time and quota messages on the live Spaces before anything is built on them.
+
+Honest label for buyers: "Free AI through your own Hugging Face account — a few models a day. Busy queues and Space
+changes can stop it. NEXORA's own tools keep working without it."
