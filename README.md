@@ -1,4 +1,4 @@
-NEXORA 3D STUDIO v17k.4 - complete source (all 88 files of the live artifact)
+NEXORA 3D STUDIO v17k.5 - complete source (all 88 files of the live artifact)
 
 Everything the live app uses is in this ZIP: NEXORA's own code, the vendor libraries (three.js, Manifold WASM,
 cannon-es, OCCT CAD reader, ONNX Runtime, TensorFlow.js) with their licences, the in-browser AI model weights
@@ -54,6 +54,20 @@ Changes in v17k (Stage 1: reliable exports, honest claims, memory):
    80% of the page's limit. The shape cache now has a size limit (96, 192 or 384 MB by quality mode): before, each
    remesh + undo kept about 9 MB until 500 entries piled up. Remesh volume report now counts overlapping parts once.
 Tests: node tests/run-tests.mjs (71 tests) and python tests/browser-stress.py (memory in a real browser).
+
+Changes in v17k.5 (Stage 3.3: geometry reliability and safe repair; ChatGPT's plan):
+- Office PC GPU not confirmed (its browser reports Intel HD Graphics 4600 only); no AI model installed. Shahid runs
+  scripts\hardware-probe.bat there to confirm whether an NVIDIA card exists.
+- Audit of the old repair (tests/mesh-repair-audit.mjs): it invented geometry for a NaN corner, deleted good triangles
+  where two solids touched, closed open sheets and open boxes, and had no size check or undo. The export gate let an
+  all-flat model through. Details in docs/MESH-REPAIR-RELIABILITY.md.
+- New nx-repair.js (safeRepair): fixes only defects with one right answer (repeated corners, collapsed triangles,
+  zero-area slivers, doubled triangles, winding, small flat holes); reports the rest (non-manifold edges, large openings,
+  open sheets, separate pieces and crumbs, scale, thinness); blocks NaN, missing corners, empty and all-flat models.
+  Every step is re-checked and undone if it makes things worse, grows the model or changes a closed solid's volume;
+  at most 3 passes; the original is always kept. All three Repair buttons use it.
+- core.js: an all-flat model is now blocked at export.
+- Tests: mesh-repair-adversarial.mjs 118/118 (22 broken meshes plus every benchmark STL), repair-browser-e2e.py 6/6.
 
 Changes in v17k.4 (Stage 3.2: free open-source AI architecture; ChatGPT's plan):
 - No AI model is installed or claimed to work. This step builds the path a free local model will use, and tests it.

@@ -1,0 +1,1099 @@
+[
+ {
+  "id": "clean",
+  "defect": "a clean closed cube",
+  "expect": "unchanged",
+  "status": "unchanged",
+  "exportAllowed": true,
+  "printable": true,
+  "fixed": [],
+  "undone": [],
+  "unresolved": [],
+  "before": {
+   "tris": 12,
+   "verts": 8,
+   "badIndex": 0,
+   "nonFinite": 0,
+   "degenerate": 0,
+   "collapsed": 0,
+   "duplicateFaces": 0,
+   "flipped": 0,
+   "openEdges": 0,
+   "nonManifoldEdges": 0,
+   "components": 1,
+   "ok": true
+  },
+  "after": {
+   "tris": 12,
+   "verts": 8,
+   "badIndex": 0,
+   "nonFinite": 0,
+   "degenerate": 0,
+   "collapsed": 0,
+   "duplicateFaces": 0,
+   "flipped": 0,
+   "openEdges": 0,
+   "nonManifoldEdges": 0,
+   "components": 1,
+   "ok": true
+  },
+  "sizeBefore": [
+   20,
+   20,
+   20
+  ],
+  "sizeAfter": [
+   20,
+   20,
+   20
+  ],
+  "summary": "Nothing needed or could be fixed safely. No problems left that NEXORA can detect. Not physically printed yet."
+ },
+ {
+  "id": "duplicate-vertices",
+  "defect": "every corner repeated per triangle (STL-style soup)",
+  "expect": "repair",
+  "status": "repaired",
+  "exportAllowed": true,
+  "printable": true,
+  "fixed": [
+   "Joined 28 repeated corners"
+  ],
+  "undone": [],
+  "unresolved": [],
+  "before": {
+   "tris": 12,
+   "verts": 36,
+   "badIndex": 0,
+   "nonFinite": 0,
+   "degenerate": 0,
+   "collapsed": 0,
+   "duplicateFaces": 0,
+   "flipped": 0,
+   "openEdges": 36,
+   "nonManifoldEdges": 0,
+   "components": 12,
+   "ok": false
+  },
+  "after": {
+   "tris": 12,
+   "verts": 8,
+   "badIndex": 0,
+   "nonFinite": 0,
+   "degenerate": 0,
+   "collapsed": 0,
+   "duplicateFaces": 0,
+   "flipped": 0,
+   "openEdges": 0,
+   "nonManifoldEdges": 0,
+   "components": 1,
+   "ok": true
+  },
+  "sizeBefore": [
+   20,
+   20,
+   20
+  ],
+  "sizeAfter": [
+   20,
+   20,
+   20
+  ],
+  "summary": "Fixed: Joined 28 repeated corners. No problems left that NEXORA can detect. Not physically printed yet."
+ },
+ {
+  "id": "degenerate-collapsed",
+  "defect": "two triangles that use the same corner twice",
+  "expect": "repair",
+  "status": "repaired",
+  "exportAllowed": true,
+  "printable": true,
+  "fixed": [
+   "Joined 0 repeated corners (and left out 2 triangles that collapsed to a line)"
+  ],
+  "undone": [],
+  "unresolved": [],
+  "before": {
+   "tris": 14,
+   "verts": 8,
+   "badIndex": 0,
+   "nonFinite": 0,
+   "degenerate": 2,
+   "collapsed": 2,
+   "duplicateFaces": 0,
+   "flipped": 0,
+   "openEdges": 0,
+   "nonManifoldEdges": 0,
+   "components": 1,
+   "ok": false
+  },
+  "after": {
+   "tris": 12,
+   "verts": 8,
+   "badIndex": 0,
+   "nonFinite": 0,
+   "degenerate": 0,
+   "collapsed": 0,
+   "duplicateFaces": 0,
+   "flipped": 0,
+   "openEdges": 0,
+   "nonManifoldEdges": 0,
+   "components": 1,
+   "ok": true
+  },
+  "sizeBefore": [
+   20,
+   20,
+   20
+  ],
+  "sizeAfter": [
+   20,
+   20,
+   20
+  ],
+  "summary": "Fixed: Joined 0 repeated corners (and left out 2 triangles that collapsed to a line). No problems left that NEXORA can detect. Not physically printed yet."
+ },
+ {
+  "id": "zero-area-sliver",
+  "defect": "a closed cube with a T-junction sliver: a corner on an edge and a zero-area triangle along it",
+  "expect": "repair",
+  "status": "repaired",
+  "exportAllowed": true,
+  "printable": true,
+  "fixed": [
+   "Folded 1 zero-area sliver into its neighbour (the mesh stays closed)"
+  ],
+  "undone": [],
+  "unresolved": [],
+  "before": {
+   "tris": 14,
+   "verts": 9,
+   "badIndex": 0,
+   "nonFinite": 0,
+   "degenerate": 1,
+   "collapsed": 0,
+   "duplicateFaces": 0,
+   "flipped": 0,
+   "openEdges": 0,
+   "nonManifoldEdges": 0,
+   "components": 1,
+   "ok": false
+  },
+  "after": {
+   "tris": 14,
+   "verts": 9,
+   "badIndex": 0,
+   "nonFinite": 0,
+   "degenerate": 0,
+   "collapsed": 0,
+   "duplicateFaces": 0,
+   "flipped": 0,
+   "openEdges": 0,
+   "nonManifoldEdges": 0,
+   "components": 1,
+   "ok": true
+  },
+  "sizeBefore": [
+   20,
+   20,
+   20
+  ],
+  "sizeAfter": [
+   20,
+   20,
+   20
+  ],
+  "summary": "Fixed: Folded 1 zero-area sliver into its neighbour (the mesh stays closed). No problems left that NEXORA can detect. Not physically printed yet."
+ },
+ {
+  "id": "duplicate-faces",
+  "defect": "the same triangle twice",
+  "expect": "repair",
+  "status": "repaired",
+  "exportAllowed": true,
+  "printable": true,
+  "fixed": [
+   "Removed 1 triangle that appeared twice"
+  ],
+  "undone": [],
+  "unresolved": [],
+  "before": {
+   "tris": 13,
+   "verts": 8,
+   "badIndex": 0,
+   "nonFinite": 0,
+   "degenerate": 0,
+   "collapsed": 0,
+   "duplicateFaces": 1,
+   "flipped": 3,
+   "openEdges": 0,
+   "nonManifoldEdges": 3,
+   "components": 1,
+   "ok": false
+  },
+  "after": {
+   "tris": 12,
+   "verts": 8,
+   "badIndex": 0,
+   "nonFinite": 0,
+   "degenerate": 0,
+   "collapsed": 0,
+   "duplicateFaces": 0,
+   "flipped": 0,
+   "openEdges": 0,
+   "nonManifoldEdges": 0,
+   "components": 1,
+   "ok": true
+  },
+  "sizeBefore": [
+   20,
+   20,
+   20
+  ],
+  "sizeAfter": [
+   20,
+   20,
+   20
+  ],
+  "summary": "Fixed: Removed 1 triangle that appeared twice. No problems left that NEXORA can detect. Not physically printed yet."
+ },
+ {
+  "id": "inverted-normals",
+  "defect": "a closed cube turned inside out",
+  "expect": "repair",
+  "status": "repaired",
+  "exportAllowed": true,
+  "printable": true,
+  "fixed": [
+   "Turned 12 triangles to face outwards"
+  ],
+  "undone": [],
+  "unresolved": [],
+  "before": {
+   "tris": 12,
+   "verts": 8,
+   "badIndex": 0,
+   "nonFinite": 0,
+   "degenerate": 0,
+   "collapsed": 0,
+   "duplicateFaces": 0,
+   "flipped": 0,
+   "openEdges": 0,
+   "nonManifoldEdges": 0,
+   "components": 1,
+   "ok": true
+  },
+  "after": {
+   "tris": 12,
+   "verts": 8,
+   "badIndex": 0,
+   "nonFinite": 0,
+   "degenerate": 0,
+   "collapsed": 0,
+   "duplicateFaces": 0,
+   "flipped": 0,
+   "openEdges": 0,
+   "nonManifoldEdges": 0,
+   "components": 1,
+   "ok": true
+  },
+  "sizeBefore": [
+   20,
+   20,
+   20
+  ],
+  "sizeAfter": [
+   20,
+   20,
+   20
+  ],
+  "summary": "Fixed: Turned 12 triangles to face outwards. No problems left that NEXORA can detect. Not physically printed yet."
+ },
+ {
+  "id": "mixed-winding",
+  "defect": "three triangles facing the wrong way",
+  "expect": "repair",
+  "status": "repaired",
+  "exportAllowed": true,
+  "printable": true,
+  "fixed": [
+   "Turned 21 triangles to face outwards"
+  ],
+  "undone": [],
+  "unresolved": [],
+  "before": {
+   "tris": 12,
+   "verts": 8,
+   "badIndex": 0,
+   "nonFinite": 0,
+   "degenerate": 0,
+   "collapsed": 0,
+   "duplicateFaces": 0,
+   "flipped": 7,
+   "openEdges": 0,
+   "nonManifoldEdges": 0,
+   "components": 1,
+   "ok": false
+  },
+  "after": {
+   "tris": 12,
+   "verts": 8,
+   "badIndex": 0,
+   "nonFinite": 0,
+   "degenerate": 0,
+   "collapsed": 0,
+   "duplicateFaces": 0,
+   "flipped": 0,
+   "openEdges": 0,
+   "nonManifoldEdges": 0,
+   "components": 1,
+   "ok": true
+  },
+  "sizeBefore": [
+   20,
+   20,
+   20
+  ],
+  "sizeAfter": [
+   20,
+   20,
+   20
+  ],
+  "summary": "Fixed: Turned 21 triangles to face outwards. No problems left that NEXORA can detect. Not physically printed yet."
+ },
+ {
+  "id": "small-hole",
+  "defect": "a closed cube with one small square missing (2 triangles of 32 per side)",
+  "expect": "repair",
+  "status": "repaired",
+  "exportAllowed": true,
+  "printable": true,
+  "fixed": [
+   "Closed 1 small hole"
+  ],
+  "undone": [],
+  "unresolved": [],
+  "before": {
+   "tris": 190,
+   "verts": 98,
+   "badIndex": 0,
+   "nonFinite": 0,
+   "degenerate": 0,
+   "collapsed": 0,
+   "duplicateFaces": 0,
+   "flipped": 0,
+   "openEdges": 4,
+   "nonManifoldEdges": 0,
+   "components": 1,
+   "ok": false
+  },
+  "after": {
+   "tris": 194,
+   "verts": 99,
+   "badIndex": 0,
+   "nonFinite": 0,
+   "degenerate": 0,
+   "collapsed": 0,
+   "duplicateFaces": 0,
+   "flipped": 0,
+   "openEdges": 0,
+   "nonManifoldEdges": 0,
+   "components": 1,
+   "ok": true
+  },
+  "sizeBefore": [
+   20,
+   20,
+   20
+  ],
+  "sizeAfter": [
+   20,
+   20,
+   20
+  ],
+  "summary": "Fixed: Closed 1 small hole. No problems left that NEXORA can detect. Not physically printed yet."
+ },
+ {
+  "id": "open-sheet",
+  "defect": "a single flat square (no inside at all)",
+  "expect": "report",
+  "status": "partial",
+  "exportAllowed": true,
+  "printable": false,
+  "fixed": [],
+  "undone": [],
+  "unresolved": [
+   "4 open edges: 1 opening is too large or too bent to close safely (it may be meant to be open, or the model is a single sheet with no inside)",
+   "only 0.00 mm thick at most in one direction: thinner than a 0.4 mm nozzle can print well (0.8 mm)"
+  ],
+  "before": {
+   "tris": 2,
+   "verts": 4,
+   "badIndex": 0,
+   "nonFinite": 0,
+   "degenerate": 0,
+   "collapsed": 0,
+   "duplicateFaces": 0,
+   "flipped": 0,
+   "openEdges": 4,
+   "nonManifoldEdges": 0,
+   "components": 1,
+   "ok": false
+  },
+  "after": {
+   "tris": 2,
+   "verts": 4,
+   "badIndex": 0,
+   "nonFinite": 0,
+   "degenerate": 0,
+   "collapsed": 0,
+   "duplicateFaces": 0,
+   "flipped": 0,
+   "openEdges": 4,
+   "nonManifoldEdges": 0,
+   "components": 1,
+   "ok": false
+  },
+  "sizeBefore": [
+   20,
+   20,
+   0
+  ],
+  "sizeAfter": [
+   20,
+   20,
+   0
+  ],
+  "summary": "Nothing needed or could be fixed safely. Still to check: 4 open edges: 1 opening is too large or too bent to close safely (it may be meant to be open, or the model is a single sheet with no inside); only 0.00 mm thick at most in one direction: thinner than a 0.4 mm nozzle can print well (0.8 mm). Not physically printed yet."
+ },
+ {
+  "id": "missing-side",
+  "defect": "a cube with a whole side missing (an open box: a hole or a real opening?)",
+  "expect": "report",
+  "status": "partial",
+  "exportAllowed": true,
+  "printable": false,
+  "fixed": [],
+  "undone": [],
+  "unresolved": [
+   "4 open edges: 1 opening is too large or too bent to close safely (it may be meant to be open, or the model is a single sheet with no inside)"
+  ],
+  "before": {
+   "tris": 10,
+   "verts": 8,
+   "badIndex": 0,
+   "nonFinite": 0,
+   "degenerate": 0,
+   "collapsed": 0,
+   "duplicateFaces": 0,
+   "flipped": 0,
+   "openEdges": 4,
+   "nonManifoldEdges": 0,
+   "components": 1,
+   "ok": false
+  },
+  "after": {
+   "tris": 10,
+   "verts": 8,
+   "badIndex": 0,
+   "nonFinite": 0,
+   "degenerate": 0,
+   "collapsed": 0,
+   "duplicateFaces": 0,
+   "flipped": 0,
+   "openEdges": 4,
+   "nonManifoldEdges": 0,
+   "components": 1,
+   "ok": false
+  },
+  "sizeBefore": [
+   20,
+   20,
+   20
+  ],
+  "sizeAfter": [
+   20,
+   20,
+   20
+  ],
+  "summary": "Nothing needed or could be fixed safely. Still to check: 4 open edges: 1 opening is too large or too bent to close safely (it may be meant to be open, or the model is a single sheet with no inside). Not physically printed yet."
+ },
+ {
+  "id": "non-manifold-edge",
+  "defect": "an extra fin triangle on one edge (three faces share it)",
+  "expect": "report",
+  "status": "partial",
+  "exportAllowed": true,
+  "printable": false,
+  "fixed": [],
+  "undone": [],
+  "unresolved": [
+   "2 open edges",
+   "1 edges shared by more than two triangles. NEXORA cannot tell which triangles are wanted, so it changed none of them (fix in the source program, or separate the touching parts)",
+   "1 edges with triangles facing different ways"
+  ],
+  "before": {
+   "tris": 13,
+   "verts": 9,
+   "badIndex": 0,
+   "nonFinite": 0,
+   "degenerate": 0,
+   "collapsed": 0,
+   "duplicateFaces": 0,
+   "flipped": 1,
+   "openEdges": 2,
+   "nonManifoldEdges": 1,
+   "components": 1,
+   "ok": false
+  },
+  "after": {
+   "tris": 13,
+   "verts": 9,
+   "badIndex": 0,
+   "nonFinite": 0,
+   "degenerate": 0,
+   "collapsed": 0,
+   "duplicateFaces": 0,
+   "flipped": 1,
+   "openEdges": 2,
+   "nonManifoldEdges": 1,
+   "components": 1,
+   "ok": false
+  },
+  "sizeBefore": [
+   20,
+   35,
+   20
+  ],
+  "sizeAfter": [
+   20,
+   35,
+   20
+  ],
+  "summary": "Nothing needed or could be fixed safely. Still to check: 2 open edges; 1 edges shared by more than two triangles. NEXORA cannot tell which triangles are wanted, so it changed none of them (fix in the source program, or separate the touching parts); 1 edges with triangles facing different ways. Not physically printed yet."
+ },
+ {
+  "id": "two-cubes-touching-edge",
+  "defect": "two closed cubes that touch along one edge (both shells are valid)",
+  "expect": "report",
+  "status": "partial",
+  "exportAllowed": true,
+  "printable": true,
+  "fixed": [],
+  "undone": [
+   "join repeated corners: it made the mesh worse"
+  ],
+  "unresolved": [
+   "2 separate pieces"
+  ],
+  "before": {
+   "tris": 24,
+   "verts": 16,
+   "badIndex": 0,
+   "nonFinite": 0,
+   "degenerate": 0,
+   "collapsed": 0,
+   "duplicateFaces": 0,
+   "flipped": 0,
+   "openEdges": 0,
+   "nonManifoldEdges": 0,
+   "components": 2,
+   "ok": true
+  },
+  "after": {
+   "tris": 24,
+   "verts": 16,
+   "badIndex": 0,
+   "nonFinite": 0,
+   "degenerate": 0,
+   "collapsed": 0,
+   "duplicateFaces": 0,
+   "flipped": 0,
+   "openEdges": 0,
+   "nonManifoldEdges": 0,
+   "components": 2,
+   "ok": true
+  },
+  "sizeBefore": [
+   40,
+   40,
+   20
+  ],
+  "sizeAfter": [
+   40,
+   40,
+   20
+  ],
+  "summary": "Nothing needed or could be fixed safely. Still to check: 2 separate pieces. Not physically printed yet."
+ },
+ {
+  "id": "disconnected-shells",
+  "defect": "two separate closed cubes",
+  "expect": "report",
+  "status": "partial",
+  "exportAllowed": true,
+  "printable": true,
+  "fixed": [],
+  "undone": [],
+  "unresolved": [
+   "2 separate pieces"
+  ],
+  "before": {
+   "tris": 24,
+   "verts": 16,
+   "badIndex": 0,
+   "nonFinite": 0,
+   "degenerate": 0,
+   "collapsed": 0,
+   "duplicateFaces": 0,
+   "flipped": 0,
+   "openEdges": 0,
+   "nonManifoldEdges": 0,
+   "components": 2,
+   "ok": true
+  },
+  "after": {
+   "tris": 24,
+   "verts": 16,
+   "badIndex": 0,
+   "nonFinite": 0,
+   "degenerate": 0,
+   "collapsed": 0,
+   "duplicateFaces": 0,
+   "flipped": 0,
+   "openEdges": 0,
+   "nonManifoldEdges": 0,
+   "components": 2,
+   "ok": true
+  },
+  "sizeBefore": [
+   60,
+   20,
+   20
+  ],
+  "sizeAfter": [
+   60,
+   20,
+   20
+  ],
+  "summary": "Nothing needed or could be fixed safely. Still to check: 2 separate pieces. Not physically printed yet."
+ },
+ {
+  "id": "tiny-crumb",
+  "defect": "a closed cube plus a 0.05 mm loose crumb",
+  "expect": "report",
+  "status": "partial",
+  "exportAllowed": true,
+  "printable": true,
+  "fixed": [],
+  "undone": [],
+  "unresolved": [
+   "2 separate pieces (1 of them tiny loose crumbs under 0.69 mm)"
+  ],
+  "before": {
+   "tris": 24,
+   "verts": 16,
+   "badIndex": 0,
+   "nonFinite": 0,
+   "degenerate": 0,
+   "collapsed": 0,
+   "duplicateFaces": 0,
+   "flipped": 0,
+   "openEdges": 0,
+   "nonManifoldEdges": 0,
+   "components": 2,
+   "ok": true
+  },
+  "after": {
+   "tris": 24,
+   "verts": 16,
+   "badIndex": 0,
+   "nonFinite": 0,
+   "degenerate": 0,
+   "collapsed": 0,
+   "duplicateFaces": 0,
+   "flipped": 0,
+   "openEdges": 0,
+   "nonManifoldEdges": 0,
+   "components": 2,
+   "ok": true
+  },
+  "sizeBefore": [
+   20,
+   20,
+   25.049999237060547
+  ],
+  "sizeAfter": [
+   20,
+   20,
+   25.049999237060547
+  ],
+  "summary": "Nothing needed or could be fixed safely. Still to check: 2 separate pieces (1 of them tiny loose crumbs under 0.69 mm). Not physically printed yet."
+ },
+ {
+  "id": "nan",
+  "defect": "one corner is NaN",
+  "expect": "block",
+  "status": "blocked",
+  "exportAllowed": false,
+  "printable": false,
+  "fixed": [],
+  "undone": [],
+  "unresolved": [
+   "1 corner coordinates are not real numbers (NaN or infinite). Their correct position cannot be known, so NEXORA will not guess."
+  ],
+  "before": {
+   "tris": 12,
+   "verts": 8,
+   "badIndex": 0,
+   "nonFinite": 1,
+   "degenerate": 4,
+   "collapsed": 0,
+   "duplicateFaces": 0,
+   "flipped": 0,
+   "openEdges": 0,
+   "nonManifoldEdges": 0,
+   "components": 1,
+   "ok": false
+  },
+  "after": {
+   "tris": 12,
+   "verts": 8,
+   "badIndex": 0,
+   "nonFinite": 1,
+   "degenerate": 4,
+   "collapsed": 0,
+   "duplicateFaces": 0,
+   "flipped": 0,
+   "openEdges": 0,
+   "nonManifoldEdges": 0,
+   "components": 1,
+   "ok": false
+  },
+  "summary": "Not repaired and not exportable: 1 corner coordinates are not real numbers (NaN or infinite). Their correct position cannot be known, so NEXORA will not guess."
+ },
+ {
+  "id": "infinite",
+  "defect": "one corner is Infinity",
+  "expect": "block",
+  "status": "blocked",
+  "exportAllowed": false,
+  "printable": false,
+  "fixed": [],
+  "undone": [],
+  "unresolved": [
+   "1 corner coordinates are not real numbers (NaN or infinite). Their correct position cannot be known, so NEXORA will not guess."
+  ],
+  "before": {
+   "tris": 12,
+   "verts": 8,
+   "badIndex": 0,
+   "nonFinite": 1,
+   "degenerate": 4,
+   "collapsed": 0,
+   "duplicateFaces": 0,
+   "flipped": 0,
+   "openEdges": 0,
+   "nonManifoldEdges": 0,
+   "components": 1,
+   "ok": false
+  },
+  "after": {
+   "tris": 12,
+   "verts": 8,
+   "badIndex": 0,
+   "nonFinite": 1,
+   "degenerate": 4,
+   "collapsed": 0,
+   "duplicateFaces": 0,
+   "flipped": 0,
+   "openEdges": 0,
+   "nonManifoldEdges": 0,
+   "components": 1,
+   "ok": false
+  },
+  "summary": "Not repaired and not exportable: 1 corner coordinates are not real numbers (NaN or infinite). Their correct position cannot be known, so NEXORA will not guess."
+ },
+ {
+  "id": "bad-index",
+  "defect": "a triangle points to a corner that does not exist",
+  "expect": "block",
+  "status": "blocked",
+  "exportAllowed": false,
+  "printable": false,
+  "fixed": [],
+  "undone": [],
+  "unresolved": [
+   "1 triangles point to corners that do not exist. The file is damaged; NEXORA will not guess what was meant."
+  ],
+  "before": {
+   "tris": 13,
+   "verts": 8,
+   "badIndex": 1,
+   "nonFinite": 0,
+   "degenerate": 0,
+   "collapsed": 0,
+   "duplicateFaces": 0,
+   "flipped": 0,
+   "openEdges": 0,
+   "nonManifoldEdges": 0,
+   "components": 1,
+   "ok": false
+  },
+  "after": {
+   "tris": 13,
+   "verts": 8,
+   "badIndex": 1,
+   "nonFinite": 0,
+   "degenerate": 0,
+   "collapsed": 0,
+   "duplicateFaces": 0,
+   "flipped": 0,
+   "openEdges": 0,
+   "nonManifoldEdges": 0,
+   "components": 1,
+   "ok": false
+  },
+  "summary": "Not repaired and not exportable: 1 triangles point to corners that do not exist. The file is damaged; NEXORA will not guess what was meant."
+ },
+ {
+  "id": "empty",
+  "defect": "no triangles",
+  "expect": "block",
+  "status": "blocked",
+  "exportAllowed": false,
+  "printable": false,
+  "fixed": [],
+  "undone": [],
+  "unresolved": [
+   "The model has no triangles."
+  ],
+  "before": {
+   "tris": 0,
+   "verts": 0,
+   "badIndex": 0,
+   "nonFinite": 0,
+   "degenerate": 0,
+   "collapsed": 0,
+   "duplicateFaces": 0,
+   "flipped": 0,
+   "openEdges": 0,
+   "nonManifoldEdges": 0,
+   "components": 0,
+   "ok": false
+  },
+  "after": {
+   "tris": 0,
+   "verts": 0,
+   "badIndex": 0,
+   "nonFinite": 0,
+   "degenerate": 0,
+   "collapsed": 0,
+   "duplicateFaces": 0,
+   "flipped": 0,
+   "openEdges": 0,
+   "nonManifoldEdges": 0,
+   "components": 0,
+   "ok": false
+  },
+  "summary": "Not repaired and not exportable: The model has no triangles."
+ },
+ {
+  "id": "all-flat",
+  "defect": "every triangle is flat",
+  "expect": "block",
+  "status": "blocked",
+  "exportAllowed": false,
+  "printable": false,
+  "fixed": [],
+  "undone": [],
+  "unresolved": [
+   "Every triangle is flat (zero area), so there is nothing to print."
+  ],
+  "before": {
+   "tris": 1,
+   "verts": 3,
+   "badIndex": 0,
+   "nonFinite": 0,
+   "degenerate": 1,
+   "collapsed": 0,
+   "duplicateFaces": 0,
+   "flipped": 0,
+   "openEdges": 3,
+   "nonManifoldEdges": 0,
+   "components": 1,
+   "ok": false
+  },
+  "after": {
+   "tris": 1,
+   "verts": 3,
+   "badIndex": 0,
+   "nonFinite": 0,
+   "degenerate": 1,
+   "collapsed": 0,
+   "duplicateFaces": 0,
+   "flipped": 0,
+   "openEdges": 3,
+   "nonManifoldEdges": 0,
+   "components": 1,
+   "ok": false
+  },
+  "summary": "Not repaired and not exportable: Every triangle is flat (zero area), so there is nothing to print."
+ },
+ {
+  "id": "huge",
+  "defect": "a 20 m cube (probably metres or a 1000x scale mistake)",
+  "expect": "report",
+  "status": "partial",
+  "exportAllowed": true,
+  "printable": true,
+  "fixed": [],
+  "undone": [],
+  "unresolved": [
+   "20000 mm across: bigger than any normal print bed. The file may be in another unit (for example metres or inches); NEXORA does not rescale it by itself"
+  ],
+  "before": {
+   "tris": 12,
+   "verts": 8,
+   "badIndex": 0,
+   "nonFinite": 0,
+   "degenerate": 0,
+   "collapsed": 0,
+   "duplicateFaces": 0,
+   "flipped": 0,
+   "openEdges": 0,
+   "nonManifoldEdges": 0,
+   "components": 1,
+   "ok": true
+  },
+  "after": {
+   "tris": 12,
+   "verts": 8,
+   "badIndex": 0,
+   "nonFinite": 0,
+   "degenerate": 0,
+   "collapsed": 0,
+   "duplicateFaces": 0,
+   "flipped": 0,
+   "openEdges": 0,
+   "nonManifoldEdges": 0,
+   "components": 1,
+   "ok": true
+  },
+  "sizeBefore": [
+   20000,
+   20000,
+   20000
+  ],
+  "sizeAfter": [
+   20000,
+   20000,
+   20000
+  ],
+  "summary": "Nothing needed or could be fixed safely. Still to check: 20000 mm across: bigger than any normal print bed. The file may be in another unit (for example metres or inches); NEXORA does not rescale it by itself. Not physically printed yet."
+ },
+ {
+  "id": "microscopic",
+  "defect": "a 0.02 mm cube (probably metres read as millimetres)",
+  "expect": "report",
+  "status": "partial",
+  "exportAllowed": true,
+  "printable": true,
+  "fixed": [],
+  "undone": [],
+  "unresolved": [
+   "only 0.020 mm across: too small to print. The file may be in another unit; NEXORA does not rescale it by itself"
+  ],
+  "before": {
+   "tris": 12,
+   "verts": 8,
+   "badIndex": 0,
+   "nonFinite": 0,
+   "degenerate": 0,
+   "collapsed": 0,
+   "duplicateFaces": 0,
+   "flipped": 0,
+   "openEdges": 0,
+   "nonManifoldEdges": 0,
+   "components": 1,
+   "ok": true
+  },
+  "after": {
+   "tris": 12,
+   "verts": 8,
+   "badIndex": 0,
+   "nonFinite": 0,
+   "degenerate": 0,
+   "collapsed": 0,
+   "duplicateFaces": 0,
+   "flipped": 0,
+   "openEdges": 0,
+   "nonManifoldEdges": 0,
+   "components": 1,
+   "ok": true
+  },
+  "sizeBefore": [
+   0.019999999552965164,
+   0.019999999552965164,
+   0.019999999552965164
+  ],
+  "sizeAfter": [
+   0.019999999552965164,
+   0.019999999552965164,
+   0.019999999552965164
+  ],
+  "summary": "Nothing needed or could be fixed safely. Still to check: only 0.020 mm across: too small to print. The file may be in another unit; NEXORA does not rescale it by itself. Not physically printed yet."
+ },
+ {
+  "id": "thin-wall",
+  "defect": "a closed plate only 0.3 mm thick",
+  "expect": "report",
+  "status": "partial",
+  "exportAllowed": true,
+  "printable": true,
+  "fixed": [],
+  "undone": [],
+  "unresolved": [
+   "only 0.30 mm thick at most in one direction: thinner than a 0.4 mm nozzle can print well (0.8 mm)"
+  ],
+  "before": {
+   "tris": 12,
+   "verts": 8,
+   "badIndex": 0,
+   "nonFinite": 0,
+   "degenerate": 0,
+   "collapsed": 0,
+   "duplicateFaces": 0,
+   "flipped": 0,
+   "openEdges": 0,
+   "nonManifoldEdges": 0,
+   "components": 1,
+   "ok": true
+  },
+  "after": {
+   "tris": 12,
+   "verts": 8,
+   "badIndex": 0,
+   "nonFinite": 0,
+   "degenerate": 0,
+   "collapsed": 0,
+   "duplicateFaces": 0,
+   "flipped": 0,
+   "openEdges": 0,
+   "nonManifoldEdges": 0,
+   "components": 1,
+   "ok": true
+  },
+  "sizeBefore": [
+   20,
+   20,
+   0.30000001192092896
+  ],
+  "sizeAfter": [
+   20,
+   20,
+   0.30000001192092896
+  ],
+  "summary": "Nothing needed or could be fixed safely. Still to check: only 0.30 mm thick at most in one direction: thinner than a 0.4 mm nozzle can print well (0.8 mm). Not physically printed yet."
+ }
+]

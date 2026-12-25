@@ -524,7 +524,8 @@ function assertExportable(mesh) {
   const r = meshCheck(mesh);
   if (!r.tris) throw new Error('There is nothing to export: the model has no triangles.');
   if (r.badIndex || r.nonFinite) throw new Error('The model has broken geometry (' + (r.badIndex ? r.badIndex + ' bad triangles' : r.nonFinite + ' invalid numbers') + '), so the file was not made. Try Repair first.');
-  if (r.collapsed === r.tris) throw new Error('Every triangle of the model is flat, so there is nothing to print.');
+  // v17k.5: "flat" now also means zero area (three corners on one line), not only a corner used twice
+  if (r.collapsed === r.tris || r.degenerate === r.tris) throw new Error('Every triangle of the model is flat, so there is nothing to print.');
   return r;
 }
 // v17k.1: a sliver triangle (three corners on one line, area about 0) is removed without opening the mesh: its middle

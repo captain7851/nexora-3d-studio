@@ -1,0 +1,975 @@
+[
+ {
+  "id": "clean",
+  "expect": "unchanged",
+  "before": {
+   "tris": 12,
+   "open": 0,
+   "nonManifold": 0,
+   "flipped": 0,
+   "degenerate": 0,
+   "dup": 0,
+   "shells": 1,
+   "nonFinite": 0,
+   "badIndex": 0,
+   "ok": true
+  },
+  "oldRepair": {
+   "notes": [
+    "Nothing needed fixing"
+   ],
+   "after": {
+    "tris": 12,
+    "open": 0,
+    "nonManifold": 0,
+    "flipped": 0,
+    "degenerate": 0,
+    "dup": 0,
+    "shells": 1,
+    "nonFinite": 0,
+    "badIndex": 0,
+    "ok": true
+   },
+   "boxBefore": [
+    20,
+    20,
+    20
+   ],
+   "boxAfter": [
+    20,
+    20,
+    20
+   ]
+  },
+  "exportBeforeRepair": "allowed"
+ },
+ {
+  "id": "duplicate-vertices",
+  "expect": "repair",
+  "before": {
+   "tris": 12,
+   "open": 36,
+   "nonManifold": 0,
+   "flipped": 0,
+   "degenerate": 0,
+   "dup": 0,
+   "shells": 12,
+   "nonFinite": 0,
+   "badIndex": 0,
+   "ok": false
+  },
+  "oldRepair": {
+   "notes": [
+    "Joined 28 loose corners"
+   ],
+   "after": {
+    "tris": 12,
+    "open": 0,
+    "nonManifold": 0,
+    "flipped": 0,
+    "degenerate": 0,
+    "dup": 0,
+    "shells": 1,
+    "nonFinite": 0,
+    "badIndex": 0,
+    "ok": true
+   },
+   "boxBefore": [
+    20,
+    20,
+    20
+   ],
+   "boxAfter": [
+    20,
+    20,
+    20
+   ]
+  },
+  "exportBeforeRepair": "allowed with warning"
+ },
+ {
+  "id": "degenerate-collapsed",
+  "expect": "repair",
+  "before": {
+   "tris": 14,
+   "open": 0,
+   "nonManifold": 0,
+   "flipped": 0,
+   "degenerate": 2,
+   "dup": 0,
+   "shells": 1,
+   "nonFinite": 0,
+   "badIndex": 0,
+   "ok": false
+  },
+  "oldRepair": {
+   "notes": [
+    "Removed 2 zero-size triangles"
+   ],
+   "after": {
+    "tris": 12,
+    "open": 0,
+    "nonManifold": 0,
+    "flipped": 0,
+    "degenerate": 0,
+    "dup": 0,
+    "shells": 1,
+    "nonFinite": 0,
+    "badIndex": 0,
+    "ok": true
+   },
+   "boxBefore": [
+    20,
+    20,
+    20
+   ],
+   "boxAfter": [
+    20,
+    20,
+    20
+   ]
+  },
+  "exportBeforeRepair": "allowed"
+ },
+ {
+  "id": "zero-area-sliver",
+  "expect": "repair",
+  "before": {
+   "tris": 14,
+   "open": 0,
+   "nonManifold": 0,
+   "flipped": 0,
+   "degenerate": 1,
+   "dup": 0,
+   "shells": 1,
+   "nonFinite": 0,
+   "badIndex": 0,
+   "ok": false
+  },
+  "oldRepair": {
+   "notes": [
+    "Removed 1 zero-size triangles",
+    "Closed 1 hole"
+   ],
+   "after": {
+    "tris": 14,
+    "open": 0,
+    "nonManifold": 0,
+    "flipped": 0,
+    "degenerate": 1,
+    "dup": 0,
+    "shells": 1,
+    "nonFinite": 0,
+    "badIndex": 0,
+    "ok": false
+   },
+   "boxBefore": [
+    20,
+    20,
+    20
+   ],
+   "boxAfter": [
+    20,
+    20,
+    20
+   ]
+  },
+  "exportBeforeRepair": "allowed with warning"
+ },
+ {
+  "id": "duplicate-faces",
+  "expect": "repair",
+  "before": {
+   "tris": 13,
+   "open": 0,
+   "nonManifold": 3,
+   "flipped": 3,
+   "degenerate": 0,
+   "dup": 1,
+   "shells": 1,
+   "nonFinite": 0,
+   "badIndex": 0,
+   "ok": false
+  },
+  "oldRepair": {
+   "notes": [
+    "Removed 1 doubled triangles"
+   ],
+   "after": {
+    "tris": 12,
+    "open": 0,
+    "nonManifold": 0,
+    "flipped": 0,
+    "degenerate": 0,
+    "dup": 0,
+    "shells": 1,
+    "nonFinite": 0,
+    "badIndex": 0,
+    "ok": true
+   },
+   "boxBefore": [
+    20,
+    20,
+    20
+   ],
+   "boxAfter": [
+    20,
+    20,
+    20
+   ]
+  },
+  "exportBeforeRepair": "allowed with warning"
+ },
+ {
+  "id": "inverted-normals",
+  "expect": "repair",
+  "before": {
+   "tris": 12,
+   "open": 0,
+   "nonManifold": 0,
+   "flipped": 0,
+   "degenerate": 0,
+   "dup": 0,
+   "shells": 1,
+   "nonFinite": 0,
+   "badIndex": 0,
+   "ok": true
+  },
+  "oldRepair": {
+   "notes": [
+    "Turned 12 triangles the right way out"
+   ],
+   "after": {
+    "tris": 12,
+    "open": 0,
+    "nonManifold": 0,
+    "flipped": 0,
+    "degenerate": 0,
+    "dup": 0,
+    "shells": 1,
+    "nonFinite": 0,
+    "badIndex": 0,
+    "ok": true
+   },
+   "boxBefore": [
+    20,
+    20,
+    20
+   ],
+   "boxAfter": [
+    20,
+    20,
+    20
+   ]
+  },
+  "exportBeforeRepair": "allowed"
+ },
+ {
+  "id": "mixed-winding",
+  "expect": "repair",
+  "before": {
+   "tris": 12,
+   "open": 0,
+   "nonManifold": 0,
+   "flipped": 7,
+   "degenerate": 0,
+   "dup": 0,
+   "shells": 1,
+   "nonFinite": 0,
+   "badIndex": 0,
+   "ok": false
+  },
+  "oldRepair": {
+   "notes": [
+    "Turned 21 triangles the right way out"
+   ],
+   "after": {
+    "tris": 12,
+    "open": 0,
+    "nonManifold": 0,
+    "flipped": 0,
+    "degenerate": 0,
+    "dup": 0,
+    "shells": 1,
+    "nonFinite": 0,
+    "badIndex": 0,
+    "ok": true
+   },
+   "boxBefore": [
+    20,
+    20,
+    20
+   ],
+   "boxAfter": [
+    20,
+    20,
+    20
+   ]
+  },
+  "exportBeforeRepair": "allowed with warning"
+ },
+ {
+  "id": "small-hole",
+  "expect": "repair",
+  "before": {
+   "tris": 190,
+   "open": 4,
+   "nonManifold": 0,
+   "flipped": 0,
+   "degenerate": 0,
+   "dup": 0,
+   "shells": 1,
+   "nonFinite": 0,
+   "badIndex": 0,
+   "ok": false
+  },
+  "oldRepair": {
+   "notes": [
+    "Closed 1 hole"
+   ],
+   "after": {
+    "tris": 194,
+    "open": 0,
+    "nonManifold": 0,
+    "flipped": 0,
+    "degenerate": 0,
+    "dup": 0,
+    "shells": 1,
+    "nonFinite": 0,
+    "badIndex": 0,
+    "ok": true
+   },
+   "boxBefore": [
+    20,
+    20,
+    20
+   ],
+   "boxAfter": [
+    20,
+    20,
+    20
+   ]
+  },
+  "exportBeforeRepair": "allowed with warning"
+ },
+ {
+  "id": "open-sheet",
+  "expect": "report",
+  "before": {
+   "tris": 2,
+   "open": 4,
+   "nonManifold": 0,
+   "flipped": 0,
+   "degenerate": 0,
+   "dup": 0,
+   "shells": 1,
+   "nonFinite": 0,
+   "badIndex": 0,
+   "ok": false
+  },
+  "oldRepair": {
+   "notes": [
+    "Closed 1 hole"
+   ],
+   "after": {
+    "tris": 6,
+    "open": 0,
+    "nonManifold": 0,
+    "flipped": 0,
+    "degenerate": 0,
+    "dup": 0,
+    "shells": 1,
+    "nonFinite": 0,
+    "badIndex": 0,
+    "ok": true
+   },
+   "boxBefore": [
+    20,
+    20,
+    0
+   ],
+   "boxAfter": [
+    20,
+    20,
+    0
+   ]
+  },
+  "exportBeforeRepair": "allowed with warning"
+ },
+ {
+  "id": "missing-side",
+  "expect": "report",
+  "before": {
+   "tris": 10,
+   "open": 4,
+   "nonManifold": 0,
+   "flipped": 0,
+   "degenerate": 0,
+   "dup": 0,
+   "shells": 1,
+   "nonFinite": 0,
+   "badIndex": 0,
+   "ok": false
+  },
+  "oldRepair": {
+   "notes": [
+    "Closed 1 hole"
+   ],
+   "after": {
+    "tris": 14,
+    "open": 0,
+    "nonManifold": 0,
+    "flipped": 0,
+    "degenerate": 0,
+    "dup": 0,
+    "shells": 1,
+    "nonFinite": 0,
+    "badIndex": 0,
+    "ok": true
+   },
+   "boxBefore": [
+    20,
+    20,
+    20
+   ],
+   "boxAfter": [
+    20,
+    20,
+    20
+   ]
+  },
+  "exportBeforeRepair": "allowed with warning"
+ },
+ {
+  "id": "non-manifold-edge",
+  "expect": "report",
+  "before": {
+   "tris": 13,
+   "open": 2,
+   "nonManifold": 1,
+   "flipped": 1,
+   "degenerate": 0,
+   "dup": 0,
+   "shells": 1,
+   "nonFinite": 0,
+   "badIndex": 0,
+   "ok": false
+  },
+  "oldRepair": {
+   "notes": [
+    "Removed 1 triangles that made an edge shared by more than two faces"
+   ],
+   "after": {
+    "tris": 12,
+    "open": 0,
+    "nonManifold": 0,
+    "flipped": 0,
+    "degenerate": 0,
+    "dup": 0,
+    "shells": 1,
+    "nonFinite": 0,
+    "badIndex": 0,
+    "ok": true
+   },
+   "boxBefore": [
+    20,
+    35,
+    20
+   ],
+   "boxAfter": [
+    20,
+    20,
+    20
+   ]
+  },
+  "exportBeforeRepair": "allowed with warning"
+ },
+ {
+  "id": "two-cubes-touching-edge",
+  "expect": "report",
+  "before": {
+   "tris": 24,
+   "open": 0,
+   "nonManifold": 0,
+   "flipped": 0,
+   "degenerate": 0,
+   "dup": 0,
+   "shells": 2,
+   "nonFinite": 0,
+   "badIndex": 0,
+   "ok": true
+  },
+  "oldRepair": {
+   "notes": [
+    "Joined 2 loose corners",
+    "Removed 2 triangles that made an edge shared by more than two faces",
+    "Closed 1 hole"
+   ],
+   "after": {
+    "tris": 26,
+    "open": 0,
+    "nonManifold": 0,
+    "flipped": 0,
+    "degenerate": 0,
+    "dup": 0,
+    "shells": 1,
+    "nonFinite": 0,
+    "badIndex": 0,
+    "ok": true
+   },
+   "boxBefore": [
+    40,
+    40,
+    20
+   ],
+   "boxAfter": [
+    40,
+    40,
+    20
+   ]
+  },
+  "exportBeforeRepair": "allowed"
+ },
+ {
+  "id": "disconnected-shells",
+  "expect": "report",
+  "before": {
+   "tris": 24,
+   "open": 0,
+   "nonManifold": 0,
+   "flipped": 0,
+   "degenerate": 0,
+   "dup": 0,
+   "shells": 2,
+   "nonFinite": 0,
+   "badIndex": 0,
+   "ok": true
+  },
+  "oldRepair": {
+   "notes": [
+    "Nothing needed fixing"
+   ],
+   "after": {
+    "tris": 24,
+    "open": 0,
+    "nonManifold": 0,
+    "flipped": 0,
+    "degenerate": 0,
+    "dup": 0,
+    "shells": 2,
+    "nonFinite": 0,
+    "badIndex": 0,
+    "ok": true
+   },
+   "boxBefore": [
+    60,
+    20,
+    20
+   ],
+   "boxAfter": [
+    60,
+    20,
+    20
+   ]
+  },
+  "exportBeforeRepair": "allowed"
+ },
+ {
+  "id": "tiny-crumb",
+  "expect": "report",
+  "before": {
+   "tris": 24,
+   "open": 0,
+   "nonManifold": 0,
+   "flipped": 0,
+   "degenerate": 0,
+   "dup": 0,
+   "shells": 2,
+   "nonFinite": 0,
+   "badIndex": 0,
+   "ok": true
+  },
+  "oldRepair": {
+   "notes": [
+    "Nothing needed fixing"
+   ],
+   "after": {
+    "tris": 24,
+    "open": 0,
+    "nonManifold": 0,
+    "flipped": 0,
+    "degenerate": 0,
+    "dup": 0,
+    "shells": 2,
+    "nonFinite": 0,
+    "badIndex": 0,
+    "ok": true
+   },
+   "boxBefore": [
+    20,
+    20,
+    25.05
+   ],
+   "boxAfter": [
+    20,
+    20,
+    25.05
+   ]
+  },
+  "exportBeforeRepair": "allowed"
+ },
+ {
+  "id": "nan",
+  "expect": "block",
+  "before": {
+   "tris": 12,
+   "open": 0,
+   "nonManifold": 0,
+   "flipped": 0,
+   "degenerate": 4,
+   "dup": 0,
+   "shells": 1,
+   "nonFinite": 1,
+   "badIndex": 0,
+   "ok": false
+  },
+  "oldRepair": {
+   "notes": [
+    "Removed 4 zero-size triangles",
+    "Closed 1 hole"
+   ],
+   "after": {
+    "tris": 12,
+    "open": 0,
+    "nonManifold": 0,
+    "flipped": 0,
+    "degenerate": 0,
+    "dup": 0,
+    "shells": 1,
+    "nonFinite": 0,
+    "badIndex": 0,
+    "ok": true
+   },
+   "boxBefore": [
+    20,
+    20,
+    20
+   ],
+   "boxAfter": [
+    20,
+    20,
+    20
+   ]
+  },
+  "exportBeforeRepair": "blocked: The model has broken geometry (1 invalid numbers), so the file was not made. Try"
+ },
+ {
+  "id": "infinite",
+  "expect": "block",
+  "before": {
+   "tris": 12,
+   "open": 0,
+   "nonManifold": 0,
+   "flipped": 0,
+   "degenerate": 4,
+   "dup": 0,
+   "shells": 1,
+   "nonFinite": 1,
+   "badIndex": 0,
+   "ok": false
+  },
+  "oldRepair": {
+   "notes": [
+    "Removed 4 zero-size triangles",
+    "Closed 1 hole"
+   ],
+   "after": {
+    "tris": 14,
+    "open": 0,
+    "nonManifold": 0,
+    "flipped": 0,
+    "degenerate": 6,
+    "dup": 0,
+    "shells": 1,
+    "nonFinite": 2,
+    "badIndex": 0,
+    "ok": false
+   },
+   "boxBefore": [
+    20,
+    20,
+    20
+   ],
+   "boxAfter": [
+    20,
+    20,
+    20
+   ]
+  },
+  "exportBeforeRepair": "blocked: The model has broken geometry (1 invalid numbers), so the file was not made. Try"
+ },
+ {
+  "id": "bad-index",
+  "expect": "block",
+  "before": {
+   "tris": 13,
+   "open": 0,
+   "nonManifold": 0,
+   "flipped": 0,
+   "degenerate": 0,
+   "dup": 0,
+   "shells": 1,
+   "nonFinite": 0,
+   "badIndex": 1,
+   "ok": false
+  },
+  "oldRepair": {
+   "notes": [
+    "Removed 1 zero-size triangles"
+   ],
+   "after": {
+    "tris": 12,
+    "open": 0,
+    "nonManifold": 0,
+    "flipped": 0,
+    "degenerate": 0,
+    "dup": 0,
+    "shells": 1,
+    "nonFinite": 0,
+    "badIndex": 0,
+    "ok": true
+   },
+   "boxBefore": [
+    20,
+    20,
+    20
+   ],
+   "boxAfter": [
+    20,
+    20,
+    20
+   ]
+  },
+  "exportBeforeRepair": "blocked: The model has broken geometry (1 bad triangles), so the file was not made. Try R"
+ },
+ {
+  "id": "empty",
+  "expect": "block",
+  "before": {
+   "tris": 0,
+   "open": 0,
+   "nonManifold": 0,
+   "flipped": 0,
+   "degenerate": 0,
+   "dup": 0,
+   "shells": 0,
+   "nonFinite": 0,
+   "badIndex": 0,
+   "ok": false
+  },
+  "oldRepair": {
+   "notes": [
+    "Nothing needed fixing"
+   ],
+   "after": {
+    "tris": 0,
+    "open": 0,
+    "nonManifold": 0,
+    "flipped": 0,
+    "degenerate": 0,
+    "dup": 0,
+    "shells": 0,
+    "nonFinite": 0,
+    "badIndex": 0,
+    "ok": false
+   },
+   "boxBefore": [
+    null,
+    null,
+    null
+   ],
+   "boxAfter": [
+    null,
+    null,
+    null
+   ]
+  },
+  "exportBeforeRepair": "blocked: There is nothing to export: the model has no triangles."
+ },
+ {
+  "id": "all-flat",
+  "expect": "block",
+  "before": {
+   "tris": 1,
+   "open": 3,
+   "nonManifold": 0,
+   "flipped": 0,
+   "degenerate": 1,
+   "dup": 0,
+   "shells": 1,
+   "nonFinite": 0,
+   "badIndex": 0,
+   "ok": false
+  },
+  "oldRepair": {
+   "notes": [
+    "Removed 1 zero-size triangles"
+   ],
+   "after": {
+    "tris": 0,
+    "open": 0,
+    "nonManifold": 0,
+    "flipped": 0,
+    "degenerate": 0,
+    "dup": 0,
+    "shells": 0,
+    "nonFinite": 0,
+    "badIndex": 0,
+    "ok": false
+   },
+   "boxBefore": [
+    2,
+    0,
+    0
+   ],
+   "boxAfter": [
+    null,
+    null,
+    null
+   ]
+  },
+  "exportBeforeRepair": "blocked: Every triangle of the model is flat, so there is nothing to print."
+ },
+ {
+  "id": "huge",
+  "expect": "report",
+  "before": {
+   "tris": 12,
+   "open": 0,
+   "nonManifold": 0,
+   "flipped": 0,
+   "degenerate": 0,
+   "dup": 0,
+   "shells": 1,
+   "nonFinite": 0,
+   "badIndex": 0,
+   "ok": true
+  },
+  "oldRepair": {
+   "notes": [
+    "Nothing needed fixing"
+   ],
+   "after": {
+    "tris": 12,
+    "open": 0,
+    "nonManifold": 0,
+    "flipped": 0,
+    "degenerate": 0,
+    "dup": 0,
+    "shells": 1,
+    "nonFinite": 0,
+    "badIndex": 0,
+    "ok": true
+   },
+   "boxBefore": [
+    20000,
+    20000,
+    20000
+   ],
+   "boxAfter": [
+    20000,
+    20000,
+    20000
+   ]
+  },
+  "exportBeforeRepair": "allowed"
+ },
+ {
+  "id": "microscopic",
+  "expect": "report",
+  "before": {
+   "tris": 12,
+   "open": 0,
+   "nonManifold": 0,
+   "flipped": 0,
+   "degenerate": 0,
+   "dup": 0,
+   "shells": 1,
+   "nonFinite": 0,
+   "badIndex": 0,
+   "ok": true
+  },
+  "oldRepair": {
+   "notes": [
+    "Nothing needed fixing"
+   ],
+   "after": {
+    "tris": 12,
+    "open": 0,
+    "nonManifold": 0,
+    "flipped": 0,
+    "degenerate": 0,
+    "dup": 0,
+    "shells": 1,
+    "nonFinite": 0,
+    "badIndex": 0,
+    "ok": true
+   },
+   "boxBefore": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "boxAfter": [
+    0.02,
+    0.02,
+    0.02
+   ]
+  },
+  "exportBeforeRepair": "allowed"
+ },
+ {
+  "id": "thin-wall",
+  "expect": "report",
+  "before": {
+   "tris": 12,
+   "open": 0,
+   "nonManifold": 0,
+   "flipped": 0,
+   "degenerate": 0,
+   "dup": 0,
+   "shells": 1,
+   "nonFinite": 0,
+   "badIndex": 0,
+   "ok": true
+  },
+  "oldRepair": {
+   "notes": [
+    "Nothing needed fixing"
+   ],
+   "after": {
+    "tris": 12,
+    "open": 0,
+    "nonManifold": 0,
+    "flipped": 0,
+    "degenerate": 0,
+    "dup": 0,
+    "shells": 1,
+    "nonFinite": 0,
+    "badIndex": 0,
+    "ok": true
+   },
+   "boxBefore": [
+    20,
+    20,
+    0.3
+   ],
+   "boxAfter": [
+    20,
+    20,
+    0.3
+   ]
+  },
+  "exportBeforeRepair": "allowed"
+ }
+]

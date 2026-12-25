@@ -5,6 +5,7 @@ import * as R from './nx-rig.js';
 import * as MT from './nx-mat.js';
 import * as core from './core.js';
 import * as M from './nx-mesh.js';
+import { safeRepair, repairSummary } from './nx-repair.js';
 import { installFastPick, refitBVH } from './nx-fast.js';
 import { PRESETS } from './presets.js';
 import Module from './manifold.js';
@@ -2295,10 +2296,10 @@ function maskFromB64(b64) { const u8 = arrayFromB64(b64, Uint8Array); const f = 
 function saveMaskNow(label) { const o = em && curObj(em.id); if (!o || !em.mask) return; change(label + ' (' + o.name + ')', () => { setMaskB64(o, em.mask); em.maskSrc = o.geo.mask; }, { keepPanels: true, light: true }); }
 function repairObject(o) {
   if (o.type !== 'mesh') { toast('Only meshes need repair; this shape is already solid.'); return null; }
-  const base = G.baseMesh(o, project); const r = M.repair(base);
-  change('Repair ' + o.name, () => writeBack(o, r.mesh));
-  const msg = r.notes.join('. ') + '. ' + (r.stats.watertight ? 'It is now a closed solid.' : `It still has ${r.stats.openEdges} open edges; very broken files may need fixing in the source program.`);
-  toast(o.name + ': ' + msg); return r;
+  // v17k.5: safe repair: fixes only what has one right answer, names the rest, never changes a blocked file
+  const base = G.baseMesh(o, project); const r = safeRepair(base);
+  if (r.mesh !== base) change('Repair ' + o.name, () => writeBack(o, r.mesh));
+  toast(o.name + ': ' + repairSummary(r)); return r;
 }
 
 // ---------- modes ----------
@@ -2417,7 +2418,7 @@ function editOp(name, a = {}) {
       case 'flip': needF(); res = M.flipFaces(m, faces); keepFaces = faces; break;
       case 'fill': { const r = M.fillHoles(m); if (!r.filled) throw new Error('There are no holes to fill.'); res = r.mesh; toast(`Filled ${r.filled} hole${r.filled > 1 ? 's' : ''}.`); break; }
       case 'smooth': needV(); res = M.smoothVerts(m, verts, 0.5, a.iter ?? 2); break;
-      case 'repair': { const r = M.repair(m); res = r.mesh; toast(r.notes.join('. ') + '.'); break; }
+      case 'repair': { const r = safeRepair(m); if (r.status === 'blocked') throw new Error(repairSummary(r)); res = r.mesh; toast(repairSummary(r)); break; } // v17k.5: safe repair
       case 'bevelEdges': {
         const ed = edgesForBevel(); if (!ed.length) throw new Error('Select some edges first (Edges mode, key 2), or faces to bevel their rim.');
         if (!(a.width > 0)) throw new Error('Set a bevel width above 0.');
@@ -2737,8 +2738,9 @@ function setTexture(ts, url) { change('Add picture texture', () => ts.forEach(t 
 function repairAllMeshes() {
   const list = project.objects.filter(o => o.type === 'mesh' && S.isVisible(project, o)); if (!list.length) { say('printMsg', 'There are no imported or edited meshes to repair. Shapes made here are always solid.', ''); return; }
   hist.push(project, 'Repair meshes'); const out = [];
-  for (const o of list) { const r = M.repair(G.baseMesh(o, project)); if (r.notes[0] !== 'Nothing needed fixing') writeBack(o, r.mesh); out.push(o.name + ': ' + r.notes.join(', ') + (r.stats.watertight ? ' (closed solid)' : ` (still ${r.stats.openEdges} open edges)`)); }
-  afterChange(); say('printMsg', out.join(' · '), 'ok');
+  let bad = false;
+  for (const o of list) { const base = G.baseMesh(o, project); const r = safeRepair(base); if (r.mesh !== base) writeBack(o, r.mesh); if (r.status !== 'repaired' && r.status !== 'unchanged') bad = true; out.push(o.name + ': ' + repairSummary(r)); }
+  afterChange(); say('printMsg', out.join(' · '), bad ? '' : 'ok');
 }
 
 // clicks in the view that belong to edit mode or curve points; returns true when handled
