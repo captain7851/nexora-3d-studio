@@ -36,6 +36,33 @@ drawn in the page.
 * The quota message no longer tells people to pay: it says when the free time refills and that SF3D needs only seconds.
 * The original GLB is kept unchanged (G1); the printable copy is made separately.
 
+## Real SF3D output through G1 and the printable steps (office PC browser, Intel HD 4600, no GPU)
+
+NEXORA's own modules (commit 5ffbd80, loaded from GitHub) ran in a plain page: SF3D generated a model from the Space's
+own example picture (`animal_character.png`) in **4.8 s**, then everything below ran in the buyer's browser.
+
+| Step | Result |
+|---|---|
+| Original GLB | 1,084,188 bytes, SHA-256 `0c7ca03f…2193`; 1 mesh, 24,984 triangles, colour + normal maps, 2 textures, UVs |
+| G1 asset store | kept, `getSourceBytes` returns byte-identical file (checksum checked) |
+| Printable copy | 24,984 triangles read with three.js, colours sampled from the 1024×1024 texture, 0 crumbs, resized to 73.1 × 100.0 × 58.5 mm, 6 colours |
+| Solid rebuild (Manifold WASM) | 12.7 s, 6 colour parts |
+| Mesh check, every part | 0 open edges, 0 non-manifold edges (closed solids) |
+| STL / 3MF | all 6 parts exported; STL read back with the same triangle count; 3MF written |
+
+Not done for this real output: PrusaSlicer (the file could not be moved off the office PC in this session) and a physical
+print. Printability is therefore "closed solids, exports verified", not "printed".
+
+## Cost estimate per month (SF3D ≈ 5 s of GPU, TripoSG ≈ 40–90 s; production numbers are estimates until G2-K)
+
+| Generations / month | Free path (each buyer's own free quota) | Production on Modal L4 ($0.80/h), SF3D | Production on Modal L4, TripoSG |
+|---|---|---|---|
+| 100 | $0 | ≈ $0.10–1.50 (inside the $30/month Starter credit) | ≈ $1–2 |
+| 1,000 | $0 | ≈ $1–15 (inside the credit) | ≈ $10–20 |
+| 10,000 | $0, but only if buyers are spread over many networks; one busy network runs out | ≈ $15–150 | ≈ $100–200 |
+
+Ranges include container start-up time, which can cost more than the model itself at low volume.
+
 ## Not done yet
 
 * TripoSG generation has not been seen to succeed yet (quota). Retry from a network with free quota or a free account.
