@@ -278,7 +278,7 @@ export async function imageTo3DAny(image, svc, engines, opt = {}) {
   const fails = [];
   for (const e of engines) {
     try { opt.onStep?.(e); const r = await imageTo3D(image, svc, { ...opt, engine: e }); if (!r.url) throw new Error('no model came back'); return { ...r, engine: e, fails }; }
-    catch (err) { fails.push(`${e}: ${err.message}`); if (err.status === 401 || err.status === 403) break; }
+    catch (err) { fails.push(`${e}: ${err.message}`); if (err.status === 401 || err.status === 403) break; if (/quota/i.test(err.message || '')) { fails.push('Stopped: the free GPU quota is shared by these services, so trying the next one would only use more of it.'); break; } }
   }
   const e = new Error('No AI 3D model worked. ' + fails.join(' | ')); e.fails = fails; throw e;
 }
