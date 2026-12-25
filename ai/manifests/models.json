@@ -1,0 +1,61 @@
+{
+  "_about": "Free AI 3D models NEXORA knows about, with what their own projects publish. 'status' is NEXORA's own state: candidate = researched only; provider-written = code exists but has not run on a real GPU; tested = ran on a real machine and the output passed NEXORA's checks. See docs/AI-MODEL-MATRIX.md for sources and details.",
+  "models": [
+    {
+      "id": "triposr",
+      "name": "TripoSR",
+      "repo": "https://github.com/VAST-AI-Research/TripoSR",
+      "weights": "stabilityai/TripoSR",
+      "code": "MIT",
+      "weightsLicence": "MIT",
+      "image": true,
+      "text": false,
+      "minVRAMGB": 6,
+      "cuda": true,
+      "status": "provider-written",
+      "provider": "ai/server/providers/triposr.py",
+      "note": "first candidate: smallest, MIT, image to 3D only"
+    },
+    {
+      "id": "trellis",
+      "name": "Microsoft TRELLIS",
+      "repo": "https://github.com/microsoft/TRELLIS",
+      "code": "MIT",
+      "weightsLicence": "MIT per README; project page says research use only (unclear for selling)",
+      "image": true,
+      "text": true,
+      "minVRAMGB": 16,
+      "cuda": true,
+      "os": "Linux tested",
+      "status": "candidate",
+      "note": "do not sell output until the licence conflict is settled"
+    },
+    {
+      "id": "hunyuan3d-2.1",
+      "name": "Tencent Hunyuan3D-2.1",
+      "repo": "https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1",
+      "code": "Tencent Hunyuan 3D 2.1 Community License",
+      "weightsLicence": "Tencent Hunyuan 3D 2.1 Community License",
+      "image": true,
+      "text": false,
+      "minVRAMGB": 10,
+      "minVRAMGBWithTexture": 29,
+      "cuda": true,
+      "status": "candidate",
+      "note": "licence excludes some territories; read it before selling anything made with it"
+    },
+    {
+      "id": "trellis2-4b",
+      "name": "Microsoft TRELLIS.2-4B",
+      "repo": "https://github.com/microsoft/TRELLIS.2",
+      "code": "MIT",
+      "weightsLicence": "MIT (model card)",
+      "image": true,
+      "text": false,
+      "minVRAMGB": 24,
+      "cuda": true,
+      "os": "Linux tested",
+      "status": "candidate"
+    }
+  ]
+}

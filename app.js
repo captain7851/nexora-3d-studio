@@ -24,6 +24,10 @@ import * as PT from './nx-particles.js';
 import * as PR from './nx-print.js';
 import { makeStore } from './nx-store.js';
 import { makeDesignRunner, solidFromResult, isPending } from './nx-sandbox.js';
+import { createJobManager } from './ai/jobs/job-manager.js';
+import { discoverLocalProviders } from './ai/providers/local-server.js';
+import { sameOriginService } from './ai/security/local-link.js';
+import * as AIV from './ai/validate-output.js';
 
 const THREE = window.THREE;
 const $ = id => document.getElementById(id);
@@ -940,6 +944,95 @@ function renderAIStudio() {
   if ($('aisSaveGLB')) $('aisSaveGLB').onclick = () => save((ais.last.name || 'ai-model').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40) + '-ai.glb', ais.last.bytes, 'aisMsg');
 }
 renderAIStudio();
+// ================= v17k.4: AI on this computer (optional local AI service, ai/server/app.py) =================
+// A separate route from the templates and from AI Studio's online services. Nothing loads or runs until the person
+// presses a button; a template is never used in place of a failed AI job; every result says which provider and model
+// made it, whether it ran here or online, whether it is AI or a template, and how far the checks got.
+const lai = { state: 'checking', reason: '', providers: [], job: null, msg: '', mgr: null };
+const LAI_STATE = { queued: 'Waiting for the graphics card', preprocessing: 'Preparing the picture', generating: 'Generation running', postprocessing: 'Finishing the model', validating: 'Validation running', completed: 'Generation successful', failed: 'Generation failed', cancelled: 'Generation cancelled' };
+function laiStep(p) { const s = String(p?.step || ''); return /download/i.test(s) ? 'Model downloading' : /load/i.test(s) ? 'Model loading' : s ? s[0].toUpperCase() + s.slice(1) : ''; }
+async function laiValidate(result) {
+  // NEXORA's own check of what came back, before anything is added to the project
+  let mesh;
+  if (result.format === 'glb') { const t = await glbTriangles(result.bytes); mesh = { pos: t.pos, idx: t.idx }; result._colors = t.colors; }
+  else mesh = AIV.readModel(result.bytes, result.format);
+  const rep = AIV.analyseOutput(mesh, { units: 'unknown' }); result._report = rep;
+  return { ok: rep.mesh.ok, detail: AIV.summary(rep), triangles: rep.stats.triangles ?? null };
+}
+async function laiConnect() {
+  const origin = sameOriginService();
+  if (!origin) { lai.state = 'unavailable'; lai.reason = ''; renderLocalAI(); return; }
+  lai.state = 'checking'; renderLocalAI();
+  const d = await discoverLocalProviders({ origin });
+  if (!d.connected) { lai.state = d.noService && lai.state !== 'connected' ? 'unavailable' : 'disconnected'; lai.reason = d.reason; lai.providers = []; renderLocalAI(); return; }
+  lai.mgr = createJobManager({ validate: laiValidate });
+  lai.providers = [];
+  for (const { info, provider } of d.providers) { try { lai.mgr.register(provider); } catch (e) { continue; } lai.providers.push({ info, provider, health: await provider.health() }); }
+  lai.state = 'connected'; renderLocalAI();
+}
+async function laiRun(id, kind) {
+  const P = lai.providers.find(p => p.info.id === id); if (!P || lai.job && !['completed', 'failed', 'cancelled'].includes(lai.job.state)) return;
+  let input;
+  if (kind === 'image') {
+    const ref = (project.refs || [])[0]; const img = ref && v7.imgs.get(ref.id); if (!img) { lai.msg = 'Add a photo first (drop it in the Create panel).'; renderLocalAI(); return; }
+    const du = imageToURL(img, 1024, 0.92); const blob = dataURLtoBlob(du); input = { type: 'image', mime: blob.type, bytes: new Uint8Array(await blob.arrayBuffer()) };
+  } else {
+    const text = $('prompt').value.trim(); if (!text) { lai.msg = 'Write what to make in the box above first.'; renderLocalAI(); return; }
+    input = { type: 'text', text };
+  }
+  lai.msg = ''; const off = lai.mgr.on(j => { lai.job = j; renderLocalAI(); });
+  let job; try { job = await lai.mgr.run(id, input); } catch (e) { lai.msg = errText(e); renderLocalAI(); off(); return; } finally { off(); }
+  lai.job = job;
+  const r = job.result;
+  if (r?.remoteJobId && P.provider.reportValidation) { try { await P.provider.reportValidation(r.remoteJobId, { ok: job.state === 'completed', detail: job.validation?.detail || job.error?.message || '', triangles: job.validation?.triangles }); } catch (e) { } }
+  if (job.state !== 'completed') { renderLocalAI(); return; }
+  // add it to the project: GLB goes through AI Studio's printable-solid builder; STL/OBJ is added as one mesh at the chosen height
+  try {
+    const name = (input.text || 'AI model from photo').slice(0, 60);
+    if (r.format === 'glb') { const b = await aisBuild(r.bytes, name, { via: P.info.name, model: job.modelId, prompt: input.text || '', notes: [] }); lai.built = `${b.parts} part${b.parts > 1 ? 's' : ''}${b.solid ? ', rebuilt as closed solids' : ' (could not be rebuilt as a closed solid)'}, ${Math.round(b.size[1])} mm tall`; }
+    else {
+      const w = r._report.welded; const fit = GEN.fitToHeight(w.pos, ais.height);
+      const g = S.makeObject('mesh', { name, material: S.material('matte', '#c9c9c9'), geo: { pos: b64FromArray(fit.pos), idx: b64FromArray(w.idx), file: job.label }, gen: { method: P.info.kind === 'template' ? 'template' : 'local AI', engine: P.info.name, model: job.modelId, at: new Date().toISOString() } });
+      g.transform.p = [sceneRight(), 0, 0]; change('AI on this computer: ' + name.slice(0, 40), () => project.objects.push(g)); select(g.id); frame([nodes.get(g.id)]);
+      lai.built = `1 part, ${Math.round(fit.size[1])} mm tall`;
+    }
+  } catch (e) { lai.built = null; lai.msg = 'The model passed the mesh check but could not be added to the project: ' + errText(e); }
+  renderLocalAI();
+}
+function localAIHTML() {
+  const head = '<summary>🖥️ AI on this computer (free, optional)</summary>';
+  if (lai.state === 'unavailable') return head + `<p class="note"><b>AI unavailable here.</b> NEXORA works fully without it (templates, modelling, print checks, exports). To make models with free AI on your own computer, you need an NVIDIA graphics card (about 6 GB or more). Start NEXORA's local AI service with <code>python ai/server/app.py</code> and open <code>http://127.0.0.1:8777/</code>. Check your computer first: <code>scripts/hardware-probe.bat</code> (Windows) or <code>python scripts/hardware-probe.py</code>.</p>`;
+  if (lai.state === 'checking') return head + '<p class="note">Looking for the local AI service…</p>';
+  if (lai.state === 'disconnected') return head + `<p class="note"><b>Local service disconnected</b> (${esc(lai.reason)}). Start it again with <code>python ai/server/app.py</code>, then press Check again.</p><div class="row"><button class="btn ghost" id="laiRetry">Check again</button></div>`;
+  const j = lai.job; const busyNow = j && !['completed', 'failed', 'cancelled'].includes(j.state); const hasPhoto = (project.refs || []).length > 0;
+  const rows = lai.providers.map(({ info, health }) => {
+    const notInstalled = !health.ok && /not installed/i.test(health.detail || '');
+    const st = health.ok ? 'ready' : notInstalled ? 'model not installed' : 'not available';
+    const what = info.kind === 'template' ? 'not AI' : 'AI';
+    return `<div class="card" style="margin:6px 0;padding:8px"><b>${esc(info.name)}</b> <span class="note">(${what}, runs on this computer, ${esc(info.licence?.code || '?')} licence)</span><br><span class="note">Status: <b>${st}</b>${health.ok ? '' : ' — ' + esc(health.detail || '')}</span>
+      <div class="row">${info.capabilities?.image ? `<button class="btn ghost" data-lai="${esc(info.id)}" data-kind="image" ${busyNow || !health.ok || !hasPhoto ? 'disabled' : ''}>From my photo</button>` : ''}${info.capabilities?.text ? `<button class="btn ghost" data-lai="${esc(info.id)}" data-kind="text" ${busyNow || !health.ok ? 'disabled' : ''}>From my words</button>` : ''}</div></div>`;
+  }).join('');
+  let status = '';
+  if (j) {
+    const P = lai.providers.find(p => p.info.id === j.providerId);
+    const step = busyNow ? (laiStep(j.progress) || LAI_STATE[j.state]) : LAI_STATE[j.state];
+    status = `<div class="msg ${j.state === 'completed' ? 'ok' : j.state === 'failed' ? 'err' : ''}" id="laiStatus"><b>${esc(step)}</b>${j.progress?.fraction != null && busyNow ? ' ' + Math.round(j.progress.fraction * 100) + '%' : ''}<br>
+      Provider: ${esc(P?.info.name || j.providerId)} · Model: ${esc(j.modelId || 'unknown')} · Runs: on this computer · ${j.providerKind === 'template' ? '<b>Template, not AI</b>' : '<b>AI-generated</b>'}<br>
+      ${j.state === 'completed' ? 'Mesh check: passed. ' + esc(j.validation?.detail || '') + (lai.built ? '<br>Added to your project: ' + esc(lai.built) + '. <b>Print check: not run yet</b> (select it and press Check print).' : '') : ''}
+      ${j.state === 'failed' ? 'Why: ' + esc(j.error?.message || 'unknown') + '<br>Nothing was added to your project, and no template was used in its place.' : ''}
+      ${j.state === 'cancelled' ? 'Stopped. Nothing was added to your project.' : ''}</div>
+      ${busyNow ? '<div class="row"><button class="btn danger" id="laiCancel">Cancel</button></div>' : ''}`;
+  }
+  return head + `<p class="note"><b>Local service connected</b> at ${esc(location.origin)}. Nothing runs until you press a button. Results are checked by NEXORA before they are added.</p>${rows || '<p class="note">The service lists no providers.</p>'}${status}${lai.msg ? `<div class="msg err">${esc(lai.msg)}</div>` : ''}`;
+}
+function renderLocalAI() {
+  let box = $('laiBox'); if (!box) { const anchor = $('aisBox'); if (!anchor) return; box = document.createElement('details'); box.className = 'card'; box.id = 'laiBox'; anchor.insertAdjacentElement('beforebegin', box); }
+  const open = box.open || lai.state === 'connected' && !box.dataset.seen; box.innerHTML = localAIHTML(); box.open = open; if (lai.state === 'connected') box.dataset.seen = '1';
+  if ($('laiRetry')) $('laiRetry').onclick = () => laiConnect();
+  if ($('laiCancel')) $('laiCancel').onclick = () => { if (lai.job) lai.mgr.cancel(lai.job.id); };
+  box.querySelectorAll('[data-lai]').forEach(b => b.onclick = () => laiRun(b.dataset.lai, b.dataset.kind));
+}
+laiConnect().catch(e => { lai.state = 'disconnected'; lai.reason = errText(e); renderLocalAI(); });
 // ================= VERSION 15: NEXORA Agent (understands first, then builds live, then checks) =================
 const v15 = { replace: localStorage.getItem('nexora-newmode') !== 'add' };
 // a new model replaces what is in the scene (Undo brings it back), unless you choose Add next to it
@@ -5468,7 +5561,7 @@ async function benchMeasure() {
 // v17k.2 Gate 4: one print export (STL + 3MF, both read back inside core) for the stress test; returns byte sizes
 async function benchExport() { await engineReady(); return tracked(() => { const { solid } = G.printSolid(project, printOpts()); const m = core.meshArrays(solid); const a = core.toSTL(m, 'm'), b = core.to3MF(m, 'm'); return { stl: a.length, tmf: b.length, tris: m.idx.length / 3 }; }); }
 async function benchReset() { loadProject(S.newProject(), S.newId('p')); await new Promise(r => setTimeout(r, 300)); }
-window.NEXORA = { mem: () => memStats(), bench: { measure: benchMeasure, reset: benchReset, generate: t => generate(t), exportOnce: benchExport, ai: t => generateAI(t, false, true), undo: () => undo(), redo: () => redo(), get canUndo() { return hist.undoStack.length; }, get canRedo() { return hist.redoStack.length; }, msg: () => $('genMsg')?.textContent || '' }, get project() { return project; }, get wasm() { return wasm; }, PS, geoW, pwa, setupPWA, get printState() { return printState; }, engine: { tracked: f => tracked(f), get restarting() { return engineRestarting; }, isTrap, get mb() { return engineMB(); }, recycleMB: RECYCLE_MB }, printOpts, generate, runEdit, select, runPrintCheck, hist, nodes, saveLocal, loadProject,
+window.NEXORA = { mem: () => memStats(), lai: { get state() { return lai.state; }, get job() { return lai.job; }, get providers() { return lai.providers.map(p => ({ id: p.info.id, kind: p.info.kind, health: p.health })); }, run: (id, kind) => laiRun(id, kind), cancel: () => lai.job && lai.mgr.cancel(lai.job.id), get built() { return lai.built; } }, bench: { measure: benchMeasure, reset: benchReset, generate: t => generate(t), exportOnce: benchExport, ai: t => generateAI(t, false, true), undo: () => undo(), redo: () => redo(), get canUndo() { return hist.undoStack.length; }, get canRedo() { return hist.redoStack.length; }, msg: () => $('genMsg')?.textContent || '' }, get project() { return project; }, get wasm() { return wasm; }, PS, geoW, pwa, setupPWA, get printState() { return printState; }, engine: { tracked: f => tracked(f), get restarting() { return engineRestarting; }, isTrap, get mb() { return engineMB(); }, recycleMB: RECYCLE_MB }, printOpts, generate, runEdit, select, runPrintCheck, hist, nodes, saveLocal, loadProject,
     v2: { setMode, get mode() { return mode; }, get em() { return em; }, editSelect, setSelMode, editOp, addCurve, addMod, bakeMods, toEditable, repairObject, repairAllMeshes, curvePointOp, get curveEdit() { return curveEdit; }, set curveEdit(v) { curveEdit = v; drawCurveHandles(); }, pickAt, sculptBegin, sculptDabAt, sculptEnd, get stroke() { return stroke; }, bk, setTexture, exportParts, overlay, pivot, pivotDrag, pivotMove, gizmo, camera, frame, geometryFor, buildErrors, addDetail },
     v14: { ais: hideKeys(ais, ['hfToken', 'falKey']), GEN, aisMake, aisPaint, aisBuild, glbTriangles, renderAIStudio, selectionGLB }, v15: { ag: hideKeys(ag, ['key']), AG, agTalk, agBuild, agWire, renderAgent, agCodeSafe, planPrompt, scriptPrompt }, v17h: { DS, TRUSTED_CODE }, v17: { viewer, stageSet, stageHide, setViewMode, renderAssets, vpStatsShow, hybridAdd, HYBRID, aiCleanup, etsyPack, packPhotos, validateListing, acc, accRun, accOne, accReport, ACC },
     v13: { mc, MC, AI, motionFromVideo, motionRigOf, skinCharacter, skinKids, skinBonesFor, quickTheme, claudeTheme, themeParts, svc: hideKeys(svc, ['key']), svcCall, renderSvc, svcHost },

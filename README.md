@@ -1,4 +1,4 @@
-NEXORA 3D STUDIO v17k.3 - complete source (all 88 files of the live artifact)
+NEXORA 3D STUDIO v17k.4 - complete source (all 88 files of the live artifact)
 
 Everything the live app uses is in this ZIP: NEXORA's own code, the vendor libraries (three.js, Manifold WASM,
 cannon-es, OCCT CAD reader, ONNX Runtime, TensorFlow.js) with their licences, the in-browser AI model weights
@@ -54,6 +54,28 @@ Changes in v17k (Stage 1: reliable exports, honest claims, memory):
    80% of the page's limit. The shape cache now has a size limit (96, 192 or 384 MB by quality mode): before, each
    remesh + undo kept about 9 MB until 500 entries piled up. Remesh volume report now counts overlapping parts once.
 Tests: node tests/run-tests.mjs (71 tests) and python tests/browser-stress.py (memory in a real browser).
+
+Changes in v17k.4 (Stage 3.2: free open-source AI architecture; ChatGPT's plan):
+- No AI model is installed or claimed to work. This step builds the path a free local model will use, and tests it.
+- Hardware check: scripts/hardware-probe.bat (Windows, double-click), hardware-probe.ps1, hardware-probe.py. Reports CPU,
+  RAM, dedicated VRAM (separate from shared GPU memory), CUDA, PyTorch, disk, and which free models fit
+  (YES / LIKELY / TIGHT / NO). docs/HARDWARE-COMPATIBILITY.md explains it. tests/hardware-probe-test.py: 14/14.
+- Provider contract and jobs: ai/contracts/provider.js (health, capabilities, generateFromImage/Text, getJobStatus,
+  cancelJob, dispose; 8 job states; error codes; "template, not AI" labels), ai/jobs/job-manager.js (no silent
+  template fallback, nothing completes without NEXORA's check, paid providers only when chosen, timeouts, cancel).
+- Optional local AI service: python ai/server/app.py (standard library only). Serves NEXORA and the API on one
+  address, 127.0.0.1 only; Host and origin checks, per-start session token, size and file-type checks, no CORS, no
+  shell. Providers: TripoSR (written, not yet run on a GPU; reports "not installed" honestly) and a test pyramid
+  that is clearly "not AI". docs/LOCAL-AI.md is the setup guide.
+- App: new "AI on this computer" box. States: AI unavailable, service disconnected, model not installed, downloading,
+  loading, running, validating, success, failed, cancelled. Every result shows provider, model, where it ran, AI or
+  template, the mesh check, and that the print check and a physical print are still to do.
+- AI output checks: ai/validate-output.js reads STL/OBJ (GLB through the app's reader), welds, and reports generation,
+  mesh, printability (watertight, non-manifold, shells, degenerate, scale) and physical status separately.
+- Fixed while building: the offline helper (sw.js) would have cached live AI job answers; /api/ is now never cached.
+- Tests added: ai-provider-contract.mjs 34/34, ai-output-validation.mjs 23/23, ai-security-test.py 42/42,
+  ai-server-smoke.py 5/5, ai-browser-e2e.py 14/14. docs/AI-MODEL-MATRIX.md (licences and requirements, with sources),
+  docs/AI-ARCHITECTURE.md (diagram and the rule-to-test table).
 
 Changes in v17k.3 (Stage 3.1: real-world product validation; ChatGPT's plan):
 - No app code changed in this step; it adds the validation tools and records. All earlier tests still pass.

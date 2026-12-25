@@ -8,7 +8,7 @@
       "exportFails": [],
       "undoFails": 0,
       "objects": 5,
-      "seconds": 66.3,
+      "seconds": 68.2,
       "mem": {
         "geometries": 34,
         "textures": 4,
@@ -24,7 +24,7 @@
       "exportFails": [],
       "undoFails": 0,
       "objects": 1,
-      "seconds": 62.0,
+      "seconds": 73.1,
       "mem": {
         "geometries": 35,
         "textures": 4,
@@ -40,7 +40,7 @@
       "exportFails": [],
       "undoFails": 0,
       "objects": 8,
-      "seconds": 56.4,
+      "seconds": 61.4,
       "mem": {
         "geometries": 42,
         "textures": 4,
@@ -56,13 +56,13 @@
       "exportFails": [],
       "undoFails": 0,
       "objects": 3,
-      "seconds": 58.2,
+      "seconds": 63.9,
       "mem": {
         "geometries": 47,
         "textures": 4,
         "programs": 12,
         "engineMB": 429,
-        "heapMB": 17,
+        "heapMB": 19,
         "heapLimitMB": 4108
       }
     },
@@ -72,13 +72,13 @@
       "exportFails": [],
       "undoFails": 0,
       "objects": 25,
-      "seconds": 82.4,
+      "seconds": 88.7,
       "mem": {
         "geometries": 60,
         "textures": 4,
         "programs": 12,
         "engineMB": 1190,
-        "heapMB": 27,
+        "heapMB": 20,
         "heapLimitMB": 4108
       }
     }
