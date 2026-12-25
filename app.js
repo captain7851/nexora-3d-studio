@@ -119,6 +119,23 @@ async function startEngine() {
   lib = core.makeLib(wasm, { text: textShape });
   G = makeGeom(wasm, lib, { design: (code, P, part) => solidFromResult(wasm, DS.get(code, P), part) });
 }
+// ---------- accessibility: every form control has a name ----------
+// Fields are drawn as <div class="field"><div class="lab"><span>Text</span>…</div><input|select…></div>. Screen
+// readers need that text linked to the control, so any control in a field without a name gets the field's own text.
+function nameControls(root = document) {
+  for (const f of root.querySelectorAll('.field')) {
+    const t = (f.querySelector('.lab span, .lab label, .lab')?.textContent || '').replace(/\s+/g, ' ').trim(); if (!t) continue;
+    for (const c of f.querySelectorAll('input:not([type=hidden]), select, textarea')) {
+      if (c.getAttribute('aria-label') || c.getAttribute('aria-labelledby') || c.closest('label') || (c.id && root.querySelector(`label[for="${CSS.escape(c.id)}"]`))) continue;
+      c.setAttribute('aria-label', t.slice(0, 120));
+    }
+  }
+}
+if (typeof document !== 'undefined' && typeof MutationObserver !== 'undefined') {
+  let t = 0; const mo = new MutationObserver(() => { clearTimeout(t); t = setTimeout(() => nameControls(), 60); });
+  const go = () => { nameControls(); mo.observe(document.body, { childList: true, subtree: true }); };
+  if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);
+}
 // v17h: pictures that fail to load are hidden by this one listener (no inline handlers, so a strict Content-Security-Policy can be used)
 if (typeof document !== 'undefined') document.addEventListener('error', e => { const t = e.target; if (t && t.dataset && 'hideBroken' in t.dataset) t.style.display = 'none'; }, true);
 // ---------- v17h: design scripts run in a locked background helper ----------
@@ -187,7 +204,18 @@ function tracked(fn) {
 
 // ---------- viewport ----------
 const canvas = $('view');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+// UI stage: a browser without WebGL (old phone, hardware acceleration off, locked-down PC) must not lose the whole
+// app. The 3D view needs WebGL; making, checking, repairing and exporting models do not (the engine is WebAssembly).
+let noGL = '';
+function makeRenderer() {
+  try { return new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true }); }
+  catch (e) {
+    noGL = String(e?.message || e).replace(/\s+/g, ' ').slice(0, 160) || 'WebGL could not be started';
+    return { noGL: true, domElement: canvas, shadowMap: {}, info: { memory: {}, programs: [] }, autoClear: true, outputEncoding: 0, toneMapping: 0, toneMappingExposure: 1, capabilities: {}, _pr: 1,
+      setPixelRatio(p) { this._pr = p; }, getPixelRatio() { return this._pr; }, setSize() { }, render() { }, setClearColor() { }, getClearColor() { }, getContext() { return null; }, dispose() { }, compile() { } };
+  }
+}
+const renderer = makeRenderer();
 renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
 renderer.outputEncoding = THREE.sRGBEncoding;
 // version 11: true, bright colours. Colours are read as sRGB and lit in linear light (before, they were lit as if
@@ -423,6 +451,7 @@ function refresh() {
   renderTree(); renderStatus(); vpStatsShow();
   syncModeView(); syncNodeEd();
   try { partShow(v3.time); } catch { /* not ready while the page starts */ }
+  try { renderLadder(); } catch (e) { }
 }
 function attachSelection() {
   if (selBox) { scene.remove(selBox); selBox.geometry.dispose(); selBox = null; }
@@ -563,6 +592,7 @@ function renderTree() {
   };
   walk(null, 0);
   $('tree').innerHTML = html || '<p class="note" style="padding:8px">The scene is empty.</p>';
+  if (html) $('tree').setAttribute('role', 'tree'); else $('tree').removeAttribute('role'); // accessibility: a tree role needs tree items
 }
 $('tree').addEventListener('click', e => {
   const eye = e.target.closest('[data-eye]'); if (eye) { const o = project.objects.find(x => x.id === eye.dataset.eye); if (o) change((o.visible ? 'Hide ' : 'Show ') + o.name, () => { o.visible = !o.visible; }); return; }
@@ -1774,9 +1804,37 @@ async function save(filename, data, el) {
 }
 const pname = () => { const top = project.objects.find(o => !o.parent); return slug(/^untitled/i.test(project.name || '') && top ? top.name : project.name); };
 // v17j (audit fix): exports are checked; broken geometry is refused and an open mesh is reported
+// ---------- UI stage: guided steps for the model in the studio (Create → Inspect → Improve → Check → Export) ----------
+// Each step is "done" only by what really happened in this project; the next one is offered as one button.
+function flowState() {
+  const has = project.objects.length > 0;
+  const root = project.objects.find(o => !o.parent) || null;
+  const q = lastQuality && project.objects.some(o => o.id === lastQuality.id) ? lastQuality : null;
+  const checked = !!(printState && !printState.stale);
+  const fixed = q ? q.rep.overall !== 'FAIL' : false;
+  const exported = ladder.exportRev === projRev;
+  return [
+    { id: 'create', label: 'Create', done: has, next: 'Describe what to make, or open a template.', act: () => { showTab('create'); $('prompt')?.focus(); } },
+    { id: 'inspect', label: 'Inspect', done: !!q, next: 'Measure walls and small details of this model.', btn: 'Check quality', act: () => { if (root) { select(root.id); runQuality(root); } } },
+    { id: 'improve', label: 'Improve', done: fixed, next: q && q.rep.overall === 'FAIL' ? 'The check found problems: try Repair all, or change the sizes shown in the quality card.' : 'Fix what the check finds.', btn: 'Repair all', act: () => repairAllMeshes() },
+    { id: 'check', label: 'Check', done: checked, next: 'Check that it is one closed solid that fits your printer.', btn: 'Run print check', act: () => { showTab('print'); runPrintCheck(); } },
+    { id: 'export', label: 'Export', done: exported, next: 'Download the STL or 3MF for your slicer (NEXORA reads it back first).', btn: 'Go to export', act: () => { showTab('print'); $('stlBtn')?.scrollIntoView?.({ block: 'center' }); $('stlBtn')?.focus(); } },
+  ];
+}
+function renderFlow() {
+  const bar = $('flowBar'); if (!bar) return;
+  if (!project.objects.length) { bar.hidden = true; return; }
+  const st = flowState(); const at = st.findIndex(x => !x.done);
+  bar.hidden = false;
+  $('flowSteps').innerHTML = st.map((x, i) => `<li class="${x.done ? 'done' : i === at ? 'now' : ''}" ${i === at ? 'aria-current="step"' : ''}>${x.done ? '✓ ' : ''}${esc(x.label)}</li>`).join('');
+  const nx = at < 0 ? null : st[at];
+  $('flowNext').innerHTML = nx ? `<span>Next: ${esc(nx.next)}</span>${nx.btn ? `<button class="btn ghost sm" id="flowGo">${esc(nx.btn)}</button>` : ''}` : '<span>All steps done for this version. Record the real print in 3D Print when it is printed.</span>';
+  if (nx && $('flowGo')) $('flowGo').onclick = () => { try { const r = nx.act(); Promise.resolve(r).finally(() => setTimeout(renderFlow, 300)); } catch (e) { toast(errText(e)); } };
+}
 // ---------- print-readiness ladder: what is proven about this model, step by step (nothing claimed without proof) ----------
 const ladder = { exportRev: -1, exportWhat: '' };
 function renderLadder() {
+  try { renderFlow(); } catch (e) { console.error(e); }
   const el = $('readyLadder'); if (!el) return;
   if (!project.objects.length) { el.innerHTML = '<b>Print readiness</b><p class="note" style="margin:4px 0 0">Make or open a model, then press Run print check.</p>'; return; }
   const r = printState && !printState.stale ? printState.report : null;
@@ -5809,6 +5867,7 @@ function setupHub() {
 async function start() {
   mark('start');
   try { setupHub(); if (hubApi && !project.objects.length && !$('restoreBanner').classList.contains('on') && !/[?&]studio\b/.test(window.location?.search || '')) hubApi.open('home'); } catch (e) { console.error(e); } mark('home');
+  if (noGL) { const b = document.createElement('div'); b.id = 'noGLBanner'; b.setAttribute('role', 'status'); b.className = 'msg warn'; b.style.cssText = 'position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:9998;max-width:min(620px,94vw)'; b.textContent = 'The 3D view is off: this browser could not start WebGL. You can still make, check, repair and export models; the 3D view and product photos need WebGL. Turn on hardware acceleration, or use a recent Chrome, Edge, Firefox or Safari.'; document.body.appendChild(b); }
   // performance: the rest of the start is done in small steps, so a tap on the home screen is answered quickly
   const yieldNow = () => new Promise(r => setTimeout(r, 0));
   await yieldNow(); mark('yield');
@@ -5879,7 +5938,7 @@ async function benchMeasure() {
 // v17k.2 Gate 4: one print export (STL + 3MF, both read back inside core) for the stress test; returns byte sizes
 async function benchExport() { await engineReady(); return tracked(() => { const { solid } = G.printSolid(project, printOpts()); const m = core.meshArrays(solid); const a = core.toSTL(m, 'm'), b = core.to3MF(m, 'm'); return { stl: a.length, tmf: b.length, tris: m.idx.length / 3 }; }); }
 async function benchReset() { loadProject(S.newProject(), S.newId('p')); await new Promise(r => setTimeout(r, 300)); }
-window.NEXORA = { p1: { wasmSource: () => wasmSource(), engineUp: () => !!G, loadScript: (l, m) => AI.loadScript(l, m).then(s => ({ ok: true, s }), e => ({ ok: false, e: String(e.message || e) })), serialize: () => S.serialize(project), parse: t => S.parseProject(t), crashLog: () => crash.log.slice(), crashText: () => $('crashBanner')?.innerText || '', storeText: () => $('storeInfo')?.textContent || '', fetchBytes: (u, ms) => aisFetchBytes(u, ms).then(b => ({ ok: true, n: b.length }), e => ({ ok: false, error: String(e.message || e) })), setFetch: f => { ais.fetch = f; } }, g1: { build: async (b64, name, info = {}) => { const bytes = ASSET.fromB64(b64); try { const b = await aisBuild(bytes, name || 'Test model', { via: info.via || 'test file (not AI)', model: info.model || 'fixture', prompt: info.prompt || '', notes: [], jobId: info.jobId || '' }); return { ok: true, groupId: b.group.id, parts: b.parts, source: b.group.gen.source }; } catch (e) { return { ok: false, error: String(e.message || e) }; } }, assets: () => Object.values(project.assets || {}).map(a => ({ id: a.id, sha256: a.sha256, size: a.size, filename: a.filename, meta: a.meta })), bytes: async id => { const g = await ASSET.getSourceBytes(project, id); return g.ok ? { ok: true, b64: ASSET.toB64(g.bytes) } : g; }, show: async id => { const g = project.objects.find(o => o.id === id); select(id); const ok = await showOriginal(g); await renderOrigCard(); return ok; }, showing: () => ({ groupId: orig.groupId, view: !!orig.view, printableVisible: orig.groupId ? nodes.get(orig.groupId)?.visible : null, meshes: orig.view ? (() => { let n = 0, maps = 0; orig.view.traverse(x => { if (x.isMesh) { n++; const m = x.material; if (m.map) maps++; } }); return { n, maps }; })() : null }), printable: async () => { clearOrigView(); await renderOrigCard(); }, corrupt: id => { const a = project.assets[id]; a.data = a.data.slice(0, -8) + 'AAAAAAAA'; orig.info.delete(id); }, card: () => $('origCard')?.innerText || '', quality: id => { const o = project.objects.find(x => x.id === id); return o ? runQuality(o) : null; }, qualityCard: () => $('qcCard')?.innerText || '', exportFiles: async () => { await engineReady(); return tracked(() => { const { solid } = G.printSolid(project, printOpts()); const m = core.meshArrays(solid); const a = core.toSTL(m, 'm'), b = core.to3MF(m, 'm'); const u = x => x instanceof Uint8Array ? x : new TextEncoder().encode(x); return { stl: ASSET.toB64(u(a)), tmf: ASSET.toB64(u(b)), tris: m.idx.length / 3 }; }); }, autosaveNow: () => { dirty = true; scheduleAutosave(); }, lib: () => lib, core }, mem: () => memStats(), lai: { get state() { return lai.state; }, get job() { return lai.job; }, get providers() { return lai.providers.map(p => ({ id: p.info.id, kind: p.info.kind, health: p.health })); }, run: (id, kind) => laiRun(id, kind), cancel: () => lai.job && lai.mgr.cancel(lai.job.id), get built() { return lai.built; } }, bench: { measure: benchMeasure, reset: benchReset, generate: t => generate(t), exportOnce: benchExport, ai: t => generateAI(t, false, true), undo: () => undo(), redo: () => redo(), get canUndo() { return hist.undoStack.length; }, get canRedo() { return hist.redoStack.length; }, msg: () => $('genMsg')?.textContent || '' }, get project() { return project; }, get wasm() { return wasm; }, PS, geoW, pwa, setupPWA, get printState() { return printState; }, engine: { tracked: f => tracked(f), get restarting() { return engineRestarting; }, isTrap, get mb() { return engineMB(); }, recycleMB: RECYCLE_MB }, printOpts, generate, runEdit, select, runPrintCheck, hist, nodes, saveLocal, loadProject,
+window.NEXORA = { p1: { noGL: () => noGL, wasmSource: () => wasmSource(), engineUp: () => !!G, loadScript: (l, m) => AI.loadScript(l, m).then(s => ({ ok: true, s }), e => ({ ok: false, e: String(e.message || e) })), serialize: () => S.serialize(project), parse: t => S.parseProject(t), crashLog: () => crash.log.slice(), crashText: () => $('crashBanner')?.innerText || '', storeText: () => $('storeInfo')?.textContent || '', fetchBytes: (u, ms) => aisFetchBytes(u, ms).then(b => ({ ok: true, n: b.length }), e => ({ ok: false, error: String(e.message || e) })), setFetch: f => { ais.fetch = f; } }, g1: { build: async (b64, name, info = {}) => { const bytes = ASSET.fromB64(b64); try { const b = await aisBuild(bytes, name || 'Test model', { via: info.via || 'test file (not AI)', model: info.model || 'fixture', prompt: info.prompt || '', notes: [], jobId: info.jobId || '' }); return { ok: true, groupId: b.group.id, parts: b.parts, source: b.group.gen.source }; } catch (e) { return { ok: false, error: String(e.message || e) }; } }, assets: () => Object.values(project.assets || {}).map(a => ({ id: a.id, sha256: a.sha256, size: a.size, filename: a.filename, meta: a.meta })), bytes: async id => { const g = await ASSET.getSourceBytes(project, id); return g.ok ? { ok: true, b64: ASSET.toB64(g.bytes) } : g; }, show: async id => { const g = project.objects.find(o => o.id === id); select(id); const ok = await showOriginal(g); await renderOrigCard(); return ok; }, showing: () => ({ groupId: orig.groupId, view: !!orig.view, printableVisible: orig.groupId ? nodes.get(orig.groupId)?.visible : null, meshes: orig.view ? (() => { let n = 0, maps = 0; orig.view.traverse(x => { if (x.isMesh) { n++; const m = x.material; if (m.map) maps++; } }); return { n, maps }; })() : null }), printable: async () => { clearOrigView(); await renderOrigCard(); }, corrupt: id => { const a = project.assets[id]; a.data = a.data.slice(0, -8) + 'AAAAAAAA'; orig.info.delete(id); }, card: () => $('origCard')?.innerText || '', quality: id => { const o = project.objects.find(x => x.id === id); return o ? runQuality(o) : null; }, qualityCard: () => $('qcCard')?.innerText || '', exportFiles: async () => { await engineReady(); return tracked(() => { const { solid } = G.printSolid(project, printOpts()); const m = core.meshArrays(solid); const a = core.toSTL(m, 'm'), b = core.to3MF(m, 'm'); const u = x => x instanceof Uint8Array ? x : new TextEncoder().encode(x); return { stl: ASSET.toB64(u(a)), tmf: ASSET.toB64(u(b)), tris: m.idx.length / 3 }; }); }, autosaveNow: () => { dirty = true; scheduleAutosave(); }, lib: () => lib, core }, mem: () => memStats(), lai: { get state() { return lai.state; }, get job() { return lai.job; }, get providers() { return lai.providers.map(p => ({ id: p.info.id, kind: p.info.kind, health: p.health })); }, run: (id, kind) => laiRun(id, kind), cancel: () => lai.job && lai.mgr.cancel(lai.job.id), get built() { return lai.built; } }, bench: { measure: benchMeasure, reset: benchReset, generate: t => generate(t), exportOnce: benchExport, ai: t => generateAI(t, false, true), undo: () => undo(), redo: () => redo(), get canUndo() { return hist.undoStack.length; }, get canRedo() { return hist.redoStack.length; }, msg: () => $('genMsg')?.textContent || '' }, get project() { return project; }, get wasm() { return wasm; }, PS, geoW, pwa, setupPWA, get printState() { return printState; }, engine: { tracked: f => tracked(f), get restarting() { return engineRestarting; }, isTrap, get mb() { return engineMB(); }, recycleMB: RECYCLE_MB }, printOpts, generate, runEdit, select, runPrintCheck, hist, nodes, saveLocal, loadProject,
     v2: { setMode, get mode() { return mode; }, get em() { return em; }, editSelect, setSelMode, editOp, addCurve, addMod, bakeMods, toEditable, repairObject, repairAllMeshes, curvePointOp, get curveEdit() { return curveEdit; }, set curveEdit(v) { curveEdit = v; drawCurveHandles(); }, pickAt, sculptBegin, sculptDabAt, sculptEnd, get stroke() { return stroke; }, bk, setTexture, exportParts, overlay, pivot, pivotDrag, pivotMove, gizmo, camera, frame, geometryFor, buildErrors, addDetail },
     v14: { ais: hideKeys(ais, ['hfToken', 'falKey']), GEN, aisMake, aisPaint, aisBuild, glbTriangles, renderAIStudio, selectionGLB }, v15: { ag: hideKeys(ag, ['key']), AG, agTalk, agBuild, agWire, renderAgent, agCodeSafe, planPrompt, scriptPrompt }, v17h: { DS, TRUSTED_CODE }, v17: { viewer, stageSet, stageHide, setViewMode, renderAssets, vpStatsShow, hybridAdd, HYBRID, aiCleanup, etsyPack, packPhotos, validateListing, acc, accRun, accOne, accReport, ACC },
     v13: { mc, MC, AI, motionFromVideo, motionRigOf, skinCharacter, skinKids, skinBonesFor, quickTheme, claudeTheme, themeParts, svc: hideKeys(svc, ['key']), svcCall, renderSvc, svcHost },

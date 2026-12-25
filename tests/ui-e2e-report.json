@@ -1,0 +1,81 @@
+{
+ "pass": 15,
+ "fail": 0,
+ "rows": [
+  {
+   "name": "no WebGL: the app still starts (engine ready)",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "no WebGL: a clear message says why the 3D view is off and what still works",
+   "ok": true,
+   "detail": "The 3D view is off: this browser could not start WebGL. You can still make, check, repair and export models; the 3D view"
+  },
+  {
+   "name": "no WebGL: home screen is shown",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no WebGL: a product is still made",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no WebGL: print files still export (STL + 3MF read back)",
+   "ok": true,
+   "detail": "11540"
+  },
+  {
+   "name": "no WebGL: print check still runs",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no WebGL: no page errors",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "phone 412 px: no screen scrolls sideways",
+   "ok": true,
+   "detail": "{'home': 0, 'create': 0, 'model': 0, 'print': 0, 'projects': 0}"
+  },
+  {
+   "name": "phone: no page errors",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "keyboard: Tab reaches controls on the home screen",
+   "ok": true,
+   "detail": "['Home', 'Studio', 'Text to 3D', 'Image to 3D', 'AI Texture', 'Animate', '3D Print', 'Creative Lab']"
+  },
+  {
+   "name": "keyboard: every focused control shows a visible focus outline",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "studio: guided steps Create \u2192 Inspect \u2192 Improve \u2192 Check \u2192 Export are shown",
+   "ok": true,
+   "detail": "\u2713 Create Inspect Improve Check Export"
+  },
+  {
+   "name": "studio: the next step for this model is suggested",
+   "ok": true,
+   "detail": "Next: Measure walls and small details of this model.\nCheck quality"
+  },
+  {
+   "name": "studio: following the suggestion moves the steps forward",
+   "ok": true,
+   "detail": "\u2713 Create \u2713 Inspect \u2713 Improve Check Export"
+  },
+  {
+   "name": "studio: no toolbar button is hidden under the info chips (selection and statistics)",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}
