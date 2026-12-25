@@ -55,6 +55,12 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const errFrom = async (r, who) => { let t = ''; try { t = (await r.text()).slice(0, 300); } catch { } const e = new Error(`${who} answered ${r.status}${r.status === 401 || r.status === 403 ? ' (check the token or key)' : r.status === 429 ? ' (too many requests or the free GPU time for today is used up)' : ''}${t ? ': ' + t.replace(/\s+/g, ' ') : ''}`); e.status = r.status; return e; };
 
 // ---------- Gradio (Hugging Face Spaces) over plain HTTP ----------
+// G2-K P4: honest quota messages. A retry time is shown only when the provider itself gave one ("Try again in 0:09:12");
+// NEXORA never guesses remaining quota or a daily number of models.
+export function quotaText(why) {
+  const m = /try again in\s*(\d+:\d{2}:\d{2}|\d+:\d{2})/i.exec(String(why || ''));
+  return m ? `Provider quota exhausted (this is the AI service's limit, not a NEXORA error). The provider says: try again in ${m[1]}.` : 'Provider quota exhausted (this is the AI service\'s limit, not a NEXORA error); try again later.';
+}
 // POST {space}/gradio_api/call/{name} {data} → {event_id}; GET …/{event_id} streams "event: complete" + "data: [...]".
 // Older Spaces (Gradio 4) use the same paths without /gradio_api.
 export function makeGradio(space, { token = '', fetch: f = globalThis.fetch, session = null } = {}) {
@@ -94,7 +100,7 @@ export function makeGradio(space, { token = '', fetch: f = globalThis.fetch, ses
       if (m.event_id && ev && m.event_id !== ev) return null;
       if (m.msg === 'estimation' && m.rank > 0) onStatus?.(Math.round((Date.now() - t0) / 1000) + ' (number ' + m.rank + ' in the queue)');
       if (m.msg === 'process_completed') {
-        if (m.success === false || !m.output?.data) { const why = String(m.output?.error || m.output?.title || 'no result'); throw new Error(`${space} stopped: ${why.slice(0, 300)}. ${/quota|GPU/i.test(why) ? 'The free GPU time is used up for now (it refills 24 hours after it was first used). A free Hugging Face token gives more free time than no token; Stable Fast 3D needs only a few seconds, so try it.' : ''}`.trim()); }
+        if (m.success === false || !m.output?.data) { const why = String(m.output?.error || m.output?.title || 'no result'); throw new Error(`${space} stopped: ${why.slice(0, 300)}. ${/quota|GPU/i.test(why) ? quotaText(why) : ''}`.trim()); }
         return { data: m.output.data };
       }
       return null;
@@ -121,7 +127,7 @@ export function makeGradio(space, { token = '', fetch: f = globalThis.fetch, ses
     const done = events.filter(e => e[1] === 'complete').at(-1); const bad = events.filter(e => e[1] === 'error').at(-1);
     if (done) return JSON.parse(done[2]);
     let why = ''; try { why = bad ? JSON.parse(bad[2]) : ''; } catch { why = bad?.[2] || ''; }
-    throw new Error(`${space} stopped: ${why ? String(why?.message || why).slice(0, 300) : 'no result'}. ${/quota|GPU/i.test(String(why?.message || why)) ? 'The free GPU time is used up for now (it refills 24 hours after it was first used). A free Hugging Face token gives more free time than no token; Stable Fast 3D needs only a few seconds, so try it.' : ''}`.trim());
+    throw new Error(`${space} stopped: ${why ? String(why?.message || why).slice(0, 300) : 'no result'}. ${/quota|GPU/i.test(String(why?.message || why)) ? quotaText(String(why?.message || why)) : ''}`.trim());
   }
   async function upload(blob, name = 'image.png') {
     const fd = new FormData(); fd.append('files', blob, name);
