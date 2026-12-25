@@ -46,7 +46,9 @@ const margin = Math.max(2.5, B + 1.5); const inner = plate.offset(-margin, 'Roun
 // 4. text: fitted inside the text box, one or two lines, never bigger than the chosen letter height
 let letters = null;
 if (words.length) {
-  const lines = words.map(w => lib.text(w, P.textH, { font: P.font || 'Fredoka', weight: 700 }));
+  // the setting is the height of a capital letter (font size is not the same thing), so scale by a measured 'H'
+  const hb = lib.text('H', P.textH, { font: P.font || 'Fredoka', weight: 700 }).bounds(); const capK = P.textH / Math.max(0.01, hb.max[1] - hb.min[1]);
+  const lines = words.map(w => lib.text(w, P.textH, { font: P.font || 'Fredoka', weight: 700 }).scale([capK, capK]));
   const gap = P.textH * 0.25; const sizes = lines.map(l => { const b = l.bounds(); return [b.max[0] - b.min[0], b.max[1] - b.min[1]]; });
   const totalH = sizes.reduce((s, z) => s + z[1], 0) + gap * (lines.length - 1), maxW = Math.max(...sizes.map(z => z[0]));
   const k = Math.min(1, (textBox.w - 2 * margin) / Math.max(1, maxW), (textBox.h - 2 * margin) / Math.max(1, totalH));
@@ -77,7 +79,7 @@ const common = (o) => [
   { id: 'cutout', label: 'Window cut through', type: 'select', options: FLAT_CUTOUTS, value: o.cutout || 'none' },
   { id: 'word', label: 'Text', type: 'text', value: o.word },
   { id: 'word2', label: 'Second line (optional)', type: 'text', value: o.word2 || '' },
-  { id: 'textH', label: 'Largest letter height', min: 3, max: 40, step: 0.5, value: o.textH, unit: 'mm' },
+  { id: 'textH', label: 'Capital letter height (shrinks to fit)', min: 3, max: 40, step: 0.5, value: o.textH, unit: 'mm' },
   { id: 'textMode', label: 'Text style', type: 'select', options: [['raised', 'Raised (on top)'], ['inlay', 'Inlaid flush (second colour)']], value: o.textMode },
   { id: 'detailH', label: 'Raised height / inlay depth', min: 0.4, max: 3, step: 0.1, value: o.detailH, unit: 'mm' },
 ];
@@ -124,8 +126,10 @@ export function flatWarnings(P) {
   if (P.textMode === 'raised' && P.detailH < 0.6) add('warn', `Raised detail ${P.detailH} mm is only 2–3 layers high and may be hard to see.`);
   const words = [P.word, P.word2].map(s => String(s || '').trim()).filter(Boolean);
   if (words.length) {
-    const longest = Math.max(...words.map(s => s.length)); const room = P.width * (P.shape === 'round' ? 0.72 : P.shape === 'stake' ? 0.55 : 0.8);
-    const est = Math.min(P.textH, room / Math.max(1, longest * 0.62), (minSide * 0.8) / words.length);
+    // measured with the Fredoka font: a capital is about as wide as it is tall, a small letter about 0.65 of that
+    const widthOf = s => [...s].reduce((a, c) => a + (c === ' ' ? 0.35 : /[A-Z0-9]/.test(c) ? 1.0 : 0.65), 0);
+    const widest = Math.max(...words.map(widthOf)); const room = P.width * (P.shape === 'round' ? 0.72 : P.shape === 'stake' ? 0.55 : 0.8) - 2 * Math.max(2.5, (P.border || 0) + 1.5);
+    const est = Math.min(P.textH, room / Math.max(0.5, widest), (minSide * 0.8 - 2 * Math.max(2.5, (P.border || 0) + 1.5)) / words.length);
     if (est < 3) add('error', `Letters will be about ${est.toFixed(1)} mm tall: too small to print readably. Shorten the text or enlarge the plate.`);
     else if (est < 5) add('warn', `Letters will be about ${est.toFixed(1)} mm tall; under 5 mm the thin strokes may blur with a 0.4 mm nozzle.`);
   } else if (!(P.border > 0)) add('error', 'Add text or a border: the second colour needs something to show.');

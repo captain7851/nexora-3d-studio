@@ -39,6 +39,29 @@ async def main():
         test('changing the setting on one colour part changes it on the other part too', sync == [1, 1], sync)
         await pg.evaluate('() => document.querySelector("[data-go=studio]")?.click()'); await pg.wait_for_timeout(2500)
         await pg.screenshot(path=os.path.join(EV, 'flat-keychain-panel.png'))
+        # real-font accuracy: capital height, text inside the margin, colour parts aligned, screw holes where expected
+        acc = await pg.evaluate("""async () => { const F = await import('./presets-flat.js'); const lib = NEXORA.g1.lib(), core = NEXORA.g1.core;
+          const P0 = id => Object.fromEntries(F.PRESETS_FLAT.find(p => p.id === id).params.map(p => [p.id, p.value])); const code = id => F.PRESETS_FLAT.find(p => p.id === id).code;
+          const bb = m => { const b = m.boundingBox(); return { min: b.min, max: b.max }; };
+          const part = (id, P, k) => core.runCode(code(id), P, lib, k);
+          const out = {};
+          { const P = { ...P0('flat-keychain'), hole: 'none', border: 0, width: 120, height: 40, word: 'HHH', word2: '', textH: 12, textMode: 'raised', detailH: 1 };
+            const d = bb(part('flat-keychain', P, 1)), b = bb(part('flat-keychain', P, 0)); out.capH = +(d.max[1] - d.min[1]).toFixed(2);
+            out.insideMargin = d.min[0] >= b.min[0] + 2.4 && d.max[0] <= b.max[0] - 2.4 && d.min[1] >= b.min[1] + 2.4 && d.max[1] <= b.max[1] - 2.4;
+            out.raisedOnTop = Math.abs(d.min[2] - b.max[2]) < 0.01; }
+          { const P = { ...P0('flat-coaster') }; const d = bb(part('flat-coaster', P, 1)), b = bb(part('flat-coaster', P, 0));
+            out.inlayFlush = Math.abs(d.max[2] - b.max[2]) < 0.01; out.inlayOverlap = +part('flat-coaster', P, 0).intersect(part('flat-coaster', P, 1)).volume().toFixed(3); }
+          { const P = { ...P0('flat-nameplate'), border: 0 }; const base = part('flat-nameplate', P, 0); const hr = P.holeD / 2, cx = P.width / 2 - hr - 3;
+            const pin = x => lib.M.cylinder(20, hr * 0.95, hr * 0.95, 48).translate([x, 0, -5]); out.screwHolesClear = [-cx, cx].map(x => +base.intersect(pin(x)).volume().toFixed(3)); }
+          { const tiny = { ...P0('flat-keychain'), hole: 'none', border: 0, width: 40, height: 14, word: 'ABCDEFGHIJKLMN', word2: '' }; const d = bb(part('flat-keychain', tiny, 1));
+            out.tinyCap = +(d.max[1] - d.min[1]).toFixed(2); out.tinyWarned = F.flatWarnings(tiny).some(w => /too small|may blur/.test(w.text)); }
+          return out; }""")
+        test('real font: capital letters are exactly the height typed (12 mm)', abs(acc['capH'] - 12) < 0.2, f"{acc['capH']} mm")
+        test('real font: text stays inside the plate margin', acc['insideMargin'])
+        test('raised text sits exactly on the plate (no gap, no overlap)', acc['raisedOnTop'])
+        test('inlaid text is flush with the top and does not overlap the plate', acc['inlayFlush'] and acc['inlayOverlap'] < 0.01, f"overlap {acc['inlayOverlap']} mm³")
+        test('nameplate screw holes are clear where expected (a pin passes through both)', all(v < 0.001 for v in acc['screwHolesClear']), acc['screwHolesClear'])
+        test('letters that shrink below 5 mm are warned about', acc['tinyCap'] >= 5 or acc['tinyWarned'], f"real capital height {acc['tinyCap']} mm, warned {acc['tinyWarned']}")
         # routing from the home prompt
         await pg.evaluate('() => NEXORA.bench.reset()')
         routed = await pg.evaluate('''async () => { const box = document.getElementById("prompt"); box.value = 'a keychain that says "Shahid"'; const btn = document.getElementById("genBtn") || [...document.querySelectorAll("button")].find(b => /^(Create|Generate)/.test(b.textContent.trim())); btn.click(); await new Promise(r => setTimeout(r, 3000));

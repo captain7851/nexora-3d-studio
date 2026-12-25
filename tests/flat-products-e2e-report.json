@@ -1,5 +1,5 @@
 {
- "pass": 18,
+ "pass": 24,
  "fail": 0,
  "rows": [
   {
@@ -30,7 +30,7 @@
   {
    "name": "flat-plant-label: builds with real letters and exports STL + 3MF (read back)",
    "ok": true,
-   "detail": "{\"tris\": 1324, \"stl\": 88380, \"tmf\": 101548}"
+   "detail": "{\"tris\": 1326, \"stl\": 88512, \"tmf\": 104212}"
   },
   {
    "name": "flat-nameplate: added as a group of 2 colour parts labelled precision-generated",
@@ -40,7 +40,7 @@
   {
    "name": "flat-nameplate: builds with real letters and exports STL + 3MF (read back)",
    "ok": true,
-   "detail": "{\"tris\": 10448, \"stl\": 696648, \"tmf\": 819832}"
+   "detail": "{\"tris\": 10452, \"stl\": 696912, \"tmf\": 841404}"
   },
   {
    "name": "flat-tag: added as a group of 2 colour parts labelled precision-generated",
@@ -50,7 +50,7 @@
   {
    "name": "flat-tag: builds with real letters and exports STL + 3MF (read back)",
    "ok": true,
-   "detail": "{\"tris\": 4174, \"stl\": 278380, \"tmf\": 328184}"
+   "detail": "{\"tris\": 4174, \"stl\": 278380, \"tmf\": 331900}"
   },
   {
    "name": "settings panel says \"Made by: Procedural / precision-generated \u2026 not AI\"",
@@ -71,6 +71,36 @@
    "name": "changing the setting on one colour part changes it on the other part too",
    "ok": true,
    "detail": "[1, 1]"
+  },
+  {
+   "name": "real font: capital letters are exactly the height typed (12 mm)",
+   "ok": true,
+   "detail": "12 mm"
+  },
+  {
+   "name": "real font: text stays inside the plate margin",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "raised text sits exactly on the plate (no gap, no overlap)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "inlaid text is flush with the top and does not overlap the plate",
+   "ok": true,
+   "detail": "overlap 0 mm\u00b3"
+  },
+  {
+   "name": "nameplate screw holes are clear where expected (a pin passes through both)",
+   "ok": true,
+   "detail": "[0, 0]"
+  },
+  {
+   "name": "letters that shrink below 5 mm are warned about",
+   "ok": true,
+   "detail": "real capital height 2.65 mm, warned True"
   },
   {
    "name": "\"a keychain that says Shahid\" opens the precision maker, not AI",

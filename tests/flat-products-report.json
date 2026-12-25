@@ -1,5 +1,5 @@
 {
- "at": "2026-12-25T11:57:04.438Z",
+ "at": "2026-12-25T12:26:44.900Z",
  "pass": 40,
  "fail": 0,
  "rows": [
@@ -186,7 +186,7 @@
   {
    "name": "warns: letters too small",
    "ok": true,
-   "detail": "error: Letters will be about 2.5 mm tall: too small to print readably. Shorten the text or enlarge the plate."
+   "detail": "error: Letters will be about 1.4 mm tall: too small to print readably. Shorten the text or enlarge the plate."
   },
   {
    "name": "warns: screw hole too close to the edge",

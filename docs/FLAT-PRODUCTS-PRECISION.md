@@ -31,4 +31,13 @@ an empty colour part.
   "too thin" warning appears at once for a 1 mm plate; setting kept in step on both colour parts; `a keychain that says
   "Shahid"` opens the precision maker with "Shahid" filled in and a "Use AI instead" button; non-flat requests not
   routed; no page errors. Screenshot: `tests/evidence/flat-keychain-panel.png`.
+* Real-font inspection (added after review): the setting is now the **capital letter height** (font size is not the
+  same: a 10 mm font gave a 9.3 mm capital, so text is scaled by a measured "H"). Browser test now **24/24**: capitals
+  measured **12.00 mm** for 12 mm typed; text inside the plate margin; raised text sits exactly on the plate; inlay flush
+  with 0 mm³ overlap; a pin passes through both nameplate screw holes; a 14-letter name on a 40 mm plate shrinks to
+  2.65 mm capitals and is warned about. The letter-size warning now uses widths measured from the font (a capital is
+  about as wide as it is tall, a small letter about 0.65 of that).
+* Limitations: one font (Fredoka); letter-size warnings are estimates before building (the real size is shown by the
+  build); no automatic check of stroke width inside individual letters; two-colour prints still need a filament swap
+  or a multi-colour printer.
 * Not done: physical prints. "Printable" is not claimed beyond the automatic checks.
