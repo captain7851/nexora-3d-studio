@@ -43,6 +43,7 @@ import { sameOriginService } from './ai/security/local-link.js';
 import * as AIV from './ai/validate-output.js';
 import * as ASSET from './ai/assets/asset-store.js';
 import { inspectGLB, describeGLB } from './ai/assets/glb-inspect.js';
+import * as HFP from './ai/providers/hf-space.js';
 
 const THREE = window.THREE;
 const $ = id => document.getElementById(id);
@@ -936,10 +937,21 @@ async function aisBuild(bytes, name, info) {
 }
 function sceneRight() { let x = 0; try { const b = new THREE.Box3(); for (const o of project.objects) { const n = nodes.get(o.id); if (n && !o.parent) b.expandByObject(n); } if (!b.isEmpty()) x = b.max.x + 60; } catch (e) { } return Math.round(x); }
 function dataURLtoBlob(u) { const [h, d] = u.split(','); const bin = atob(d); const a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return new Blob([a], { type: (/data:([^;]+)/.exec(h) || [])[1] || 'image/png' }); }
+// provider stage: before free GPU time is used, ask Hugging Face which Spaces are working; broken ones are left out
+// (with the reason) and unknown ones are still tried. Paid fal.ai is never checked or used here unless chosen.
+async function aisHealthyEngines(svc, say2, notes) {
+  const want = aisEngines(); if (svc.kind !== 'hf') return want;
+  say2('Checking which free AI services are working…');
+  const o = await HFP.healthyOrder(want, { fetch: ais.fetch || ((...a) => fetch(...a)), spaces: ais.spaces });
+  ais.health = o.checks.map(c => ({ engine: c.engine, ok: c.h.ok, detail: c.h.detail }));
+  if (o.skipped.length) notes.push('Left out because they are not working right now: ' + o.skipped.map(x => `${x.name} (${x.why})`).join('; ') + '.');
+  if (!o.use.length) throw new Error('None of the free AI 3D services is working right now: ' + o.skipped.map(x => `${x.name}: ${x.why}`).join('; ') + '. Nothing was sent. Try again later; NEXORA\'s templates and precision maker still work.');
+  return o.use;
+}
 async function aisMake(words, usePhoto, opts = {}) {
   const svc = aisService(); const t0 = Date.now(); const notes = []; let cost = 0;
   const say2 = m => { say('aisMsg', m); const k = /^(\d) of 3/.exec(m); if (k) { viewer.genWire = +k[1] === 2; stageSet({ title: 'Making: ' + (words || 'model from your photo').slice(0, 50), steps: ['Picture', '3D shape', 'Print colours'], at: +k[1] - 1, note: m.replace(/^\d of 3: /, ''), img: ais.picture }); } };
-  let image;
+  let image, engines = aisEngines();
   if (usePhoto) {
     const ref = (project.refs || [])[0]; const img = ref && v7.imgs.get(ref.id); if (!img) throw new Error('Add a photo first (drop it above).');
     // Stage 1: check the picture before spending free GPU time, then crop and centre the object (the photo itself
@@ -950,15 +962,17 @@ async function aisMake(words, usePhoto, opts = {}) {
     if (pp.done.length) notes.push('Photo prepared before sending: ' + pp.done.join(', ') + '.');
     if (opts.force && warns.length) notes.push('Sent with these photo warnings: ' + warns.map(t => t.id).join(', ') + '.');
     const du = imageToURL(pp.img, 1024, 0.9); image = { blob: dataURLtoBlob(du), dataURL: du, url: svc.kind === 'fal' ? du : null }; ais.picture = du;
+    engines = await aisHealthyEngines(svc, say2, notes);
   } else {
     if (!words) throw new Error('Write what to make first, for example “a cute dragon holding a heart”.');
+    engines = await aisHealthyEngines(svc, say2, notes);
     say2('1 of 3: drawing a picture of it with FLUX…');
     const pic = await GEN.wordsToImage(words, svc, { style: ais.style, onStatus: s => say2(`1 of 3: drawing a picture of it with FLUX… ${s} s`) }); cost += pic.cost || 0;
     if (!pic.url) throw new Error('The picture AI sent nothing back.');
     ais.picture = pic.url; renderAIStudio();
     image = svc.kind === 'fal' ? { url: pic.url } : { blob: new Blob([await aisFetchBytes(pic.url)], { type: 'image/png' }) };
   }
-  const got = await GEN.imageTo3DAny(image, svc, aisEngines(), { quality: ais.quality, onStep: e => say2(`2 of 3: building the 3D model with ${ENGINE_NAME[e]}… (this takes from 20 seconds to a few minutes)`), onStatus: s => say2(`2 of 3: building the 3D model… ${s} s`) });
+  const got = await GEN.imageTo3DAny(image, svc, engines, { quality: ais.quality, onStep: e => say2(`2 of 3: building the 3D model with ${ENGINE_NAME[e]}… (this takes from 20 seconds to a few minutes)`), onStatus: s => say2(`2 of 3: building the 3D model… ${s} s`) });
   cost += got.cost || 0; if (got.fails.length) notes.push('Tried first: ' + got.fails.join('; ') + '.'); if (got.noColour) notes.push('Hunyuan3D-2 made the shape only, without colours, because its colour step is broken on its side today. Paint it in Materials or with AI Texture.');
   say2('3 of 3: making it a printable solid with ' + ais.colors + ' print colours…');
   const bytes = await aisFetchBytes(got.url);
@@ -992,7 +1006,8 @@ function aisHTML() {
   const price = e => fal ? ` (about $${(GEN.FAL[e]?.price || 0).toFixed(2)})` : '';
   return `<summary>✨ AI Studio: big AI models (text or photo → 3D, AI paint)</summary>
   <p class="note">The biggest open AI models make a full 3D model of anything you describe or photograph, with colours, and NEXORA turns it into a printable solid in up to 12 print colours. They need a strong graphics card, so they run on a service you choose, with your own account. Works when NEXORA runs on your own website (the self-host zip); a claude.ai page cannot reach other websites.</p>
-  <div class="field"><div class="lab"><label for="aisSvc">Service</label></div><select id="aisSvc"><option value="hf"${fal ? '' : ' selected'}>Hugging Face (free, experimental: Stable Fast 3D, TripoSG; daily limits apply)</option><option value="fal"${fal ? ' selected' : ''}>fal.ai (pay per model, from about $0.02)</option></select></div>
+  <div class="field"><div class="lab"><label for="aisSvc">Service</label></div><select id="aisSvc"><optgroup label="Free"><option value="hf"${fal ? '' : ' selected'}>Hugging Face (free, experimental: Stable Fast 3D, TripoSG; daily limits apply)</option></optgroup><optgroup label="Advanced: paid, with your own key"><option value="fal"${fal ? ' selected' : ''}>fal.ai: charges your fal.ai account about $0.02–$0.48 per model</option></optgroup></select></div>
+  ${!fal && ais.health ? `<p class="note" id="aisHealth">Free services last checked: ${ais.health.map(h => `${esc(ENGINE_NAME[h.engine] || h.engine)} ${h.ok === true ? '✓ working' : h.ok === false ? '✕ ' + esc(h.detail) : '? ' + esc(h.detail)}`).join(' · ')}</p>` : ''}
   ${fal ? `<div class="field"><div class="lab"><label for="aisKey">fal.ai key</label></div><input type="password" id="aisKey" autocomplete="off" value="${esc(ais.falKey)}" placeholder="from fal.ai → Account → API keys"></div>`
     : `<div class="field"><div class="lab"><label for="aisKey">Hugging Face token (a free “read” token from huggingface.co → Settings → Access Tokens)</label></div><input type="password" id="aisKey" autocomplete="off" value="${esc(ais.hfToken)}" placeholder="hf_…"></div>`}
   ${fal ? '' : '<div class="note" id="aisPrivacy">Your picture or words are sent to public Hugging Face Spaces run by third parties (Stability AI, VAST and others). It is not private processing: do not send confidential pictures. Free daily limits apply and are not guaranteed.</div>'}

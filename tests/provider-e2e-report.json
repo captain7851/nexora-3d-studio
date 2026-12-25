@@ -1,0 +1,51 @@
+{
+ "pass": 9,
+ "fail": 0,
+ "rows": [
+  {
+   "name": "broken Stable Fast 3D: its Space is never contacted",
+   "ok": true,
+   "detail": "['vast-ai-triposg.hf.space', 'trellis-community-trellis.hf.space']"
+  },
+  {
+   "name": "working TripoSG is tried instead",
+   "ok": true,
+   "detail": "['vast-ai-triposg.hf.space', 'trellis-community-trellis.hf.space']"
+  },
+  {
+   "name": "the reason is shown: left out, broken right now",
+   "ok": true,
+   "detail": "No AI 3D model worked. triposg: VAST-AI/TripoSG answered 503: test: blocked | trellis: trellis-community/TRELLIS answered 503: test: blocked"
+  },
+  {
+   "name": "panel shows the last health check of each free engine",
+   "ok": true,
+   "detail": "['Free services last checked: Stable Fast 3D \u2715 broken right now (runtime error on Hugging Face) \u00b7 TripoSG \u2713 working \u00b7 TRELLIS \u2713 working']"
+  },
+  {
+   "name": "fal.ai is in its own \"paid, with your own key\" group",
+   "ok": true,
+   "detail": "['Free: hf', 'Advanced: paid, with your own key: fal']"
+  },
+  {
+   "name": "no page errors (partly broken)",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "every free engine broken: nothing at all is sent",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "every free engine broken: clear message, templates still offered",
+   "ok": true,
+   "detail": "None of the free AI 3D services is working right now: Stable Fast 3D: broken right now (runtime error on Hugging Face); TripoSG: paused by its owner; TRELLIS: broken right now (configuration error on Hugging Face). Nothi"
+  },
+  {
+   "name": "no page errors (all broken)",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}
