@@ -67,7 +67,7 @@ Not enough pictures to score A/C for all 12 categories yet. To finish: rerun whe
 ## Free quota (measured, anonymous, office network)
 
 * After about 19 successful SF3D generations in roughly one hour, the Space refused:
-  "You have exceeded your ZeroGPU quota (60s requested vs. 89s left). Try again in 9:1…".
+  "You have exceeded your ZeroGPU quota (60s requested vs. 89s left). Try again in 9:1x:xx" — that is **about 9 hours**, not minutes (an earlier note misread it). A retry 26 minutes later got "Try again in 8:40:00".
 * So each SF3D call **reserves 60 s** of GPU quota, even though the model needs only seconds; the left-over quota then
   allowed no further call. The earlier TripoSG refusal said "0s left" while SF3D still worked, so how quotas are counted
   per Space, per network or per visitor is **still not clear**.
@@ -81,3 +81,10 @@ Not enough pictures to score A/C for all 12 categories yet. To finish: rerun whe
 * Weaknesses: loses thin features (mug handle), makes flat objects too thick, original meshes have a few non-manifold
   edges (NEXORA's rebuild fixes them), limited free quota per network.
 * TripoSG: not verified (quota). Kaggle comparison: not run (needs Shahid's own free Kaggle account).
+
+## Retry, 25 Dec 2026 17:20 Pakistan time (Priority 2 run with environment lighting)
+
+All 12 calls were refused at once: "60s requested vs. 89s left. Try again in 8:40:06" (then 8:39:55, 8:39:50 …). No model
+was made, so the improved visual benchmark (environment lighting, correct metal/roughness, identical framing) is
+**ready but not run**. The free anonymous allowance on this network therefore refills roughly 9 hours after it runs out:
+about 19 SF3D models, then a wait of hours. This is the provider's limit; NEXORA now shows the provider's own retry time.
