@@ -1,0 +1,118 @@
+{
+ "version": "v17k.5",
+ "status": "NOT_RUN",
+ "inputs": [
+  {
+   "id": "01",
+   "category": "animal",
+   "prompt": "a sitting red fox with a bushy tail, realistic fur colours",
+   "image": null,
+   "imageSource": null
+  },
+  {
+   "id": "02",
+   "category": "character",
+   "prompt": "a cheerful farmer with a straw hat and blue overalls, stylised",
+   "image": null,
+   "imageSource": null
+  },
+  {
+   "id": "03",
+   "category": "figurine",
+   "prompt": "a small dragon figurine curled around a crystal, collectible quality",
+   "image": null,
+   "imageSource": null
+  },
+  {
+   "id": "04",
+   "category": "toy",
+   "prompt": "a wooden-style toy train engine with round wheels",
+   "image": null,
+   "imageSource": null
+  },
+  {
+   "id": "05",
+   "category": "fantasy",
+   "prompt": "a friendly forest spirit with leaf ears and big eyes",
+   "image": null,
+   "imageSource": null
+  },
+  {
+   "id": "06",
+   "category": "home-decor",
+   "prompt": "a ribbed ceramic vase with a wavy rim",
+   "image": null,
+   "imageSource": null
+  },
+  {
+   "id": "07",
+   "category": "jewellery",
+   "prompt": "a pendant shaped like a crescent moon with a star cut-out",
+   "image": null,
+   "imageSource": null
+  },
+  {
+   "id": "08",
+   "category": "desk",
+   "prompt": "a phone stand shaped like a sleeping cat",
+   "image": null,
+   "imageSource": null
+  },
+  {
+   "id": "09",
+   "category": "mechanical",
+   "prompt": "a gear-driven desk clock with visible cogs",
+   "image": null,
+   "imageSource": null
+  },
+  {
+   "id": "10",
+   "category": "multi-part",
+   "prompt": "a teapot with a separate lid",
+   "image": null,
+   "imageSource": null
+  },
+  {
+   "id": "11",
+   "category": "multi-colour",
+   "prompt": "a ladybug with red shell, black spots and a black head",
+   "image": null,
+   "imageSource": null
+  },
+  {
+   "id": "12",
+   "category": "organic",
+   "prompt": "a gnarled tree stump with roots and moss",
+   "image": null,
+   "imageSource": null
+  },
+  {
+   "id": "13",
+   "category": "decorative",
+   "prompt": "an ornate picture-frame corner with acanthus leaves",
+   "image": null,
+   "imageSource": null
+  },
+  {
+   "id": "14",
+   "category": "miniature",
+   "prompt": "a 28 mm tabletop knight miniature with a shield",
+   "image": null,
+   "imageSource": null
+  },
+  {
+   "id": "15",
+   "category": "arbitrary",
+   "prompt": "a lamp that looks like a jellyfish",
+   "image": null,
+   "imageSource": null
+  },
+  {
+   "id": "16",
+   "category": "product-photo",
+   "prompt": "(Shahid's own product photo)",
+   "image": null,
+   "imageSource": null
+  }
+ ]
+}

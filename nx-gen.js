@@ -6,7 +6,7 @@
 
 // ---------- the models NEXORA can use, with what their licence says about selling what they make ----------
 export const LICENCES = {
-  trellis: { name: 'TRELLIS / TRELLIS.2 (Microsoft)', licence: 'MIT', sell: 'Selling the models and prints is allowed.' },
+  trellis: { name: 'TRELLIS / TRELLIS.2 (Microsoft)', licence: 'MIT (per its repository)', sell: 'Unclear: the repository says MIT, but the TRELLIS project page says research use only. Check before selling. TRELLIS.2 also needs Meta\'s DINOv3 licence.' }, // v17k.5: corrected (was "selling allowed")
   hunyuan: { name: 'Hunyuan3D-2 (Tencent)', licence: 'Tencent Hunyuan 3D Community Licence', sell: 'Allowed outside the EU, the UK and South Korea; it is not licensed in those places. Products with over 1 million monthly users need Tencent’s permission.' },
   triposr: { name: 'TripoSR (Stability AI and Tripo)', licence: 'MIT', sell: 'Selling the models and prints is allowed.' },
   flux: { name: 'FLUX.1 schnell (Black Forest Labs)', licence: 'Apache 2.0', sell: 'The pictures may be used and sold.' },
