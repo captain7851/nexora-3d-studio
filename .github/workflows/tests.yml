@@ -30,7 +30,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - run: npm ci || npm install
-      - run: pip install playwright==1.63.0 numpy pillow && python -m playwright install --with-deps chromium firefox webkit
+      - run: pip install playwright==1.63.0 numpy pillow pygltflib && python -m playwright install --with-deps chromium firefox webkit
       - run: sudo apt-get install -y prusa-slicer
       - run: npm i --no-save axe-core@4.10.2
       - name: cross-browser smoke (Chromium, Firefox, WebKit)

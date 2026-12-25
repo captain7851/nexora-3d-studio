@@ -59,7 +59,15 @@ async def main():
         test('policy blocks an injected inline handler and inline script', x[0] is None and x[1] is None and x[2] >= 2, x)
         # ---- 5. outside program files: fingerprint required
         TF = 'https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js'
-        real = open('/tmp/sri/x_tensorflow-tfjs-4.22.0.tgz/package/dist/tf.min.js', 'rb').read() if os.path.exists('/tmp/sri/x_tensorflow-tfjs-4.22.0.tgz/package/dist/tf.min.js') else None
+        real = None
+        for cand in ('/tmp/sri/x_tensorflow-tfjs-4.22.0.tgz/package/dist/tf.min.js',):
+            if os.path.exists(cand): real = open(cand, 'rb').read()
+        if real is None:  # get the exact published file from npm (same bytes as the CDN serves)
+            import subprocess, tempfile, tarfile
+            d = tempfile.mkdtemp(); subprocess.run(['npm', 'pack', '@tensorflow/tfjs@4.22.0', '--silent'], cwd=d, check=False, capture_output=True)
+            tgz = [f for f in os.listdir(d) if f.endswith('.tgz')]
+            if tgz:
+                with tarfile.open(os.path.join(d, tgz[0])) as t: real = t.extractfile('package/dist/tf.min.js').read()
         seen = []
         async def cdn(route):
             seen.append(route.request.url)
