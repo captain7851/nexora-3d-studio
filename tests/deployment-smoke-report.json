@@ -1,0 +1,84 @@
+{
+  "when": "2026-12-25T04:47:50.771Z",
+  "sub": "/nexora-3d-studio/",
+  "pass": true,
+  "rows": [
+    {
+      "group": "paths",
+      "name": "no root-absolute paths",
+      "ok": true,
+      "warn": false,
+      "detail": "48 local references, all relative"
+    },
+    {
+      "group": "paths",
+      "name": "every referenced file exists",
+      "ok": true,
+      "warn": false,
+      "detail": "all found"
+    },
+    {
+      "group": "paths",
+      "name": "exact letter case (GitHub Pages is case-sensitive)",
+      "ok": true,
+      "warn": false,
+      "detail": "all match"
+    },
+    {
+      "group": "size",
+      "name": "no file over 100 MB (GitHub hard limit)",
+      "ok": true,
+      "warn": false,
+      "detail": "largest vendor/ort/ort-wasm-simd-threaded.wasm 14.8 MB"
+    },
+    {
+      "group": "size",
+      "name": "no file over 50 MB (GitHub warns)",
+      "ok": true,
+      "warn": false,
+      "detail": "none"
+    },
+    {
+      "group": "size",
+      "name": "site under 1 GB (GitHub Pages limit)",
+      "ok": true,
+      "warn": false,
+      "detail": "77 MB in 93 files"
+    },
+    {
+      "group": "size",
+      "name": "first-load download",
+      "ok": true,
+      "warn": false,
+      "detail": "about 2.1 MB before the app can start (AI models load only when used)"
+    },
+    {
+      "group": "security",
+      "name": "no API keys or tokens in the files",
+      "ok": true,
+      "warn": false,
+      "detail": "none found (keys stay in each user's own browser storage)"
+    },
+    {
+      "group": "headers",
+      "name": "works without cross-origin isolation (COOP/COEP)",
+      "ok": true,
+      "warn": false,
+      "detail": "threads are used only when the page is isolated; otherwise one thread (slower AI, still works)"
+    },
+    {
+      "group": "headers",
+      "name": "service worker scope",
+      "ok": true,
+      "warn": false,
+      "detail": "registered relative to the app (./sw.js), so it stays inside the repo sub-folder"
+    },
+    {
+      "group": "serve",
+      "name": "app served from a sub-folder",
+      "ok": true,
+      "warn": false,
+      "detail": "index plus 48 referenced files load from /nexora-3d-studio/ with the right types"
+    }
+  ]
+}

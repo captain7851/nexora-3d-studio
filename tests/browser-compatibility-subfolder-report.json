@@ -1,0 +1,70 @@
+{
+  "url": "http://127.0.0.1:8790/nexora-3d-studio/index.html",
+  "when": "2026-12-25 09:47",
+  "browsers": [
+    {
+      "browser": "chromium",
+      "status": "PASS",
+      "checks": {
+        "startup": {
+          "ok": true,
+          "detail": "ready in 2.4 s"
+        },
+        "webgl": {
+          "ok": true,
+          "detail": "WebGL available"
+        },
+        "wasm": {
+          "ok": true,
+          "detail": "Manifold geometry engine loaded"
+        },
+        "products": {
+          "ok": true,
+          "detail": "5/5 products built"
+        },
+        "stl3mf": {
+          "ok": true,
+          "detail": "5/5 STL + 3MF exports read back"
+        },
+        "painted3mf": {
+          "ok": true,
+          "detail": "5/5 painted 3MF files made (each read back inside the app)"
+        },
+        "undoRedo": {
+          "ok": true,
+          "detail": "5/5 undo + redo round trips kept the project"
+        },
+        "reloadRecovery": {
+          "ok": true,
+          "detail": "autosaved: True; 5 parts before reload, 5 after Restore"
+        },
+        "failedAI": {
+          "ok": true,
+          "detail": "message shown: True; app still builds: 3 parts"
+        },
+        "noErrors": {
+          "ok": true,
+          "detail": "0 uncaught errors or unhandled rejections"
+        },
+        "memory": {
+          "ok": true,
+          "detail": "{\"geometries\": 34, \"textures\": 4, \"programs\": 12, \"engineMB\": 33, \"heapMB\": 24, \"heapLimitMB\": 4108}"
+        }
+      },
+      "version": "158.0.8127.107"
+    },
+    {
+      "browser": "firefox",
+      "status": "NOT_TESTED",
+      "checks": {},
+      "reason": "could not start here: BrowserType.launch: Executable doesn't exist at /opt/pw-browsers/firefox-1543/firefox/firefox"
+    },
+    {
+      "browser": "webkit",
+      "status": "NOT_TESTED",
+      "checks": {},
+      "reason": "could not start here: BrowserType.launch: Executable doesn't exist at /opt/pw-browsers/webkit-2359/pw_run.sh"
+    }
+  ],
+  "status": "PASS"
+}

@@ -1,0 +1,218 @@
+{
+  "_how": "Gate 2 physical print validation. Fill in ONLY after a real print. A product with no print stays NOT_TESTED. Measure with calipers; write the real numbers, not estimates. Dimension rule: within +/-max(0.3 mm, 1%) of the expected size. Use tests/product-physical-validation.html to fill this in, then send the copied JSON to Claude. Nobody needs to buy a printer, software or service for this.",
+  "version": "v17k.2",
+  "baseline": {
+    "printer": "any FDM",
+    "nozzle": "0.4 mm",
+    "filament": "PLA",
+    "layerHeight": "0.20 mm"
+  },
+  "tolerance": "+/- max(0.3 mm, 1%)",
+  "status": "NOT_TESTED",
+  "products": {
+    "ladybug": {
+      "name": "Ladybug glass marker",
+      "status": "NOT_TESTED",
+      "expectedSizeMM": [
+        35.05,
+        30.03,
+        25.05
+      ],
+      "measuredSizeMM": null,
+      "printer": null,
+      "nozzle": null,
+      "filament": null,
+      "layerHeight": null,
+      "slicer": null,
+      "supports": null,
+      "checks": {
+        "rim30": {
+          "what": "Slides onto a 3.0 mm glass rim and stays on",
+          "result": null
+        },
+        "rim40": {
+          "what": "4.0 mm rim: does NOT fit (expected; the slot is for 3 mm glass)",
+          "result": null
+        },
+        "spots": {
+          "what": "Spots, eyes and antennae printed cleanly",
+          "result": null
+        }
+      },
+      "geometry": {
+        "missingWalls": null,
+        "unintendedHoles": null,
+        "layerSeparation": null,
+        "detachedParts": null
+      },
+      "photos": [],
+      "failureNotes": null,
+      "tester": null,
+      "date": null
+    },
+    "moon-lantern": {
+      "name": "Moon lantern",
+      "status": "NOT_TESTED",
+      "expectedSizeMM": [
+        100,
+        100,
+        120
+      ],
+      "measuredSizeMM": null,
+      "printer": null,
+      "nozzle": null,
+      "filament": null,
+      "layerHeight": null,
+      "slicer": null,
+      "supports": null,
+      "checks": {
+        "led": {
+          "what": "A standard LED tealight (38 mm) fits inside",
+          "result": null
+        },
+        "stable": {
+          "what": "Stands level without rocking",
+          "result": null
+        },
+        "light": {
+          "what": "Light shows through the star windows and moon phases",
+          "result": null
+        },
+        "nosupport": {
+          "what": "Printed with no supports, windows clean",
+          "result": null
+        }
+      },
+      "geometry": {
+        "missingWalls": null,
+        "unintendedHoles": null,
+        "layerSeparation": null,
+        "detachedParts": null
+      },
+      "photos": [],
+      "failureNotes": null,
+      "tester": null,
+      "date": null
+    },
+    "flexi-axolotl": {
+      "name": "Flexi axolotl",
+      "status": "NOT_TESTED",
+      "expectedSizeMM": [
+        120.01,
+        48.97,
+        10.1
+      ],
+      "measuredSizeMM": null,
+      "printer": null,
+      "nozzle": null,
+      "filament": null,
+      "layerHeight": null,
+      "slicer": null,
+      "supports": null,
+      "checks": {
+        "joints": {
+          "what": "All 4 joints captured (pieces do not come apart)",
+          "result": null
+        },
+        "cycles10": {
+          "what": "10 bend cycles left and right without sticking or breaking",
+          "result": null
+        },
+        "printinplace": {
+          "what": "Came off the bed as one connected toy (print in place)",
+          "result": null
+        }
+      },
+      "geometry": {
+        "missingWalls": null,
+        "unintendedHoles": null,
+        "layerSeparation": null,
+        "detachedParts": null
+      },
+      "photos": [],
+      "failureNotes": null,
+      "tester": null,
+      "date": null
+    },
+    "plant-label": {
+      "name": "Plant label",
+      "status": "NOT_TESTED",
+      "expectedSizeMM": [
+        100,
+        20,
+        2
+      ],
+      "measuredSizeMM": null,
+      "printer": null,
+      "nozzle": null,
+      "filament": null,
+      "layerHeight": null,
+      "slicer": null,
+      "supports": null,
+      "checks": {
+        "read": {
+          "what": "Name readable from 1 m",
+          "result": null
+        },
+        "inlay": {
+          "what": "Inlay colour clean, no gaps or smudges",
+          "result": null
+        },
+        "strength": {
+          "what": "Survives being pushed into firm soil",
+          "result": null
+        }
+      },
+      "geometry": {
+        "missingWalls": null,
+        "unintendedHoles": null,
+        "layerSeparation": null,
+        "detachedParts": null
+      },
+      "photos": [],
+      "failureNotes": null,
+      "tester": null,
+      "date": null
+    },
+    "lucky-pig": {
+      "name": "Lucky pig",
+      "status": "NOT_TESTED",
+      "expectedSizeMM": [
+        35.5,
+        41.55,
+        60.0
+      ],
+      "measuredSizeMM": null,
+      "printer": null,
+      "nozzle": null,
+      "filament": null,
+      "layerHeight": null,
+      "slicer": null,
+      "supports": null,
+      "checks": {
+        "stand": {
+          "what": "Stands on its base without tipping",
+          "result": null
+        },
+        "clover": {
+          "what": "Clover attached, not snapped",
+          "result": null
+        },
+        "supports": {
+          "what": "Supports removed without damage",
+          "result": null
+        }
+      },
+      "geometry": {
+        "missingWalls": null,
+        "unintendedHoles": null,
+        "layerSeparation": null,
+        "detachedParts": null
+      },
+      "photos": [],
+      "failureNotes": null,
+      "tester": null,
+      "date": null
+    }
+  }
+}

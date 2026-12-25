@@ -1,4 +1,4 @@
-NEXORA 3D STUDIO v17k.2 - complete source (all 88 files of the live artifact)
+NEXORA 3D STUDIO v17k.3 - complete source (all 88 files of the live artifact)
 
 Everything the live app uses is in this ZIP: NEXORA's own code, the vendor libraries (three.js, Manifold WASM,
 cannon-es, OCCT CAD reader, ONNX Runtime, TensorFlow.js) with their licences, the in-browser AI model weights
@@ -54,6 +54,21 @@ Changes in v17k (Stage 1: reliable exports, honest claims, memory):
    80% of the page's limit. The shape cache now has a size limit (96, 192 or 384 MB by quality mode): before, each
    remesh + undo kept about 9 MB until 500 entries piled up. Remesh volume report now counts overlapping parts once.
 Tests: node tests/run-tests.mjs (71 tests) and python tests/browser-stress.py (memory in a real browser).
+
+Changes in v17k.3 (Stage 3.1: real-world product validation; ChatGPT's plan):
+- No app code changed in this step; it adds the validation tools and records. All earlier tests still pass.
+- Gate 1, visual review: tests/product-review-sheet.html (six straight views per product, score boxes, a critical-defect
+  tick, reviewer name, "Copy scores as JSON"); tests/apply-visual-review.py puts the scores into
+  tests/product-visual-review.json (status PENDING until a person scores; reviewer, date, comments, evidence files).
+- Gate 2, physical prints: tests/product-physical-validation.html (form to fill next to the printer; checks each
+  measured size against +/-max(0.3 mm, 1%) itself) and tests/apply-physical-validation.py into
+  tests/product-physical-validation.json. Every product is NOT_TESTED until a real print is measured.
+- Browsers: tests/browser-compatibility.py tests Chromium, Firefox and WebKit where they can start (start-up, WebGL,
+  WASM, 5 products, undo/redo, STL/3MF/painted 3MF read back, reload recovery, failed AI, no uncaught errors or
+  unhandled rejections). Here: Chromium PASS; Firefox and WebKit NOT_TESTED (cannot be installed in this workspace).
+- Free hosting: tests/deployment-smoke.mjs checks GitHub Pages readiness without publishing anything (relative paths,
+  exact letter case, sizes, file types, no keys in files, no COOP/COEP needed, service worker scope) and serves the
+  app from a /nexora-3d-studio/ sub-folder. All checks pass, and the browser test passes on that sub-folder too.
 
 Changes in v17k.2 (Stage 3, Gates 3 and 4: exports you can trust, and a stress test in a real browser):
 - Every STL, 3MF, painted 3MF, plate 3MF and zip is read back inside the app before it is called saved: triangle count,
