@@ -10,6 +10,7 @@ import { intersectionText } from './nx-intersect.js';
 import { installFastPick, refitBVH } from './nx-fast.js';
 import { PRESETS } from './presets.js';
 import { flatWarnings, FLAT_RE, flatPresetFor } from './presets-flat.js';
+import { PRECISION_RE, precisionPresetFor, sizesFrom, precisionWarnings } from './presets-precision.js';
 import { analyzeQuality, qualityAdvice } from './nx-quality.js';
 import * as PREP from './nx-prep.js';
 import * as EST from './nx-estimate.js';
@@ -641,7 +642,7 @@ function renderSelPanel() {
   } else if (o.type === 'design') {
     const fp = o.geo.presetId && PRESETS.find(x => x.id === o.geo.presetId);
     h += `<h3>Product settings</h3>${fp?.method ? `<p class="note"><b>Made by: ${esc(fp.method)}</b> — exact outline and sizes, not AI.</p>` : ''}<p class="note">${esc(o.geo.summary || '')}</p>` + o.geo.params.map(p => paramHTML(p, 'dp_', p.value)).join('');
-    if (fp?.flat) { const ws = flatWarnings(Object.fromEntries(o.geo.params.map(p => [p.id, p.value]))); h += `<div id="flatWarn">${ws.length ? ws.map(x => `<p class="msg ${x.level === 'error' ? 'err' : 'warn'}">${esc(x.text)}</p>`).join('') : '<p class="msg ok">Sizes look printable for a 0.4 mm nozzle (the print check still checks the real shape).</p>'}</div>`; }
+    if (fp?.flat || fp?.precision) { const ws = (fp.flat ? flatWarnings : P => precisionWarnings(fp.id, P))(Object.fromEntries(o.geo.params.map(p => [p.id, p.value]))); h += `<div id="flatWarn">${ws.length ? ws.map(x => `<p class="msg ${x.level === 'error' ? 'err' : 'warn'}">${esc(x.text)}</p>`).join('') : '<p class="msg ok">Sizes look printable for a 0.4 mm nozzle (the print check still checks the real shape).</p>'}</div>`; }
     const pr = o.geo.print || {}; const tips = [pr.orientation && 'Orientation: ' + pr.orientation, pr.supports && 'Supports: ' + pr.supports, pr.layer && 'Layer: ' + pr.layer, pr.infill && 'Infill: ' + pr.infill, pr.notes].filter(Boolean).join(' · ');
     if (tips) h += `<p class="note">${esc(tips)}</p>`;
     h += `<button class="btn ghost pro-only" id="editScript">Edit its script</button>`;
@@ -678,7 +679,7 @@ function renderSelPanel() {
   if (o.type === 'design') {
     // one product made of colour parts: a setting changed on one part changes it on every part of that product
     const sibs = o.geo.part != null && o.parent ? project.objects.filter(x => x !== o && x.parent === o.parent && x.type === 'design' && x.geo?.part != null && x.geo.code === o.geo.code) : [];
-    for (const p of o.geo.params) bindParam(p, 'dp_', null, v => { p.value = v; for (const sb of sibs) { const q = sb.geo.params.find(z => z.id === p.id); if (q) q.value = v; } if ($('flatWarn')) { const ws = flatWarnings(Object.fromEntries(o.geo.params.map(z => [z.id, z.value]))); $('flatWarn').innerHTML = ws.length ? ws.map(x => `<p class="msg ${x.level === 'error' ? 'err' : 'warn'}">${esc(x.text)}</p>`).join('') : '<p class="msg ok">Sizes look printable for a 0.4 mm nozzle (the print check still checks the real shape).</p>'; } soon(() => afterChange({ keepPanels: p.type !== 'select' }), 250); }, 'Change');
+    for (const p of o.geo.params) bindParam(p, 'dp_', null, v => { p.value = v; for (const sb of sibs) { const q = sb.geo.params.find(z => z.id === p.id); if (q) q.value = v; } if ($('flatWarn')) { const pp = o.geo.presetId && PRESETS.find(x => x.id === o.geo.presetId); const ws = (pp?.precision ? P => precisionWarnings(pp.id, P) : flatWarnings)(Object.fromEntries(o.geo.params.map(z => [z.id, z.value]))); $('flatWarn').innerHTML = ws.length ? ws.map(x => `<p class="msg ${x.level === 'error' ? 'err' : 'warn'}">${esc(x.text)}</p>`).join('') : '<p class="msg ok">Sizes look printable for a 0.4 mm nozzle (the print check still checks the real shape).</p>'; } soon(() => afterChange({ keepPanels: p.type !== 'select' }), 250); }, 'Change');
     const es = $('editScript'); if (es) es.onclick = () => openScript({ name: o.name, summary: o.geo.summary, params: o.geo.params, code: o.geo.code, print: o.geo.print }, o.id);
   }
   if (S.PRIMS[o.type]) {
@@ -1415,6 +1416,20 @@ async function generateAI(text, hasRefs, force) {
 }
 // flat products (keychain, coaster, plant label, nameplate, tag): exact outlines beat single-picture AI, which made
 // flat things far too thick on the benchmark. They go to the precision maker; "Use AI instead" stays one click away.
+// workflow stage: useful precision products (box with lid, L-bracket, organiser tray) from words, sizes included
+function precisionRoute(text, hasRefs) {
+  if (hasRefs || !PRECISION_RE.test(text || '')) return false;
+  const id = precisionPresetFor(text); if (!id) return false;
+  const t = String(text); const set = {}; const sz = (sizesFrom(t) || []).filter(v => v >= 10);
+  if (id === 'box-with-lid' && sz.length) [set.innerW, set.innerD, set.innerH] = sz;
+  if (id === 'organiser-tray') { if (sz.length) [set.width, set.depth, set.height] = sz; const g = /\b(\d)\s*(?:x|×|by)\s*(\d)\b(?!\s*(?:mm|cm|\d))/i.exec(t); if (g) { set.cols = +g[1]; set.rows = +g[2]; } }
+  if (id === 'l-bracket' && sz.length) { set.legA = sz[0]; set.legB = sz[1] ?? sz[0]; if (sz[2]) set.width = sz[2]; }
+  const screw = /(\d(?:\.\d)?)\s*mm\s*(?:screw|hole)/i.exec(t); if (id === 'l-bracket' && screw) set.screwD = +screw[1];
+  for (const k of Object.keys(set)) if (!(set[k] > 0)) delete set[k];
+  addPreset(id, text, (g, kids) => { if (Object.keys(set).length) { for (const k of kids.length ? kids : [g]) for (const p of k.geo?.params || []) if (p.id in set) p.value = Math.min(p.max ?? Infinity, Math.max(p.min ?? -Infinity, set[p.id])); afterChange({}); } });
+  const el = $('genMsg'); if (el) { el.className = 'msg ok'; el.innerHTML = `NEXORA made this with its <b>precision maker</b> (exact sizes in mm, not AI)${Object.keys(set).length ? ' using the sizes you typed' : ''}. Change every size in Product settings.`; }
+  return true;
+}
 function flatRoute(text, hasRefs) {
   if (hasRefs || !FLAT_RE.test(text || '')) return false;
   const id = flatPresetFor(text); const q = /["“]([^"”]{1,24})["”]|(?:says|saying|name|text|with)\s+['‘]?([A-Za-z0-9][\w .'-]{0,22}?)['’]?\s*$/i.exec(text || ''); const word = q ? (q[1] || q[2] || '').trim() : '';
@@ -1426,7 +1441,7 @@ async function generate(text) {
   const method = $('method').value; const hasRefs = (project.refs || []).length > 0;
   // v17k.1: a request that a tested free template covers completely (every word understood, the same shape) is made
   // by that template even on the AI route: instant, free, and checked for printing. Everything else still goes to AI.
-  if ((method === 'ai' || method === 'auto') && text && flatRoute(text, hasRefs)) return;
+  if ((method === 'ai' || method === 'auto') && text && (flatRoute(text, hasRefs) || precisionRoute(text, hasRefs))) return;
   if (method === 'ai') { const u0 = !hasRefs && text ? S.understand(text) : null; if (!(u0 && u0.kind && !u0.mismatch && !(u0.unknown || []).length)) return generateAI(text, hasRefs); generate.viaTemplate = true; } else generate.viaTemplate = false;
   if (method === 'photo3d' || (method === 'auto' && hasRefs)) return photoTo3D(text, 'depth');
   if (method === 'photoplan') return photoPlan(text);

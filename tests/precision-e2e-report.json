@@ -1,0 +1,56 @@
+{
+ "pass": 10,
+ "fail": 0,
+ "rows": [
+  {
+   "name": "\"storage box with lid 100x50x30 mm\" \u2192 precision box, inside 100 \u00d7 50 \u00d7 30",
+   "ok": true,
+   "detail": "(100, 50, 30)"
+  },
+  {
+   "name": "message says precision maker, not AI, sizes used",
+   "ok": true,
+   "detail": "NEXORA made this with its precision maker (exact sizes in mm, not AI) using the sizes you typed. Change every size in Product settings."
+  },
+  {
+   "name": "real model: box 104 \u00d7 54 \u00d7 31.6 and a lid beside it (2 pieces)",
+   "ok": true,
+   "detail": "{'size': [216, 54, 31.6], 'pieces': 2}"
+  },
+  {
+   "name": "wall 1 mm \u2192 \"only two nozzle lines\" warning at once (the slider itself stops below 0.8 mm)",
+   "ok": true,
+   "detail": "Wall 1 mm is only two nozzle lines; 1.6 mm or more is sturdier."
+  },
+  {
+   "name": "box and lid parts keep the same settings",
+   "ok": true,
+   "detail": "[1, 1]"
+  },
+  {
+   "name": "\"shelf bracket 80x60 with 5 mm screw holes\" \u2192 bracket 80/60, 5 mm holes",
+   "ok": true,
+   "detail": "(80, 60, 5)"
+  },
+  {
+   "name": "\"drawer organiser tray 200x120x40, 4x3\" \u2192 tray 200 \u00d7 120 \u00d7 40, 4 columns \u00d7 3 rows",
+   "ok": true,
+   "detail": "(200, 120, 40, 4, 3)"
+  },
+  {
+   "name": "tray exports (STL + 3MF read back)",
+   "ok": true,
+   "detail": "2700"
+  },
+  {
+   "name": "a dragon figurine is NOT made by the precision maker",
+   "ok": true,
+   "detail": "Making it with the big AI models: your words \u2192 a picture \u2192 a coloured 3D model \u2192 a printable solid. It takes a few minut"
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}

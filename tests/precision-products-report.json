@@ -1,0 +1,177 @@
+{
+ "when": "2026-12-25T18:38:48.567Z",
+ "pass": 34,
+ "fail": 0,
+ "rows": [
+  {
+   "name": "three precision products are in the template list, labelled not AI",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "box and lid are closed solids",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "box outside = inside + 2 walls, height = floor + inside height",
+   "ok": true,
+   "detail": "84,64,41.6"
+  },
+  {
+   "name": "the inside is exactly 80 × 60 × 40 mm: a 79.9 × 59.9 mm block fits without touching",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "…and a 80.2 × 60.2 mm block does not fit (no hidden extra room)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lid placed on the box: the lip does not hit the walls",
+   "ok": true,
+   "detail": "-0.000000"
+  },
+  {
+   "name": "control: a lid made 0.1 mm too big DOES hit the walls (the test can see a bad fit)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lid lip outside = inside minus the set gap on each side (79.5 × 59.5 mm)",
+   "ok": true,
+   "detail": "79.5,59.5,4.99"
+  },
+  {
+   "name": "3 dividers make 4 compartments",
+   "ok": true,
+   "detail": "5 outlines (1 outside + compartments)"
+  },
+  {
+   "name": "box slices in PrusaSlicer",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lid slices in PrusaSlicer",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "default box: no warnings; 0.05 mm gap and 0.6 mm walls are warned",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "bracket is a closed solid",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "bracket size: flat leg 50, width 20, upright 50 mm",
+   "ok": true,
+   "detail": "50,20,50"
+  },
+  {
+   "name": "2 holes per leg = 4 through holes (genus 4)",
+   "ok": true,
+   "detail": "genus 4"
+  },
+  {
+   "name": "a screw (4.3 mm) passes straight through the flat-leg hole",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "3 holes per leg on 80 mm legs = 6 through holes",
+   "ok": true,
+   "detail": "6"
+  },
+  {
+   "name": "countersinks never run into each other: 3 holes on 50 mm legs make only what fits, and it is said",
+   "ok": true,
+   "detail": "Only 2 of 3 holes fit on the upright leg (50 mm) with 2 mm between them and the gusset; make the leg longer or use fewer holes. | Only 2 of 3 holes fit on the flat leg (50 mm) with 2 mm between them and the gusset; make the leg longer or use fewer holes."
+  },
+  {
+   "name": "countersink opens toward the screw head (wider hole at the top face than inside the leg)",
+   "ok": true,
+   "detail": "879.2 < 968.3 mm²"
+  },
+  {
+   "name": "no gusset, no countersink: still closed with 4 holes",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "bracket slices in PrusaSlicer",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "a 6 mm hole in a 9 mm wide bracket is an error",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "tray is a closed solid of 150 × 100 × 30 mm",
+   "ok": true,
+   "detail": "150,100,30"
+  },
+  {
+   "name": "3 columns × 2 rows = 6 compartments",
+   "ok": true,
+   "detail": "7"
+  },
+  {
+   "name": "each compartment is exactly (150 − 4 × 1.6) / 3 = 47.87 mm wide",
+   "ok": true,
+   "detail": "47.87 mm"
+  },
+  {
+   "name": "5 × 4 tray: 20 compartments",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "tray slices in PrusaSlicer",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "impossible grid gives a clear message, not a broken model",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "box-with-lid: measured quality has no FAIL",
+   "ok": true,
+   "detail": "PASS "
+  },
+  {
+   "name": "l-bracket: measured quality has no FAIL",
+   "ok": true,
+   "detail": "PASS "
+  },
+  {
+   "name": "organiser-tray: measured quality has no FAIL",
+   "ok": true,
+   "detail": "PASS "
+  },
+  {
+   "name": "\"box with lid 100x50x30\" → box, sizes read",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "\"shelf bracket\" → bracket; \"drawer organiser 3x4\" → tray",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "a dragon figurine is not routed here",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}
