@@ -7,7 +7,7 @@
   "sameShell": 0,
   "betweenShells": 1,
   "tested": 1,
-  "ms": 1,
+  "ms": 0,
   "text": "Self-intersections: 1 pairs of triangles pass through each other (between separate pieces: they overlap). Not repaired: rebuild it as a solid or fix it in the source program."
  },
  {
@@ -62,7 +62,7 @@
   "sameShell": 0,
   "betweenShells": 0,
   "tested": 192,
-  "ms": 2,
+  "ms": 3,
   "text": "Self-intersections: none found (every triangle checked)."
  },
  {
@@ -73,7 +73,7 @@
   "sameShell": 0,
   "betweenShells": 0,
   "tested": 108,
-  "ms": 0,
+  "ms": 2,
   "text": "Self-intersections: none found (every triangle checked)."
  },
  {
@@ -106,7 +106,7 @@
   "sameShell": 0,
   "betweenShells": 0,
   "tested": 108,
-  "ms": 1,
+  "ms": 0,
   "text": "Self-intersections: none found (every triangle checked)."
  },
  {
@@ -117,7 +117,7 @@
   "sameShell": 0,
   "betweenShells": 0,
   "tested": 6480,
-  "ms": 18,
+  "ms": 29,
   "text": "Self-intersections: none found (every triangle checked)."
  },
  {
@@ -128,7 +128,7 @@
   "sameShell": 0,
   "betweenShells": 0,
   "tested": 6480,
-  "ms": 12,
+  "ms": 20,
   "text": "Self-intersections: none found (every triangle checked)."
  },
  {
@@ -201,7 +201,7 @@
   "case": "43 200-triangle soup",
   "got": "NONE",
   "tested": 367152,
-  "ms": 666
+  "ms": 892
  },
  {
   "case": "product ladybug/colour-1.stl",
@@ -209,7 +209,7 @@
   "got": "NONE",
   "count": 0,
   "tested": 110796,
-  "ms": 807
+  "ms": 1273
  },
  {
   "case": "product ladybug/colour-2.stl",
@@ -217,7 +217,7 @@
   "got": "NONE",
   "count": 0,
   "tested": 90359,
-  "ms": 1032
+  "ms": 1562
  },
  {
   "case": "product ladybug/colour-3.stl",
@@ -225,7 +225,7 @@
   "got": "NONE",
   "count": 0,
   "tested": 17898,
-  "ms": 31
+  "ms": 39
  },
  {
   "case": "product ladybug/colour-4.stl",
@@ -233,7 +233,7 @@
   "got": "NONE",
   "count": 0,
   "tested": 6456,
-  "ms": 4
+  "ms": 6
  },
  {
   "case": "product ladybug/model.stl",
@@ -241,7 +241,7 @@
   "got": "NONE",
   "count": 0,
   "tested": 100978,
-  "ms": 597
+  "ms": 758
  },
  {
   "case": "product moon-lantern/colour-1.stl",
@@ -249,7 +249,7 @@
   "got": "NONE",
   "count": 0,
   "tested": 155550,
-  "ms": 2991
+  "ms": 5735
  },
  {
   "case": "product moon-lantern/model.stl",
@@ -257,7 +257,7 @@
   "got": "NONE",
   "count": 0,
   "tested": 155550,
-  "ms": 2885
+  "ms": 5027
  },
  {
   "case": "product flexi-axolotl/colour-1.stl",
@@ -265,7 +265,7 @@
   "got": "NONE",
   "count": 0,
   "tested": 67472,
-  "ms": 258
+  "ms": 303
  },
  {
   "case": "product flexi-axolotl/colour-2.stl",
@@ -273,7 +273,7 @@
   "got": "NONE",
   "count": 0,
   "tested": 7776,
-  "ms": 7
+  "ms": 10
  },
  {
   "case": "product flexi-axolotl/colour-3.stl",
@@ -281,7 +281,7 @@
   "got": "NONE",
   "count": 0,
   "tested": 4298,
-  "ms": 4
+  "ms": 5
  },
  {
   "case": "product flexi-axolotl/model.stl",
@@ -289,7 +289,7 @@
   "got": "NONE",
   "count": 0,
   "tested": 80851,
-  "ms": 189
+  "ms": 226
  },
  {
   "case": "product plant-label/colour-1.stl",
@@ -297,7 +297,7 @@
   "got": "NONE",
   "count": 0,
   "tested": 28430,
-  "ms": 53
+  "ms": 70
  },
  {
   "case": "product plant-label/colour-2.stl",
@@ -305,7 +305,7 @@
   "got": "NONE",
   "count": 0,
   "tested": 21788,
-  "ms": 23
+  "ms": 36
  },
  {
   "case": "product plant-label/model.stl",
@@ -313,7 +313,7 @@
   "got": "NONE",
   "count": 0,
   "tested": 17949,
-  "ms": 35
+  "ms": 59
  },
  {
   "case": "product lucky-pig/colour-1.stl",
@@ -321,7 +321,7 @@
   "got": "NONE",
   "count": 0,
   "tested": 150639,
-  "ms": 591
+  "ms": 807
  },
  {
   "case": "product lucky-pig/colour-2.stl",
@@ -329,7 +329,7 @@
   "got": "NONE",
   "count": 0,
   "tested": 42262,
-  "ms": 59
+  "ms": 66
  },
  {
   "case": "product lucky-pig/colour-3.stl",
@@ -337,7 +337,7 @@
   "got": "NONE",
   "count": 0,
   "tested": 57739,
-  "ms": 67
+  "ms": 106
  },
  {
   "case": "product lucky-pig/colour-4.stl",
@@ -345,7 +345,7 @@
   "got": "NONE",
   "count": 0,
   "tested": 36431,
-  "ms": 33
+  "ms": 47
  },
  {
   "case": "product lucky-pig/colour-5.stl",
@@ -353,7 +353,7 @@
   "got": "NONE",
   "count": 0,
   "tested": 19416,
-  "ms": 14
+  "ms": 21
  },
  {
   "case": "product lucky-pig/colour-6.stl",
@@ -361,7 +361,7 @@
   "got": "NONE",
   "count": 0,
   "tested": 19416,
-  "ms": 13
+  "ms": 21
  },
  {
   "case": "product lucky-pig/model.stl",
@@ -369,6 +369,6 @@
   "got": "NONE",
   "count": 0,
   "tested": 197640,
-  "ms": 2112
+  "ms": 2848
  }
 ]

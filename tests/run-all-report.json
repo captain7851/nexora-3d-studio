@@ -1,0 +1,110 @@
+{
+ "when": "2026-12-25T18:56:42.651Z",
+ "quick": true,
+ "suites": 17,
+ "failed": 0,
+ "results": [
+  {
+   "suite": "scripts/build.mjs",
+   "ok": true,
+   "summary": "app.min.js is up to date with the sources",
+   "seconds": 0
+  },
+  {
+   "suite": "tests/run-tests.mjs",
+   "ok": true,
+   "summary": "81/81 passed",
+   "seconds": 116
+  },
+  {
+   "suite": "tests/mesh-repair-adversarial.mjs",
+   "ok": true,
+   "summary": "118/118 passed",
+   "seconds": 23
+  },
+  {
+   "suite": "tests/mesh-repair-join.mjs",
+   "ok": true,
+   "summary": "18 passed, 0 failed",
+   "seconds": 1
+  },
+  {
+   "suite": "tests/mesh-self-intersection.mjs",
+   "ok": true,
+   "summary": "65/65 passed",
+   "seconds": 21
+  },
+  {
+   "suite": "tests/geometry-quality.mjs",
+   "ok": true,
+   "summary": "28 passed, 0 failed",
+   "seconds": 1
+  },
+  {
+   "suite": "tests/flat-products.mjs",
+   "ok": true,
+   "summary": "40 passed, 0 failed",
+   "seconds": 93
+  },
+  {
+   "suite": "tests/precision-products.mjs",
+   "ok": true,
+   "summary": "34 passed, 0 failed",
+   "seconds": 10
+  },
+  {
+   "suite": "tests/print-estimate.mjs",
+   "ok": true,
+   "summary": "6 passed, 0 failed",
+   "seconds": 1
+  },
+  {
+   "suite": "tests/product-mech.mjs",
+   "ok": true,
+   "summary": "}",
+   "seconds": 1
+  },
+  {
+   "suite": "tests/ai-provider-contract.mjs",
+   "ok": true,
+   "summary": "34/34 passed",
+   "seconds": 3
+  },
+  {
+   "suite": "tests/hf-provider.mjs",
+   "ok": true,
+   "summary": "18 passed, 0 failed",
+   "seconds": 0
+  },
+  {
+   "suite": "tests/ai-output-validation.mjs",
+   "ok": true,
+   "summary": "23/23 passed",
+   "seconds": 0
+  },
+  {
+   "suite": "tests/ai-source-preservation.mjs",
+   "ok": true,
+   "summary": "53 passed, 0 failed",
+   "seconds": 0
+  },
+  {
+   "suite": "tests/network-resilience.mjs",
+   "ok": true,
+   "summary": "9/9 passed",
+   "seconds": 3
+  },
+  {
+   "suite": "tests/quota-message.mjs",
+   "ok": true,
+   "summary": "5 passed, 0 failed",
+   "seconds": 0
+  },
+  {
+   "suite": "tests/deployment-smoke.mjs",
+   "ok": true,
+   "summary": "Ready for GitHub Pages as far as this check can tell. Nothing was published.",
+   "seconds": 1
+  }
+ ]
+}

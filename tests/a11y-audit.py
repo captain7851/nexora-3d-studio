@@ -3,7 +3,7 @@
 import asyncio, os, shutil, sys, json
 from playwright.async_api import async_playwright
 URL = next((a for a in sys.argv[1:] if a.startswith('http')), 'http://127.0.0.1:8765/index.html')
-AXE = sys.argv[sys.argv.index('--axe') + 1] if '--axe' in sys.argv else '/tmp/esb/node_modules/axe-core/axe.min.js'
+AXE = sys.argv[sys.argv.index('--axe') + 1] if '--axe' in sys.argv else next((p for p in (os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'node_modules', 'axe-core', 'axe.min.js'), '/tmp/esb/node_modules/axe-core/axe.min.js') if os.path.exists(p)), '')
 CHROME = shutil.which('google-chrome') or shutil.which('chromium'); HERE = os.path.dirname(os.path.abspath(__file__))
 SCREENS = ['home', 'studio:create', 'studio:model', 'studio:materials', 'studio:print', 'studio:projects', 'studio:library']
 async def audit(pg, name):

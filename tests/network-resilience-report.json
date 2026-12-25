@@ -1,12 +1,12 @@
 {
-  "when": "2026-12-25T18:33:54.289Z",
+  "when": "2026-12-25T18:56:41.651Z",
   "pass": 9,
   "total": 9,
   "results": [
     {
       "name": "normal result still arrives",
       "pass": true,
-      "extra": "154 ms"
+      "extra": "156 ms"
     },
     {
       "name": "silent first request ends (no endless wait)",
@@ -21,7 +21,7 @@
     {
       "name": "silent result stream is stopped after the stall limit",
       "pass": true,
-      "extra": "454 ms: a/b stopped sending anything for 1 seconds. The connection was probably lost; try again."
+      "extra": "452 ms: a/b stopped sending anything for 1 seconds. The connection was probably lost; try again."
     },
     {
       "name": "heartbeats without a result still end at the overall limit",
@@ -31,7 +31,7 @@
     {
       "name": "silent photo upload ends with a clear message",
       "pass": true,
-      "extra": "300 ms: a/b did not answer within 1 seconds. The internet connection may be slow or lost; try agai"
+      "extra": "302 ms: a/b did not answer within 1 seconds. The internet connection may be slow or lost; try agai"
     },
     {
       "name": "offline: clear message, no network use, no retry delay",
@@ -46,7 +46,7 @@
     {
       "name": "fal.ai silent request ends",
       "pass": true,
-      "extra": "301 ms: fal.ai did not answer within 1 seconds. The internet connection may be slow or l"
+      "extra": "300 ms: fal.ai did not answer within 1 seconds. The internet connection may be slow or l"
     }
   ]
 }

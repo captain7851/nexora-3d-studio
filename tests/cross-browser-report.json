@@ -1,0 +1,31 @@
+{
+ "pass": 5,
+ "fail": 0,
+ "rows": [
+  {
+   "name": "chromium: app and 3D engine start",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "chromium: 3D view (WebGL) available or clearly reported",
+   "ok": true,
+   "detail": "WebGL on"
+  },
+  {
+   "name": "chromium: a product is made",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "chromium: STL + 3MF export and read back",
+   "ok": true,
+   "detail": "11540"
+  },
+  {
+   "name": "chromium: no page errors",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}
