@@ -807,8 +807,8 @@ function aisService() {
   return { kind: 'hf', token: ais.hfToken, spaces: ais.spaces, fetch: ais.fetch };
 }
 // v17i (audit fix): Hunyuan3D is only tried when the user turns it on: its licence does not apply in the EU, the UK or South Korea.
-const aisEngines = () => (ais.service === 'fal' ? (ais.quality === 'fast' ? ['trellis', 'triposr', 'hunyuan'] : ['trellis2', 'trellis', 'hunyuan']) : ['trellis2', 'trellis', 'hunyuan']).filter(e => e !== 'hunyuan' || ais.allowHunyuan);
-const ENGINE_NAME = { trellis2: 'TRELLIS.2', trellis: 'TRELLIS', hunyuan: 'Hunyuan3D-2', triposr: 'TripoSR' };
+const aisEngines = () => (ais.service === 'fal' ? (ais.quality === 'fast' ? ['trellis', 'triposr', 'hunyuan'] : ['trellis2', 'trellis', 'hunyuan']) : ['sf3d', 'triposg', 'trellis', 'hunyuan']).filter(e => e !== 'hunyuan' || ais.allowHunyuan);
+const ENGINE_NAME = { sf3d: 'Stable Fast 3D', triposg: 'TripoSG', trellis2: 'TRELLIS.2', trellis: 'TRELLIS', hunyuan: 'Hunyuan3D-2', triposr: 'TripoSR' };
 async function aisFetchBytes(url) { const f = ais.fetch || fetch; const hf = /^https:\/\/[a-z0-9-]+\.hf\.space\//i.test(url) && ais.hfToken && aisTokenHost(url); const r = await f(url, hf ? { headers: { Authorization: 'Bearer ' + ais.hfToken } } : {}); if (!r.ok) throw new Error('The model file did not download (' + r.status + ').'); return new Uint8Array(await r.arrayBuffer()); }
 // a GLB (with picture textures, vertex colours or plain colours) → triangles and the colour of each triangle (0..1)
 async function glbTriangles(bytes) {
@@ -906,7 +906,7 @@ function aisHTML() {
   const price = e => fal ? ` (about $${(GEN.FAL[e]?.price || 0).toFixed(2)})` : '';
   return `<summary>✨ AI Studio: big AI models (text or photo → 3D, AI paint)</summary>
   <p class="note">The biggest open AI models make a full 3D model of anything you describe or photograph, with colours, and NEXORA turns it into a printable solid in up to 12 print colours. They need a strong graphics card, so they run on a service you choose, with your own account. Works when NEXORA runs on your own website (the self-host zip); a claude.ai page cannot reach other websites.</p>
-  <div class="field"><div class="lab"><label for="aisSvc">Service</label></div><select id="aisSvc"><option value="hf"${fal ? '' : ' selected'}>Hugging Face (free account: a few models a day; PRO $9 a month: about 40 minutes of GPU a day)</option><option value="fal"${fal ? ' selected' : ''}>fal.ai (pay per model, from about $0.02)</option></select></div>
+  <div class="field"><div class="lab"><label for="aisSvc">Service</label></div><select id="aisSvc"><option value="hf"${fal ? '' : ' selected'}>Hugging Face (free: Stable Fast 3D and TripoSG; a few models a day per person, no payment)</option><option value="fal"${fal ? ' selected' : ''}>fal.ai (pay per model, from about $0.02)</option></select></div>
   ${fal ? `<div class="field"><div class="lab"><label for="aisKey">fal.ai key</label></div><input type="password" id="aisKey" autocomplete="off" value="${esc(ais.falKey)}" placeholder="from fal.ai → Account → API keys"></div>`
     : `<div class="field"><div class="lab"><label for="aisKey">Hugging Face token (a free “read” token from huggingface.co → Settings → Access Tokens)</label></div><input type="password" id="aisKey" autocomplete="off" value="${esc(ais.hfToken)}" placeholder="hf_…"></div>`}
   <label class="row note"><input type="checkbox" id="aisRemember"${ais.remember ? ' checked' : ''}> Remember it on this computer (anyone using this browser could use it)</label>

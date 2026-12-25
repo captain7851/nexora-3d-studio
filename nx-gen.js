@@ -9,14 +9,18 @@ export const LICENCES = {
   trellis: { name: 'TRELLIS / TRELLIS.2 (Microsoft)', licence: 'MIT (per its repository)', sell: 'Unclear: the repository says MIT, but the TRELLIS project page says research use only. Check before selling. TRELLIS.2 also needs Meta\'s DINOv3 licence.' }, // v17k.5: corrected (was "selling allowed")
   hunyuan: { name: 'Hunyuan3D-2 (Tencent)', licence: 'Tencent Hunyuan 3D Community Licence', sell: 'Allowed outside the EU, the UK and South Korea; it is not licensed in those places. Products with over 1 million monthly users need Tencent’s permission.' },
   triposr: { name: 'TripoSR (Stability AI and Tripo)', licence: 'MIT', sell: 'Selling the models and prints is allowed.' },
+  sf3d: { name: 'Stable Fast 3D (Stability AI)', licence: 'Stability AI Community Licence', sell: 'Free to use and sell while your yearly revenue is under US $1 million (register with Stability AI for commercial use); above that you need their Enterprise licence.' },
+  triposg: { name: 'TripoSG (VAST)', licence: 'MIT', sell: 'Selling the models and prints is allowed.' },
   flux: { name: 'FLUX.1 schnell (Black Forest Labs)', licence: 'Apache 2.0', sell: 'The pictures may be used and sold.' },
   meshy: { name: 'Meshy retexture (through fal.ai)', licence: 'fal.ai and Meshy terms', sell: 'fal.ai lists it for commercial use; read fal.ai’s terms before selling.' },
 };
 
-// Hugging Face Spaces (free with a Hugging Face account: about 5 GPU minutes a day free, 40 with PRO).
+// Hugging Face Spaces: free. Without an account about 2 GPU minutes a day, with a free account about 5 (Hugging Face's figures, Dec 2026).
 // The Space names can be changed to the user's own copies ("Duplicate this Space"), so the service keeps working for them.
 export const HF_DEFAULTS = {
   image: 'black-forest-labs/FLUX.1-schnell',
+  sf3d: 'stabilityai/stable-fast-3d',
+  triposg: 'VAST-AI/TripoSG',
   trellis2: 'microsoft/TRELLIS.2',
   trellis: 'trellis-community/TRELLIS',
   hunyuan: 'tencent/Hunyuan3D-2',
@@ -90,7 +94,7 @@ export function makeGradio(space, { token = '', fetch: f = globalThis.fetch, ses
       if (m.event_id && ev && m.event_id !== ev) return null;
       if (m.msg === 'estimation' && m.rank > 0) onStatus?.(Math.round((Date.now() - t0) / 1000) + ' (number ' + m.rank + ' in the queue)');
       if (m.msg === 'process_completed') {
-        if (m.success === false || !m.output?.data) { const why = String(m.output?.error || m.output?.title || 'no result'); throw new Error(`${space} stopped: ${why.slice(0, 300)}. ${/quota|GPU/i.test(why) ? 'The free GPU time may be used up for today; a Hugging Face PRO account gives 40 minutes a day, or use fal.ai.' : ''}`.trim()); }
+        if (m.success === false || !m.output?.data) { const why = String(m.output?.error || m.output?.title || 'no result'); throw new Error(`${space} stopped: ${why.slice(0, 300)}. ${/quota|GPU/i.test(why) ? 'The free GPU time is used up for now (it refills 24 hours after it was first used). A free Hugging Face token gives more free time than no token; Stable Fast 3D needs only a few seconds, so try it.' : ''}`.trim()); }
         return { data: m.output.data };
       }
       return null;
@@ -117,7 +121,7 @@ export function makeGradio(space, { token = '', fetch: f = globalThis.fetch, ses
     const done = events.filter(e => e[1] === 'complete').at(-1); const bad = events.filter(e => e[1] === 'error').at(-1);
     if (done) return JSON.parse(done[2]);
     let why = ''; try { why = bad ? JSON.parse(bad[2]) : ''; } catch { why = bad?.[2] || ''; }
-    throw new Error(`${space} stopped: ${why ? String(why?.message || why).slice(0, 300) : 'no result'}. ${/quota|GPU/i.test(String(why?.message || why)) ? 'The free GPU time may be used up for today; a Hugging Face PRO account gives 40 minutes a day, or use fal.ai.' : ''}`.trim());
+    throw new Error(`${space} stopped: ${why ? String(why?.message || why).slice(0, 300) : 'no result'}. ${/quota|GPU/i.test(String(why?.message || why)) ? 'The free GPU time is used up for now (it refills 24 hours after it was first used). A free Hugging Face token gives more free time than no token; Stable Fast 3D needs only a few seconds, so try it.' : ''}`.trim());
   }
   async function upload(blob, name = 'image.png') {
     const fd = new FormData(); fd.append('files', blob, name);
@@ -196,6 +200,28 @@ export async function imageTo3D(image, svc, opt = {}) {
     const g = makeGradio(space, { token: svc.token, fetch: svc.fetch });
     const file = image.blob ? await g.upload(image.blob, 'photo.png') : { path: image.url, url: image.url, meta: { _type: 'gradio.FileData' } };
     const seed = opt.seed ?? 0;
+    // G2 (checked live 25 Dec 2026): Stable Fast 3D — textured UV model with a normal map, about 5 s of GPU.
+    // requires_bg_remove(image, foreground) sets the button: "Run" if the picture is already cut out, else
+    // "Remove Background"; run_button(label, …) then cuts it out (label becomes "Run") or makes the GLB (output 4).
+    if (engine === 'sf3d') {
+      const tex = opt.quality === 'best' ? 2048 : opt.quality === 'fast' ? 512 : 1024; const fr = 0.85;
+      const a = await g.call('requires_bg_remove', [file, fr], opt); let label = a?.[0]?.value ?? a?.[0]; if (typeof label !== 'string') label = 'Remove Background';
+      for (let k = 0; k < 2; k++) {
+        const r = await g.call('run_button', [label, file, null, fr, 'None', -1, tex], opt);
+        const glb = r?.[4]?.value ?? r?.[4]; if (glb && /\.glb$/i.test(String(glb.path || glb.url || ''))) return { url: g.fileURL(glb), via: 'Hugging Face ' + space, model: 'sf3d' };
+        label = 'Run';
+      }
+      throw new Error(space + ' cut out the picture but sent no 3D model.');
+    }
+    // G2 (checked live 25 Dec 2026): TripoSG — detailed shape (no colour unless the texture step runs; it is skipped
+    // to save free GPU time: shape 90 s of quota, texture 120 s more).
+    if (engine === 'triposg') {
+      await g.call('start_session', [], opt).catch(() => null);
+      const seg = await g.call('run_segmentation', [file], opt);
+      const steps = opt.quality === 'fast' ? 25 : 50; const faces = opt.quality === 'best' ? 300000 : 100000;
+      const out = await g.call('image_to_3d', [seg?.[0], seed, steps, 7.0, true, faces], opt);
+      return { url: g.fileURL(out?.[0]?.value ?? out?.[0]), via: 'Hugging Face ' + space + ' (shape only)', model: 'triposg', noColour: true };
+    }
     if (engine === 'trellis2') {
       await g.call('start_session', [], opt).catch(() => null);
       let img = file; try { const p = await g.call('preprocess_image', [file], opt); if (p?.[0]) img = p[0]; } catch { }
