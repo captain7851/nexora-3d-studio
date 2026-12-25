@@ -70,7 +70,7 @@
   {
    "name": "recorded print: Printed PASS with the note as plain text",
    "ok": true,
-   "detail": " PASS You recorded on 12/25/2026: it printed well (<b>Bambu A1</b>, PLA).  Estimate: about 103 g of PLA and 8 "
+   "detail": " PASS You recorded on 12/26/2026: it printed well (<b>Bambu A1</b>, PLA).  Estimate: about 103 g of PLA and 8 "
   },
   {
    "name": "no markup injected from the note",
@@ -80,7 +80,7 @@
   {
    "name": "the print record is saved in the project",
    "ok": true,
-   "detail": "[{'at': '2026-12-25T18:21:11.827Z', 'result': 'worked', 'note': '<b>Bambu A1</b>, PLA'}]"
+   "detail": "[{'at': '2026-12-25T19:04:21.650Z', 'result': 'worked', 'note': '<b>Bambu A1</b>, PLA'}]"
   },
   {
    "name": "no page errors",
