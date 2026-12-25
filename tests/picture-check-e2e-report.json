@@ -1,0 +1,66 @@
+{
+ "pass": 12,
+ "fail": 0,
+ "rows": [
+  {
+   "name": "12 clean benchmark pictures: no false warnings",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "blur variants of the 12 pictures get the \"blur\" warning",
+   "ok": true,
+   "detail": "12/12"
+  },
+  {
+   "name": "dark variants of the 12 pictures get the \"dark\" warning",
+   "ok": true,
+   "detail": "12/12"
+  },
+  {
+   "name": "bright variants of the 12 pictures get the \"bright\" warning",
+   "ok": true,
+   "detail": "12/12"
+  },
+  {
+   "name": "cutoff variants of the 12 pictures get the \"cutoff\" warning",
+   "ok": true,
+   "detail": "12/12"
+  },
+  {
+   "name": "tiny variants of the 12 pictures get the \"small\" warning",
+   "ok": true,
+   "detail": "12/12"
+  },
+  {
+   "name": "two variants of the 12 pictures get the \"objects\" warning",
+   "ok": true,
+   "detail": "12/12"
+  },
+  {
+   "name": "low-resolution (96 px) pictures get the resolution warning",
+   "ok": true,
+   "detail": "12"
+  },
+  {
+   "name": "preparation centres the object on a 1024 square",
+   "ok": true,
+   "detail": "{'done': ['cropped around the object with a 12 % margin', 'centred on a 1024 \u00d7 1024 square', 'enlarged 6.8\u00d7'], 'size': [1024, 1024], 'centre': [0.50634765625, 0.50341796875], 'share': 0.8056640625, 'originalUntouched': True}"
+  },
+  {
+   "name": "preparation leaves a margin (object about 76 % of the square)",
+   "ok": true,
+   "detail": "0.806"
+  },
+  {
+   "name": "the original picture is not changed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}

@@ -35,7 +35,7 @@
   {
    "name": "AI-path test model built (G1 original kept)",
    "ok": true,
-   "detail": "{\"ok\": true, \"groupId\": \"gmy306039661c3\", \"parts\": 6, \"source\": {\"assetId\": \"src-6daf0641c392598cbe141ac3\", \"sha256\": \"6daf0641c392598cbe141ac38602d7e6bdd039544"
+   "detail": "{\"ok\": true, \"groupId\": \"gmy3467656m6xb\", \"parts\": 6, \"source\": {\"assetId\": \"src-6daf0641c392598cbe141ac3\", \"sha256\": \"6daf0641c392598cbe141ac38602d7e6bdd039544"
   },
   {
    "name": "flat-product words + chunky AI result: \"unusually thick for a flat product\" WARNING",
@@ -50,7 +50,7 @@
   {
    "name": "speed in headless Chromium (software graphics): 41752 triangles",
    "ok": true,
-   "detail": "906 ms"
+   "detail": "232 ms"
   },
   {
    "name": "report closes",

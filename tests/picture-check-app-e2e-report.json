@@ -1,0 +1,36 @@
+{
+ "pass": 6,
+ "fail": 0,
+ "rows": [
+  {
+   "name": "blurred photo: stopped with the reason before sending",
+   "ok": true,
+   "detail": "Check the photo before sending it (this uses free GPU time): The subject seems to fill the whole picture, so the outline is just the picture frame. The picture "
+  },
+  {
+   "name": "blurred photo: no call reached the free AI service",
+   "ok": true,
+   "detail": "0 calls"
+  },
+  {
+   "name": "blurred photo: \"Send this photo anyway\" offered",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "\"Send anyway\" really sends it (service contacted)",
+   "ok": true,
+   "detail": "3 calls"
+  },
+  {
+   "name": "sharp photo: goes straight to the service, no photo warning",
+   "ok": true,
+   "detail": "2 of 3: building the 3D model with TRELLIS\u2026 (this takes from 20 seconds to a few minutes)"
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}

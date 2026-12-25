@@ -11,6 +11,7 @@ import { installFastPick, refitBVH } from './nx-fast.js';
 import { PRESETS } from './presets.js';
 import { flatWarnings, FLAT_RE, flatPresetFor } from './presets-flat.js';
 import { analyzeQuality, qualityAdvice } from './nx-quality.js';
+import * as PREP from './nx-prep.js';
 import Module from './manifold.js';
 import wasmB64 from './manifold-wasm.js';
 import * as I from './nx-image.js';
@@ -866,13 +867,20 @@ async function aisBuild(bytes, name, info) {
 }
 function sceneRight() { let x = 0; try { const b = new THREE.Box3(); for (const o of project.objects) { const n = nodes.get(o.id); if (n && !o.parent) b.expandByObject(n); } if (!b.isEmpty()) x = b.max.x + 60; } catch (e) { } return Math.round(x); }
 function dataURLtoBlob(u) { const [h, d] = u.split(','); const bin = atob(d); const a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return new Blob([a], { type: (/data:([^;]+)/.exec(h) || [])[1] || 'image/png' }); }
-async function aisMake(words, usePhoto) {
+async function aisMake(words, usePhoto, opts = {}) {
   const svc = aisService(); const t0 = Date.now(); const notes = []; let cost = 0;
   const say2 = m => { say('aisMsg', m); const k = /^(\d) of 3/.exec(m); if (k) { viewer.genWire = +k[1] === 2; stageSet({ title: 'Making: ' + (words || 'model from your photo').slice(0, 50), steps: ['Picture', '3D shape', 'Print colours'], at: +k[1] - 1, note: m.replace(/^\d of 3: /, ''), img: ais.picture }); } };
   let image;
   if (usePhoto) {
     const ref = (project.refs || [])[0]; const img = ref && v7.imgs.get(ref.id); if (!img) throw new Error('Add a photo first (drop it above).');
-    const du = imageToURL(img, 1024, 0.9); image = { blob: dataURLtoBlob(du), dataURL: du, url: svc.kind === 'fal' ? du : null }; ais.picture = du;
+    // Stage 1: check the picture before spending free GPU time, then crop and centre the object (the photo itself
+    // is not changed). The person can always send anyway.
+    const chk = PREP.checkPicture(img); const warns = chk.items.filter(t => t.level === 'warn');
+    if (warns.length && !opts.force) { const e = new Error('Check the photo before sending it (this uses free GPU time): ' + warns.map(t => t.text).join(' ') + ' Choose another photo, or send it anyway.'); e.pictureCheck = warns; throw e; }
+    const pp = chk.an.found && chk.an.confidence !== 'poor' ? PREP.preparePicture(img, chk.an) : { img, done: [] };
+    if (pp.done.length) notes.push('Photo prepared before sending: ' + pp.done.join(', ') + '.');
+    if (opts.force && warns.length) notes.push('Sent with these photo warnings: ' + warns.map(t => t.id).join(', ') + '.');
+    const du = imageToURL(pp.img, 1024, 0.9); image = { blob: dataURLtoBlob(du), dataURL: du, url: svc.kind === 'fal' ? du : null }; ais.picture = du;
   } else {
     if (!words) throw new Error('Write what to make first, for example “a cute dragon holding a heart”.');
     say2('1 of 3: drawing a picture of it with FLUX…');
@@ -936,7 +944,7 @@ function aisHTML() {
   <p class="note">So the free route keeps working for you, open each Space on huggingface.co, press “Duplicate this Space” to make your own copy, and put its name here.</p>
   ${Object.entries(ais.spaces).map(([k, v]) => `<div class="field"><div class="lab"><label for="aisSp_${k}">${{ image: 'Picture Space', trellis2: 'TRELLIS.2 Space', trellis: 'TRELLIS Space', hunyuan: 'Hunyuan3D-2 Space' }[k]}</label></div><input id="aisSp_${k}" data-space="${k}" value="${esc(v)}"></div>`).join('')}
   </details>
-  <div class="msg" id="aisMsg">${esc(ais.msg)}</div>`;
+  <div class="msg" id="aisMsg">${esc(ais.msg)}</div>${ais.canForce && !ais.running ? '<button class="btn ghost" id="aisForce">Send this photo anyway</button>' : ''}`;
 }
 const HYBRID = {
   flat: { label: 'Cut the bottom flat (sits on the bed)', op: 'subtract', at: 'flat' },
@@ -957,11 +965,12 @@ function renderAIStudio() {
   $('aisK').onchange = () => { ais.colors = Math.max(1, Math.min(12, Math.round(+$('aisK').value || 6))); aisSave(); };
   $('aisPaint').oninput = () => { ais.paint = $('aisPaint').value.slice(0, 600); };
   box.querySelectorAll('[data-space]').forEach(i => i.onchange = () => { const v = i.value.trim(); try { GEN.spaceURL(v); ais.spaces[i.dataset.space] = v; aisSave(); } catch (e) { toast(errText(e)); i.value = ais.spaces[i.dataset.space]; } });
-  const run = async f => { if (ais.service === 'fal') ais.falKey = $('aisKey').value.trim(); else ais.hfToken = $('aisKey').value.trim(); ais.running = true; busy('AI Studio is working…'); renderAIStudio(); try { ais.msg = await f(); } catch (e) { ais.msg = errText(e); } finally { viewer.genWire = false; stageHide(); ais.running = false; busy(''); } renderAIStudio(); };
+  const run = async f => { if (ais.service === 'fal') ais.falKey = $('aisKey').value.trim(); else ais.hfToken = $('aisKey').value.trim(); ais.running = true; busy('AI Studio is working…'); renderAIStudio(); ais.canForce = false; try { ais.msg = await f(); } catch (e) { ais.msg = errText(e); ais.canForce = !!e.pictureCheck; } finally { viewer.genWire = false; stageHide(); ais.running = false; busy(''); } renderAIStudio(); };
   $('aisWords').onclick = () => run(() => aisMake($('prompt').value.trim(), false));
   if ($('aisStop')) $('aisStop').onclick = () => { nxCancelAll(); ais.msg = 'Stopped.'; };
   if ($('aisHy')) $('aisHy').onchange = () => { ais.allowHunyuan = $('aisHy').checked; renderAIStudio(); };
   $('aisPhoto').onclick = () => run(() => aisMake($('prompt').value.trim(), true));
+  if ($('aisForce')) $('aisForce').onclick = () => run(() => aisMake($('prompt').value.trim(), true, { force: true }));
   $('aisPaintGo').onclick = () => run(() => aisPaint(cur(), $('aisPaint').value.trim()));
   if ($('aisSaveGLB')) $('aisSaveGLB').onclick = () => save((ais.last.name || 'ai-model').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40) + '-ai.glb', ais.last.bytes, 'aisMsg');
 }
@@ -1308,12 +1317,13 @@ async function generateAI(text, hasRefs, force) {
   ais.running = true; busy('AI Studio is working…'); renderAIStudio();
   try {
     v15Clear('AI: ' + (text || 'photo').slice(0, 30));
-    ais.msg = await aisMake(text, hasRefs); say('genMsg', ais.msg, 'ok');
+    ais.msg = await aisMake(text, hasRefs, { force: force === 'photo' }); say('genMsg', ais.msg, 'ok');
     $('genMsg').insertAdjacentHTML('beforeend', ' <button class="chip" id="genPack">📦 Make the Etsy pack</button> <button class="chip" id="genFunc">🔩 Add a real function</button>');
     $('genPack').onclick = () => { showTab('print'); $('packBtn')?.click(); };
     $('genFunc').onclick = () => { const b = $('hybBox'); if (b) { b.open = true; b.scrollIntoView({ block: 'start' }); } };
   } catch (e) {
     ais.msg = errText(e);
+    if (e.pictureCheck) { say('genMsg', ais.msg); $('genMsg').insertAdjacentHTML('beforeend', ' <button class="chip" id="genForce">Send this photo anyway</button>'); $('genForce').onclick = () => generateAI(text, hasRefs, 'photo'); return; }
     const limit = /limit|quota|exceeded|GPU|token|401|403|429/i.test(ais.msg);
     say('genMsg', 'The AI model did not come back: ' + ais.msg.slice(0, 240) + (limit && ais.service === 'hf' && !ais.hfToken ? ' Hugging Face gives more free AI time with a free token: make a “read” token at huggingface.co → Settings → Access Tokens and paste it in AI Studio below.' : '') + (sample ? ' You can also ask the NEXORA Agent to build it from parts.' : ''), 'err');
     if (sample) { $('genMsg').insertAdjacentHTML('beforeend', ' <button class="chip" id="genAgent">Build it with the NEXORA Agent</button>'); $('genAgent').onclick = () => agTalk(text); }
@@ -4294,6 +4304,7 @@ async function addRefs(files) {
   return added;
 }
 function renderRefs() {
+  try { if ($('aisBox')) renderAIStudio(); } catch (e) { } // the AI Studio photo button depends on whether there is a photo
   const rs = project.refs || [];
   $('refList').innerHTML = rs.map(r => `<div class="ref" data-ref="${esc(r.id)}"><img src="${esc(r.thumb)}" alt="${esc(r.name)}"><select data-view="${esc(r.id)}" aria-label="Which view is ${esc(r.name)}">${VIEWS.map(v => `<option value="${v}" ${v === r.view ? 'selected' : ''}>${v === 'front' ? 'Front' : v === 'side' ? 'Side (from the right)' : v === 'back' ? 'Back' : v === 'top' ? 'Top' : v === 'detail' ? 'Detail' : 'Other'}</option>`).join('')}</select><div class="row"><button class="btn ghost sm" data-rmref="${esc(r.id)}" aria-label="Remove ${esc(r.name)}">Remove</button></div></div>`).join('');
   $('refZone').classList.toggle('has', rs.length > 0);

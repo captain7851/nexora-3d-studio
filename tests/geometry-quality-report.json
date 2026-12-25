@@ -1,5 +1,5 @@
 {
- "at": "2026-12-25T12:53:06.995Z",
+ "at": "2026-12-25T14:54:45.155Z",
  "pass": 28,
  "fail": 0,
  "rows": [
@@ -141,7 +141,7 @@
   {
    "name": "speed: 32768 triangles analysed",
    "ok": true,
-   "detail": "374 ms on this 2-core cloud machine"
+   "detail": "340 ms on this 2-core cloud machine"
   }
  ]
 }
