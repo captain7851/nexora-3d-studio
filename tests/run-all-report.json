@@ -1,7 +1,7 @@
 {
- "when": "2026-12-25T18:56:42.651Z",
- "quick": true,
- "suites": 17,
+ "when": "2026-12-25T19:13:32.640Z",
+ "quick": false,
+ "suites": 31,
  "failed": 0,
  "results": [
   {
@@ -14,13 +14,13 @@
    "suite": "tests/run-tests.mjs",
    "ok": true,
    "summary": "81/81 passed",
-   "seconds": 116
+   "seconds": 110
   },
   {
    "suite": "tests/mesh-repair-adversarial.mjs",
    "ok": true,
    "summary": "118/118 passed",
-   "seconds": 23
+   "seconds": 21
   },
   {
    "suite": "tests/mesh-repair-join.mjs",
@@ -32,19 +32,19 @@
    "suite": "tests/mesh-self-intersection.mjs",
    "ok": true,
    "summary": "65/65 passed",
-   "seconds": 21
+   "seconds": 15
   },
   {
    "suite": "tests/geometry-quality.mjs",
    "ok": true,
    "summary": "28 passed, 0 failed",
-   "seconds": 1
+   "seconds": 2
   },
   {
    "suite": "tests/flat-products.mjs",
    "ok": true,
    "summary": "40 passed, 0 failed",
-   "seconds": 93
+   "seconds": 92
   },
   {
    "suite": "tests/precision-products.mjs",
@@ -68,7 +68,7 @@
    "suite": "tests/ai-provider-contract.mjs",
    "ok": true,
    "summary": "34/34 passed",
-   "seconds": 3
+   "seconds": 2
   },
   {
    "suite": "tests/hf-provider.mjs",
@@ -105,6 +105,90 @@
    "ok": true,
    "summary": "Ready for GitHub Pages as far as this check can tell. Nothing was published.",
    "seconds": 1
+  },
+  {
+   "suite": "tests/production-e2e.py",
+   "ok": true,
+   "summary": "18 passed, 0 failed",
+   "seconds": 15
+  },
+  {
+   "suite": "tests/security-e2e.py",
+   "ok": true,
+   "summary": "16 passed, 0 failed",
+   "seconds": 48
+  },
+  {
+   "suite": "tests/perf-e2e.py",
+   "ok": true,
+   "summary": "11 passed, 0 failed",
+   "seconds": 16
+  },
+  {
+   "suite": "tests/ui-e2e.py",
+   "ok": true,
+   "summary": "15 passed, 0 failed",
+   "seconds": 14
+  },
+  {
+   "suite": "tests/repair-browser-e2e.py",
+   "ok": true,
+   "summary": "21/21 passed",
+   "seconds": 23
+  },
+  {
+   "suite": "tests/print-ready-e2e.py",
+   "ok": true,
+   "summary": "17 passed, 0 failed",
+   "seconds": 52
+  },
+  {
+   "suite": "tests/precision-e2e.py",
+   "ok": true,
+   "summary": "10 passed, 0 failed",
+   "seconds": 16
+  },
+  {
+   "suite": "tests/provider-e2e.py",
+   "ok": true,
+   "summary": "9 passed, 0 failed",
+   "seconds": 11
+  },
+  {
+   "suite": "tests/picture-check-app-e2e.py",
+   "ok": true,
+   "summary": "6 passed, 0 failed",
+   "seconds": 14
+  },
+  {
+   "suite": "tests/quality-browser-e2e.py",
+   "ok": true,
+   "summary": "12 passed, 0 failed",
+   "seconds": 22
+  },
+  {
+   "suite": "tests/flat-products-e2e.py",
+   "ok": true,
+   "summary": "24 passed, 0 failed",
+   "seconds": 46
+  },
+  {
+   "suite": "tests/ai-browser-e2e.py",
+   "ok": true,
+   "summary": "14/14 passed",
+   "seconds": 8
+  },
+  {
+   "suite": "tests/ai-source-preservation-e2e.py",
+   "ok": true,
+   "summary": "36 passed, 0 failed",
+   "seconds": 410
+  },
+  {
+   "suite": "tests/a11y-audit.py",
+   "ok": true,
+   "summary": "a11y {'critical': 0, 'serious': 0, 'moderate': 0, 'minor': 0}",
+   "seconds": 21
   }
  ]
 }

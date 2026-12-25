@@ -135,7 +135,7 @@
   {
    "name": "PrusaSlicer slices the printable STL",
    "ok": true,
-   "detail": "exit 0, gcode 1085473447 B"
+   "detail": "exit 0, gcode 1085473448 B"
   },
   {
    "name": "the STL holds shape only (no textures claimed)",
