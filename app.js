@@ -435,6 +435,34 @@ function updateUndo() { $('undoBtn').disabled = !hist.undoStack.length; $('redoB
 function undo() { const l = hist.undo(project); if (!l) return; $('projName').value = project.name; afterChange(); toast('Undid: ' + l); }
 function redo() { const l = hist.redo(project); if (!l) return; $('projName').value = project.name; afterChange(); toast('Redid: ' + l); }
 function toast(t) { $('stSave').textContent = t; }
+// ---------- P1: safety net for unexpected errors ----------
+// An error nobody caught must not silently lose work: the project is autosaved at once, a short note says what
+// happened and offers the project file. The error text stays in this browser (last 20); nothing is sent anywhere.
+const crash = { log: [], shown: 0, installed: false };
+function crashNote(err, kind) {
+  const msg = String(err?.message || err?.reason?.message || err || 'unknown error').slice(0, 300);
+  if (/ResizeObserver loop|^Script error\.?$|AbortError|The user aborted/i.test(msg)) return;
+  crash.log.push({ at: new Date().toISOString(), kind, msg }); if (crash.log.length > 20) crash.log.shift();
+  try { localStorage.setItem('nexora.errors.v1', JSON.stringify(crash.log)); } catch { }
+  let saved = false;
+  try { if (autoChecked && (project.objects.length || dirty)) { PS.setAuto({ at: new Date().toISOString(), id: project.id, dirty: true, data: S.serialize(project) }); saved = true; } } catch { }
+  if (Date.now() - crash.shown < 15000) return; crash.shown = Date.now();
+  let b = $('crashBanner');
+  if (!b) {
+    b = document.createElement('div'); b.id = 'crashBanner'; b.setAttribute('role', 'alert');
+    b.style.cssText = 'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;max-width:min(560px,92vw);background:#fff4e5;color:#4a2a00;border:1px solid #f0b46a;border-radius:12px;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.18);font:14px/1.4 system-ui,sans-serif';
+    document.body.appendChild(b);
+  }
+  b.innerHTML = `<b>Something went wrong inside NEXORA.</b> <span id="crashWhat"></span><br>${saved ? 'Your work was autosaved; it will be offered back if you reload. ' : ''}To be extra safe, download the project file. Nothing was sent anywhere.<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button id="crashDl" class="btn">Download project file</button><button id="crashClose" class="btn">Close</button></div>`;
+  $('crashWhat').textContent = '(' + msg.slice(0, 160) + ')';
+  $('crashDl').onclick = () => { try { save(pname() + '.nexora.json', S.serialize(project), 'projMsg'); } catch (e) { $('crashWhat').textContent = 'The project file could not be made: ' + String(e.message || e).slice(0, 120); } };
+  $('crashClose').onclick = () => b.remove();
+}
+function installCrashNet() {
+  if (crash.installed || typeof window === 'undefined') return; crash.installed = true;
+  window.addEventListener('error', e => { if (e.target && e.target !== window) return; crashNote(e.error || e.message, 'error'); });
+  window.addEventListener('unhandledrejection', e => crashNote(e.reason, 'promise'));
+}
 
 // gizmo
 let dragLabel = null;
@@ -819,7 +847,18 @@ function aisService() {
 // v17i (audit fix): Hunyuan3D is only tried when the user turns it on: its licence does not apply in the EU, the UK or South Korea.
 const aisEngines = () => (ais.service === 'fal' ? (ais.quality === 'fast' ? ['trellis', 'triposr', 'hunyuan'] : ['trellis2', 'trellis', 'hunyuan']) : ['sf3d', 'triposg', 'trellis', 'hunyuan']).filter(e => e !== 'hunyuan' || ais.allowHunyuan);
 const ENGINE_NAME = { sf3d: 'Stable Fast 3D', triposg: 'TripoSG', trellis2: 'TRELLIS.2', trellis: 'TRELLIS', hunyuan: 'Hunyuan3D-2', triposr: 'TripoSR' };
-async function aisFetchBytes(url) { const f = ais.fetch || fetch; const hf = /^https:\/\/[a-z0-9-]+\.hf\.space\//i.test(url) && ais.hfToken && aisTokenHost(url); const r = await f(url, hf ? { headers: { Authorization: 'Bearer ' + ais.hfToken } } : {}); if (!r.ok) throw new Error('The model file did not download (' + r.status + ').'); return new Uint8Array(await r.arrayBuffer()); }
+// P1: the model download has a time limit too (3 minutes for headers and body), so a lost connection ends with a message
+async function aisFetchBytes(url, ms = 180000) {
+  const f = ais.fetch || fetch; const hf = /^https:\/\/[a-z0-9-]+\.hf\.space\//i.test(url) && ais.hfToken && aisTokenHost(url);
+  if (navigator.onLine === false) throw new Error('This device is offline, so the finished model could not be downloaded. Connect and try again.');
+  const ac = typeof AbortController !== 'undefined' ? new AbortController() : null; let fired = false; const t = ac && setTimeout(() => { fired = true; ac.abort(); }, ms);
+  try {
+    const r = await f(url, { ...(hf ? { headers: { Authorization: 'Bearer ' + ais.hfToken } } : {}), ...(ac ? { signal: ac.signal } : {}) });
+    if (!r.ok) throw new Error('The model file did not download (' + r.status + ').');
+    return new Uint8Array(await r.arrayBuffer());
+  } catch (e) { if (fired) throw new Error('The model file did not finish downloading within ' + (ms >= 60000 ? Math.round(ms / 60000) + ' minutes' : Math.max(1, Math.round(ms / 1000)) + ' seconds') + '. The connection may be slow or lost; try again.'); throw e; }
+  finally { if (t) clearTimeout(t); }
+}
 // a GLB (with picture textures, vertex colours or plain colours) → triangles and the colour of each triangle (0..1)
 async function glbTriangles(bytes) {
   const gl = await new Promise((ok, bad) => new THREE.GLTFLoader().parse(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), '', ok, e => bad(new Error('The AI sent a model this app cannot read (' + errText(e) + ').'))));
@@ -2017,8 +2056,13 @@ $('installBtn').onclick = async () => {
 async function storageLine() {
   const u = await PS.usage(); const el = $('storeInfo'); if (!el) return;
   const mb = b => (b / 1048576).toFixed(b < 10485760 ? 1 : 0) + ' MB';
-  el.textContent = (PS.mode === 'db' ? 'Projects are kept in this browser\'s database.' : 'Projects are kept in small browser storage (about 5 MB), because this browser has no database here.') + (u && u.quota ? ` Using ${mb(u.used)} of ${mb(u.quota)}.` : '');
+  const kept = await PS.persisted();
+  el.textContent = (PS.mode === 'db' ? 'Projects are kept in this browser\'s database.' : 'Projects are kept in small browser storage (about 5 MB), because this browser has no database here.') + (u && u.quota ? ` Using ${mb(u.used)} of ${mb(u.quota)}.` : '') +
+    (kept === true ? ' Protected: the browser will not clear them on its own.' : kept === false ? ' Not protected yet: if the disk gets full the browser may clear them, so also keep a downloaded project file.' : '');
 }
+// P1: after the first real save, ask once to keep projects safe from automatic clean-up
+let persistAsked = false;
+function askPersist() { if (persistAsked) return; persistAsked = true; PS.persist().then(() => storageLine()).catch(() => null); }
 function saveLocal(asCopy) {
   if (asCopy) { project.id = S.newId('p'); project.name = project.name + ' copy'; $('projName').value = project.name; }
   const all = savedAll(); const data = S.serialize(project);
@@ -2026,7 +2070,7 @@ function saveLocal(asCopy) {
   const id = project.id, name = project.name, wasDirty = dirty; dirty = false;
   return PS.put(id, all[id]).then(ok => {
     if (!ok) { dirty = wasDirty || dirty; say('projMsg', 'This browser has no room left to save it. Use Download project file to keep it, or delete old projects below.', 'err'); toast('Not saved: no room in browser storage'); return false; }
-    toast('Saved ' + name + ' in this browser'); say('projMsg', 'Saved in this browser. Download the project file too if you want a copy you can move or back up.', 'ok'); renderSaved(); storageLine(); return true;
+    toast('Saved ' + name + ' in this browser'); say('projMsg', 'Saved in this browser. Download the project file too if you want a copy you can move or back up.', 'ok'); renderSaved(); storageLine(); askPersist(); return true;
   });
 }
 $('saveBtn').onclick = () => saveLocal(false);
@@ -5680,7 +5724,7 @@ async function start() {
   try { await PS.init(); } catch (e) { console.error(e); }
   if (PS.migrated) toast(PS.migrated + ' saved project(s) moved to the browser database, which has much more room.');
   renderSaved(); storageLine();
-  const auto = await PS.getAuto(); autoChecked = true;
+  const auto = await PS.getAuto(); autoChecked = true; installCrashNet();
   if (auto?.data) {
     try {
       const p = S.parseProject(auto.data);
@@ -5732,7 +5776,7 @@ async function benchMeasure() {
 // v17k.2 Gate 4: one print export (STL + 3MF, both read back inside core) for the stress test; returns byte sizes
 async function benchExport() { await engineReady(); return tracked(() => { const { solid } = G.printSolid(project, printOpts()); const m = core.meshArrays(solid); const a = core.toSTL(m, 'm'), b = core.to3MF(m, 'm'); return { stl: a.length, tmf: b.length, tris: m.idx.length / 3 }; }); }
 async function benchReset() { loadProject(S.newProject(), S.newId('p')); await new Promise(r => setTimeout(r, 300)); }
-window.NEXORA = { g1: { build: async (b64, name, info = {}) => { const bytes = ASSET.fromB64(b64); try { const b = await aisBuild(bytes, name || 'Test model', { via: info.via || 'test file (not AI)', model: info.model || 'fixture', prompt: info.prompt || '', notes: [], jobId: info.jobId || '' }); return { ok: true, groupId: b.group.id, parts: b.parts, source: b.group.gen.source }; } catch (e) { return { ok: false, error: String(e.message || e) }; } }, assets: () => Object.values(project.assets || {}).map(a => ({ id: a.id, sha256: a.sha256, size: a.size, filename: a.filename, meta: a.meta })), bytes: async id => { const g = await ASSET.getSourceBytes(project, id); return g.ok ? { ok: true, b64: ASSET.toB64(g.bytes) } : g; }, show: async id => { const g = project.objects.find(o => o.id === id); select(id); const ok = await showOriginal(g); await renderOrigCard(); return ok; }, showing: () => ({ groupId: orig.groupId, view: !!orig.view, printableVisible: orig.groupId ? nodes.get(orig.groupId)?.visible : null, meshes: orig.view ? (() => { let n = 0, maps = 0; orig.view.traverse(x => { if (x.isMesh) { n++; const m = x.material; if (m.map) maps++; } }); return { n, maps }; })() : null }), printable: async () => { clearOrigView(); await renderOrigCard(); }, corrupt: id => { const a = project.assets[id]; a.data = a.data.slice(0, -8) + 'AAAAAAAA'; orig.info.delete(id); }, card: () => $('origCard')?.innerText || '', quality: id => { const o = project.objects.find(x => x.id === id); return o ? runQuality(o) : null; }, qualityCard: () => $('qcCard')?.innerText || '', exportFiles: async () => { await engineReady(); return tracked(() => { const { solid } = G.printSolid(project, printOpts()); const m = core.meshArrays(solid); const a = core.toSTL(m, 'm'), b = core.to3MF(m, 'm'); const u = x => x instanceof Uint8Array ? x : new TextEncoder().encode(x); return { stl: ASSET.toB64(u(a)), tmf: ASSET.toB64(u(b)), tris: m.idx.length / 3 }; }); }, autosaveNow: () => { dirty = true; scheduleAutosave(); }, lib: () => lib, core }, mem: () => memStats(), lai: { get state() { return lai.state; }, get job() { return lai.job; }, get providers() { return lai.providers.map(p => ({ id: p.info.id, kind: p.info.kind, health: p.health })); }, run: (id, kind) => laiRun(id, kind), cancel: () => lai.job && lai.mgr.cancel(lai.job.id), get built() { return lai.built; } }, bench: { measure: benchMeasure, reset: benchReset, generate: t => generate(t), exportOnce: benchExport, ai: t => generateAI(t, false, true), undo: () => undo(), redo: () => redo(), get canUndo() { return hist.undoStack.length; }, get canRedo() { return hist.redoStack.length; }, msg: () => $('genMsg')?.textContent || '' }, get project() { return project; }, get wasm() { return wasm; }, PS, geoW, pwa, setupPWA, get printState() { return printState; }, engine: { tracked: f => tracked(f), get restarting() { return engineRestarting; }, isTrap, get mb() { return engineMB(); }, recycleMB: RECYCLE_MB }, printOpts, generate, runEdit, select, runPrintCheck, hist, nodes, saveLocal, loadProject,
+window.NEXORA = { p1: { crashLog: () => crash.log.slice(), crashText: () => $('crashBanner')?.innerText || '', storeText: () => $('storeInfo')?.textContent || '', fetchBytes: (u, ms) => aisFetchBytes(u, ms).then(b => ({ ok: true, n: b.length }), e => ({ ok: false, error: String(e.message || e) })), setFetch: f => { ais.fetch = f; } }, g1: { build: async (b64, name, info = {}) => { const bytes = ASSET.fromB64(b64); try { const b = await aisBuild(bytes, name || 'Test model', { via: info.via || 'test file (not AI)', model: info.model || 'fixture', prompt: info.prompt || '', notes: [], jobId: info.jobId || '' }); return { ok: true, groupId: b.group.id, parts: b.parts, source: b.group.gen.source }; } catch (e) { return { ok: false, error: String(e.message || e) }; } }, assets: () => Object.values(project.assets || {}).map(a => ({ id: a.id, sha256: a.sha256, size: a.size, filename: a.filename, meta: a.meta })), bytes: async id => { const g = await ASSET.getSourceBytes(project, id); return g.ok ? { ok: true, b64: ASSET.toB64(g.bytes) } : g; }, show: async id => { const g = project.objects.find(o => o.id === id); select(id); const ok = await showOriginal(g); await renderOrigCard(); return ok; }, showing: () => ({ groupId: orig.groupId, view: !!orig.view, printableVisible: orig.groupId ? nodes.get(orig.groupId)?.visible : null, meshes: orig.view ? (() => { let n = 0, maps = 0; orig.view.traverse(x => { if (x.isMesh) { n++; const m = x.material; if (m.map) maps++; } }); return { n, maps }; })() : null }), printable: async () => { clearOrigView(); await renderOrigCard(); }, corrupt: id => { const a = project.assets[id]; a.data = a.data.slice(0, -8) + 'AAAAAAAA'; orig.info.delete(id); }, card: () => $('origCard')?.innerText || '', quality: id => { const o = project.objects.find(x => x.id === id); return o ? runQuality(o) : null; }, qualityCard: () => $('qcCard')?.innerText || '', exportFiles: async () => { await engineReady(); return tracked(() => { const { solid } = G.printSolid(project, printOpts()); const m = core.meshArrays(solid); const a = core.toSTL(m, 'm'), b = core.to3MF(m, 'm'); const u = x => x instanceof Uint8Array ? x : new TextEncoder().encode(x); return { stl: ASSET.toB64(u(a)), tmf: ASSET.toB64(u(b)), tris: m.idx.length / 3 }; }); }, autosaveNow: () => { dirty = true; scheduleAutosave(); }, lib: () => lib, core }, mem: () => memStats(), lai: { get state() { return lai.state; }, get job() { return lai.job; }, get providers() { return lai.providers.map(p => ({ id: p.info.id, kind: p.info.kind, health: p.health })); }, run: (id, kind) => laiRun(id, kind), cancel: () => lai.job && lai.mgr.cancel(lai.job.id), get built() { return lai.built; } }, bench: { measure: benchMeasure, reset: benchReset, generate: t => generate(t), exportOnce: benchExport, ai: t => generateAI(t, false, true), undo: () => undo(), redo: () => redo(), get canUndo() { return hist.undoStack.length; }, get canRedo() { return hist.redoStack.length; }, msg: () => $('genMsg')?.textContent || '' }, get project() { return project; }, get wasm() { return wasm; }, PS, geoW, pwa, setupPWA, get printState() { return printState; }, engine: { tracked: f => tracked(f), get restarting() { return engineRestarting; }, isTrap, get mb() { return engineMB(); }, recycleMB: RECYCLE_MB }, printOpts, generate, runEdit, select, runPrintCheck, hist, nodes, saveLocal, loadProject,
     v2: { setMode, get mode() { return mode; }, get em() { return em; }, editSelect, setSelMode, editOp, addCurve, addMod, bakeMods, toEditable, repairObject, repairAllMeshes, curvePointOp, get curveEdit() { return curveEdit; }, set curveEdit(v) { curveEdit = v; drawCurveHandles(); }, pickAt, sculptBegin, sculptDabAt, sculptEnd, get stroke() { return stroke; }, bk, setTexture, exportParts, overlay, pivot, pivotDrag, pivotMove, gizmo, camera, frame, geometryFor, buildErrors, addDetail },
     v14: { ais: hideKeys(ais, ['hfToken', 'falKey']), GEN, aisMake, aisPaint, aisBuild, glbTriangles, renderAIStudio, selectionGLB }, v15: { ag: hideKeys(ag, ['key']), AG, agTalk, agBuild, agWire, renderAgent, agCodeSafe, planPrompt, scriptPrompt }, v17h: { DS, TRUSTED_CODE }, v17: { viewer, stageSet, stageHide, setViewMode, renderAssets, vpStatsShow, hybridAdd, HYBRID, aiCleanup, etsyPack, packPhotos, validateListing, acc, accRun, accOne, accReport, ACC },
     v13: { mc, MC, AI, motionFromVideo, motionRigOf, skinCharacter, skinKids, skinBonesFor, quickTheme, claudeTheme, themeParts, svc: hideKeys(svc, ['key']), svcCall, renderSvc, svcHost },

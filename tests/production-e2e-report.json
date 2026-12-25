@@ -1,0 +1,91 @@
+{
+ "pass": 17,
+ "fail": 0,
+ "rows": [
+  {
+   "name": "a model is made before the crash test",
+   "ok": true,
+   "detail": "5"
+  },
+  {
+   "name": "uncaught error: note shown",
+   "ok": true,
+   "detail": "Something went wrong inside NEXORA. (test crash one)\nYour work was autosaved; it will be offered back if you reload. To be extra safe, download the project file"
+  },
+  {
+   "name": "uncaught error: note says work was autosaved and nothing was sent",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "uncaught error: project really autosaved at once",
+   "ok": true,
+   "detail": "autosave has 5 objects, project 5"
+  },
+  {
+   "name": "uncaught error: \"Download project file\" button present",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the button really downloads the project file",
+   "ok": true,
+   "detail": "ladybug-glass-marker.nexora.json, 15252 bytes"
+  },
+  {
+   "name": "unhandled rejection is logged locally",
+   "ok": true,
+   "detail": "['test crash one', 'test rejection two']"
+  },
+  {
+   "name": "no pile of notes (one note at most)",
+   "ok": true,
+   "detail": "1"
+  },
+  {
+   "name": "error log kept in this browser only (last 20)",
+   "ok": true,
+   "detail": "2"
+  },
+  {
+   "name": "app keeps working after the error (a new model is made)",
+   "ok": true,
+   "detail": "5 -> 5 objects"
+  },
+  {
+   "name": "storage protection status is stated after a save",
+   "ok": true,
+   "detail": "base. Using 5.3 MB of 10245 MB. Not protected yet: if the disk gets full the browser may clear them, so also keep a downloaded project file."
+  },
+  {
+   "name": "stuck model download ends with a clear message",
+   "ok": true,
+   "detail": "{'ok': False, 'error': 'The model file did not finish downloading within 1 seconds. The connection may be slow or lost; try again.'}"
+  },
+  {
+   "name": "a download time-out is not shown as a crash",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "offline: clear message for the AI download",
+   "ok": true,
+   "detail": "{'ok': False, 'error': 'This device is offline, so the finished model could not be downloaded. Connect and try again.'}"
+  },
+  {
+   "name": "the app opens again with no internet (kept copy)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "offline: modelling still works",
+   "ok": true,
+   "detail": "5"
+  },
+  {
+   "name": "no other page errors",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}

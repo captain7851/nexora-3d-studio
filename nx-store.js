@@ -65,6 +65,10 @@ export function makeStore(idb = globalThis.indexedDB) {
     async getAuto() { if (mode === 'db') { try { return await req(tx('kv').get('autosave')); } catch { return null; } } return lsGet(LS_AUTO); },
     async setAuto(v) { if (mode === 'db') { try { await req(tx('kv', true).put(v, 'autosave')); return true; } catch { return false; } } return lsSet(LS_AUTO, v); },
     async delAuto() { if (mode === 'db') { try { await req(tx('kv', true).delete('autosave')); } catch { } } lsDel(LS_AUTO); },
+    // P1: ask the browser not to clear NEXORA's saved projects when the disk gets full (asked only after a save,
+    // never on page load, because some browsers show a question for it)
+    async persisted() { try { return navigator.storage?.persisted ? await navigator.storage.persisted() : null; } catch { return null; } },
+    async persist() { try { if (!navigator.storage?.persist) return null; if (await navigator.storage.persisted()) return true; return await navigator.storage.persist(); } catch { return null; } },
     async usage() { try { const e = await navigator.storage?.estimate?.(); return e ? { used: e.usage || 0, quota: e.quota || 0 } : null; } catch { return null; } },
   };
   return S;

@@ -1,7 +1,7 @@
 {
   "app": "NEXORA 3D STUDIO",
   "version": "v17k",
-  "when": "2026-12-25T14:54:43.963Z",
+  "when": "2026-12-25T15:13:07.240Z",
   "node": "v22.23.5",
   "total": 81,
   "passed": 81,
@@ -26,7 +26,7 @@
       "name": "warp runs (needs WebAssembly)",
       "pass": true,
       "detail": "12 triangles",
-      "ms": 9
+      "ms": 7
     },
     {
       "group": "sandbox",
@@ -68,21 +68,21 @@
       "name": "function constructor stopped",
       "pass": true,
       "detail": "F is not a function",
-      "ms": 0
+      "ms": 1
     },
     {
       "group": "sandbox",
       "name": "async function constructor stopped",
       "pass": true,
       "detail": "F is not a function",
-      "ms": 0
+      "ms": 1
     },
     {
       "group": "sandbox",
       "name": "generator constructor stopped",
       "pass": true,
       "detail": "F is not a function",
-      "ms": 0
+      "ms": 1
     },
     {
       "group": "sandbox",
@@ -124,14 +124,14 @@
       "name": "word import( in a string is fine",
       "pass": true,
       "detail": "12 triangles",
-      "ms": 1
+      "ms": 0
     },
     {
       "group": "parser",
       "name": "import( in template text is fine",
       "pass": true,
       "detail": "12 triangles",
-      "ms": 0
+      "ms": 1
     },
     {
       "group": "parser",
@@ -166,7 +166,7 @@
       "name": "all built-in presets pass the check",
       "pass": true,
       "detail": "24 presets, 0 refused",
-      "ms": 34
+      "ms": 57
     },
     {
       "group": "mesh",
@@ -222,7 +222,7 @@
       "name": "collapsed triangle left out of the STL",
       "pass": true,
       "detail": "12 triangles written",
-      "ms": 1
+      "ms": 2
     },
     {
       "group": "mesh",
@@ -243,7 +243,7 @@
       "name": "two separate pieces counted",
       "pass": true,
       "detail": "{\"tris\":24,\"verts\":16,\"badIndex\":0,\"nonFinite\":0,\"degenerate\":0,\"collapsed\":0,\"duplicateFaces\":0,\"flipped\":0,\"openEdges\":0,\"nonManifoldEdges\":0,\"components\":2,\"ok\":true}",
-      "ms": 2
+      "ms": 4
     },
     {
       "group": "mesh",
@@ -271,42 +271,42 @@
       "name": "union gives a clean closed solid",
       "pass": true,
       "detail": "{\"tris\":2020,\"verts\":1012,\"badIndex\":0,\"nonFinite\":0,\"degenerate\":0,\"collapsed\":0,\"duplicateFaces\":0,\"flipped\":0,\"openEdges\":0,\"nonManifoldEdges\":0,\"components\":1,\"ok\":true}",
-      "ms": 19
+      "ms": 33
     },
     {
       "group": "boolean",
       "name": "subtract gives a clean closed solid",
       "pass": true,
       "detail": "{\"tris\":272,\"verts\":136,\"badIndex\":0,\"nonFinite\":0,\"degenerate\":0,\"collapsed\":0,\"duplicateFaces\":0,\"flipped\":0,\"openEdges\":0,\"nonManifoldEdges\":0,\"components\":1,\"ok\":true}",
-      "ms": 6
+      "ms": 13
     },
     {
       "group": "boolean",
       "name": "intersect gives a clean closed solid",
       "pass": true,
       "detail": "{\"tris\":1364,\"verts\":684,\"badIndex\":0,\"nonFinite\":0,\"degenerate\":0,\"collapsed\":0,\"duplicateFaces\":0,\"flipped\":0,\"openEdges\":0,\"nonManifoldEdges\":0,\"components\":1,\"ok\":true}",
-      "ms": 28
+      "ms": 26
     },
     {
       "group": "boolean",
       "name": "hull gives a clean closed solid",
       "pass": true,
       "detail": "{\"tris\":624,\"verts\":314,\"badIndex\":0,\"nonFinite\":0,\"degenerate\":0,\"collapsed\":0,\"duplicateFaces\":0,\"flipped\":0,\"openEdges\":0,\"nonManifoldEdges\":0,\"components\":1,\"ok\":true}",
-      "ms": 14
+      "ms": 7
     },
     {
       "group": "export",
       "name": "100 STL + 100 3MF exports in a row: every file reads back, none empty",
       "pass": true,
       "detail": "200 files, 0 empty, 0 did not read back",
-      "ms": 80
+      "ms": 75
     },
     {
       "group": "export",
       "name": "a broken STL is caught by the read-back",
       "pass": true,
       "detail": "3 of 3 broken files refused (cut short, NaN corner, empty)",
-      "ms": 0
+      "ms": 1
     },
     {
       "group": "export",
@@ -362,154 +362,154 @@
       "name": "PrusaSlicer slices sample.stl to G-code",
       "pass": true,
       "detail": "771 KB G-code",
-      "ms": 354
+      "ms": 406
     },
     {
       "group": "slicer",
       "name": "PrusaSlicer reads sample.3mf as one closed solid of the right size",
       "pass": true,
       "detail": "manifold, 30 x 20 x 10 mm",
-      "ms": 52
+      "ms": 56
     },
     {
       "group": "slicer",
       "name": "PrusaSlicer slices sample.3mf to G-code",
       "pass": true,
       "detail": "771 KB G-code",
-      "ms": 309
+      "ms": 350
     },
     {
       "group": "multicolour",
       "name": "panda: every colour part is a clean closed solid",
       "pass": true,
       "detail": "7 colours",
-      "ms": 1140
+      "ms": 1192
     },
     {
       "group": "multicolour",
       "name": "panda: painted solid is one clean piece with every colour on it",
       "pass": true,
       "detail": "1 piece(s), 7/7 colours used, 29 empty slivers dropped",
-      "ms": 1517
+      "ms": 1537
     },
     {
       "group": "multicolour",
       "name": "panda: PrusaSlicer reads the painted 3MF as one manifold part",
       "pass": true,
       "detail": "number_of_parts =  1",
-      "ms": 119
+      "ms": 112
     },
     {
       "group": "multicolour",
       "name": "panda: sliced with 7 filaments, the G-code uses every colour",
       "pass": true,
       "detail": "filaments used: T0 T1 T2 T3 T4 T5 T6 (wipe tower off)",
-      "ms": 14322
+      "ms": 13693
     },
     {
       "group": "multicolour",
       "name": "panda: slices with the wipe tower on (used to crash PrusaSlicer 2.7 with 7 colours)",
       "pass": true,
       "detail": "exit 0, filaments used: T0 T1 T2 T3 T4 T5 T6",
-      "ms": 14842
+      "ms": 14415
     },
     {
       "group": "multicolour",
       "name": "panda: PrusaSlicer reads every per-colour STL as manifold",
       "pass": true,
       "detail": "7 files, 0 not manifold",
-      "ms": 660
+      "ms": 586
     },
     {
       "group": "multicolour",
       "name": "bear: every colour part is a clean closed solid",
       "pass": true,
       "detail": "7 colours",
-      "ms": 1236
+      "ms": 1271
     },
     {
       "group": "multicolour",
       "name": "bear: painted solid is one clean piece with every colour on it",
       "pass": true,
       "detail": "1 piece(s), 7/7 colours used, 25 empty slivers dropped",
-      "ms": 1710
+      "ms": 1897
     },
     {
       "group": "multicolour",
       "name": "bear: PrusaSlicer reads the painted 3MF as one manifold part",
       "pass": true,
       "detail": "number_of_parts =  1",
-      "ms": 115
+      "ms": 103
     },
     {
       "group": "multicolour",
       "name": "bear: sliced with 7 filaments, the G-code uses every colour",
       "pass": true,
       "detail": "filaments used: T0 T1 T2 T3 T4 T5 T6 (wipe tower off)",
-      "ms": 13431
+      "ms": 12295
     },
     {
       "group": "multicolour",
       "name": "bear: slices with the wipe tower on (used to crash PrusaSlicer 2.7 with 7 colours)",
       "pass": true,
       "detail": "exit 0, filaments used: T0 T1 T2 T3 T4 T5 T6",
-      "ms": 13270
+      "ms": 12866
     },
     {
       "group": "multicolour",
       "name": "bear: PrusaSlicer reads every per-colour STL as manifold",
       "pass": true,
       "detail": "7 files, 0 not manifold",
-      "ms": 574
+      "ms": 569
     },
     {
       "group": "multicolour",
       "name": "fox: every colour part is a clean closed solid",
       "pass": true,
       "detail": "7 colours",
-      "ms": 1436
+      "ms": 1362
     },
     {
       "group": "multicolour",
       "name": "fox: painted solid is one clean piece with every colour on it",
       "pass": true,
       "detail": "1 piece(s), 7/7 colours used, 11 empty slivers dropped",
-      "ms": 1845
+      "ms": 1704
     },
     {
       "group": "multicolour",
       "name": "fox: PrusaSlicer reads the painted 3MF as one manifold part",
       "pass": true,
       "detail": "number_of_parts =  1",
-      "ms": 111
+      "ms": 108
     },
     {
       "group": "multicolour",
       "name": "fox: sliced with 7 filaments, the G-code uses every colour",
       "pass": true,
       "detail": "filaments used: T0 T1 T2 T3 T4 T5 T6 (wipe tower off)",
-      "ms": 14306
+      "ms": 13608
     },
     {
       "group": "multicolour",
       "name": "fox: slices with the wipe tower on (used to crash PrusaSlicer 2.7 with 7 colours)",
       "pass": true,
       "detail": "exit 0, filaments used: T0 T1 T2 T3 T4 T5 T6",
-      "ms": 14064
+      "ms": 13994
     },
     {
       "group": "multicolour",
       "name": "fox: PrusaSlicer reads every per-colour STL as manifold",
       "pass": true,
       "detail": "7 files, 0 not manifold",
-      "ms": 556
+      "ms": 566
     },
     {
       "group": "remesh",
       "name": "volume report is honest for overlapping parts (panda, 27 parts)",
       "pass": true,
       "detail": "true 159825 mm³, reported before 159785, after 159400 (-0.2%)",
-      "ms": 2455
+      "ms": 2233
     },
     {
       "group": "mesh",
@@ -523,14 +523,14 @@
       "name": "a pointed tip is not called a thin wall, a 2 mm wall passes",
       "pass": true,
       "detail": "cone {\"slices\":13,\"thin\":0,\"veryThin\":0,\"thinFloors\":0,\"worst\":null,\"tips\":2}, cup {\"slices\":20,\"thin\":0,\"veryThin\":0,\"thinFloors\":0,\"worst\":null}",
-      "ms": 42
+      "ms": 38
     },
     {
       "group": "mesh",
       "name": "sliver triangle repaired without opening the mesh",
       "pass": true,
       "detail": "before {\"tris\":14,\"verts\":9,\"badIndex\":0,\"nonFinite\":0,\"degenerate\":1,\"collapsed\":0,\"duplicateFaces\":0,\"flipped\":0,\"openEdges\":0,\"nonManifoldEdges\":0,\"components\":1,\"ok\":false} after {\"tris\":14,\"verts\":9,\"badIndex\":0,\"nonFinite\":0,\"degenerate\":0,\"collapsed\":0,\"duplicateFaces\":0,\"flipped\":0,\"openEdges\":0,\"nonManifoldEdges\":0,\"components\":1,\"ok\":true}",
-      "ms": 1
+      "ms": 0
     },
     {
       "group": "remesh",
@@ -544,35 +544,35 @@
       "name": "remesh 100 times without memory growth (one piece)",
       "pass": true,
       "detail": "0 solids left alive after 100 runs; engine memory 429.0 MB after 10 runs, 429.0 MB after 100",
-      "ms": 6212
+      "ms": 6648
     },
     {
       "group": "remesh",
       "name": "remesh 100 times without memory growth (two pieces)",
       "pass": true,
       "detail": "0 solids left alive after 100 runs; engine memory 429.0 MB after 10 runs, 429.0 MB after 100",
-      "ms": 2586
+      "ms": 2606
     },
     {
       "group": "remesh",
       "name": "shape report: size within 1 cell, volume within 5%",
       "pass": true,
       "detail": "Shape check: size 20 × 20 × 20 mm (was 20 × 20 × 20), volume -0.2%, surface moved 0 mm on average and 0.03 mm at most.",
-      "ms": 365
+      "ms": 357
     },
     {
       "group": "remesh",
       "name": "thin detail loss is reported",
       "pass": true,
       "detail": "Shape check: size 20 × 20 × 20.13 mm (was 20 × 20 × 28), volume +0.4%, surface moved 0.02 mm on average and 7.91 mm at most. Some details were smoothed away: use a smaller detail size if they matter.",
-      "ms": 75
+      "ms": 107
     },
     {
       "group": "remesh",
       "name": "a failure still frees memory",
       "pass": true,
       "detail": "20 refused as expected, 0 solids left alive",
-      "ms": 5
+      "ms": 7
     }
   ]
 }

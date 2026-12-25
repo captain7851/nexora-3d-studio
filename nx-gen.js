@@ -63,15 +63,42 @@ export function quotaText(why) {
 }
 // POST {space}/gradio_api/call/{name} {data} → {event_id}; GET …/{event_id} streams "event: complete" + "data: [...]".
 // Older Spaces (Gradio 4) use the same paths without /gradio_api.
-export function makeGradio(space, { token = '', fetch: f = globalThis.fetch, session = null } = {}) {
+// P1 (production): a network that goes silent must never leave the app waiting for ever.
+// Every request must answer (headers) within connectMs; a result stream that sends nothing for stallMs is stopped.
+// Gradio sends a heartbeat about every 15 s, so 120 s of silence means the connection is lost.
+export const NET = { connectMs: 60000, uploadMs: 180000, stallMs: 120000 };
+const OFFLINE = 'This device is offline. The free AI needs internet; everything else in NEXORA (modelling, repair, printing files) works offline.';
+function nxTimeout(msg) { const e = new Error(msg); e.nxTimeout = true; return e; }
+export function timedFetch(f, ms, what = 'The AI service') {
+  return async (url, init = {}) => {
+    if (globalThis.navigator && globalThis.navigator.onLine === false) throw nxTimeout(OFFLINE);
+    if (!ms || typeof AbortController === 'undefined') return f(url, init);
+    const ac = new AbortController(); let fired = false;
+    const t = setTimeout(() => { fired = true; ac.abort(); }, ms);
+    try { return await f(url, { ...init, signal: ac.signal }); }
+    catch (e) { if (fired) throw nxTimeout(`${what} did not answer within ${Math.max(1, Math.round(ms / 1000))} seconds. The internet connection may be slow or lost; try again.`); throw e; }
+    finally { clearTimeout(t); }
+  };
+}
+// one read from a result stream, stopped by silence (stallMs) or by the overall time limit
+export async function readSoon(rd, { t0, timeout, stallMs = NET.stallMs, what = 'The AI service' }) {
+  const left = timeout - (Date.now() - t0); const ms = Math.max(1, Math.min(stallMs, left)); let t;
+  const stop = new Promise((_, rej) => { t = setTimeout(() => rej(ms < stallMs ? nxTimeout('The AI took longer than ' + Math.round(timeout / 60000) + ' minutes. Try again or pick another service.') : nxTimeout(`${what} stopped sending anything for ${Math.max(1, Math.round(stallMs / 1000))} seconds. The connection was probably lost; try again.`)), ms); });
+  try { return await Promise.race([rd.read(), stop]); }
+  catch (e) { try { rd.cancel(); } catch { } throw e; }
+  finally { clearTimeout(t); }
+}
+export function makeGradio(space, { token = '', fetch: rawFetch = globalThis.fetch, session = null, net = NET } = {}) {
   const base = spaceURL(space); const sid = session || Math.random().toString(36).slice(2, 13);
+  const f = timedFetch(rawFetch, net.connectMs, space), fUp = timedFetch(rawFetch, net.uploadMs, space);
+  const rdOpt = { stallMs: net.stallMs, what: space };
   let prefix = null;
   const H = (json) => ({ ...(json ? { 'Content-Type': 'application/json' } : {}), ...(token ? { Authorization: 'Bearer ' + token } : {}) });
   async function post(path, body) {
     const tries = prefix != null ? [prefix] : ['/gradio_api', ''];
     let last;
     for (const p of tries) {
-      let r; try { r = await f(base + p + path, { method: 'POST', headers: H(true), body: JSON.stringify(body) }); } catch (e) { throw new Error(`Could not reach ${base.replace('https://', '')}. If NEXORA is open on claude.ai, that page cannot reach other websites; open NEXORA from your own website.`); }
+      let r; try { r = await f(base + p + path, { method: 'POST', headers: H(true), body: JSON.stringify(body) }); } catch (e) { if (e.nxTimeout) throw e; throw new Error(`Could not reach ${base.replace('https://', '')}. If NEXORA is open on claude.ai, that page cannot reach other websites; open NEXORA from your own website.`); }
       if (r.status === 404 && tries.length > 1) { last = r; continue; }
       if (!r.ok) throw await errFrom(r, space);
       prefix = p; return r.json();
@@ -90,7 +117,7 @@ export function makeGradio(space, { token = '', fetch: f = globalThis.fetch, ses
   async function queueCall(c, name, data, timeout, onStatus) {
     const i = c.dependencies.findIndex(d => d.api_name === name); if (i < 0) throw new Error(`${space}: no step called “${name}” (not found). The Space may have changed.`);
     const d = c.dependencies[i]; const fn = d.id ?? i; const trig = d.targets?.[0]?.[0] ?? null;
-    let r; try { r = await f(base + prefix + '/queue/join?', { method: 'POST', headers: H(true), body: JSON.stringify({ data, event_data: null, fn_index: fn, trigger_id: trig, session_hash: sid }) }); } catch (e) { throw new Error(`Could not reach ${base.replace('https://', '')}. If NEXORA is open on claude.ai, that page cannot reach other websites; open NEXORA from your own website.`); }
+    let r; try { r = await f(base + prefix + '/queue/join?', { method: 'POST', headers: H(true), body: JSON.stringify({ data, event_data: null, fn_index: fn, trigger_id: trig, session_hash: sid }) }); } catch (e) { if (e.nxTimeout) throw e; throw new Error(`Could not reach ${base.replace('https://', '')}. If NEXORA is open on claude.ai, that page cannot reach other websites; open NEXORA from your own website.`); }
     if (!r.ok) throw await errFrom(r, space);
     const { event_id: ev } = await r.json();
     const s = await f(base + prefix + '/queue/data?session_hash=' + sid, { headers: H(false) }); if (!s.ok) throw await errFrom(s, space);
@@ -108,7 +135,7 @@ export function makeGradio(space, { token = '', fetch: f = globalThis.fetch, ses
     const lines = text => { buf += text; const parts = buf.split('\n'); buf = parts.pop(); for (const p of parts) { if (!p.startsWith('data:')) continue; const res = handle(p.slice(5).trim()); if (res) return res; } return null; };
     if (!rd) { const res = lines(await s.text() + '\n'); if (res) return res.data; throw new Error(space + ' sent no result.'); }
     for (;;) {
-      const { done, value } = await rd.read(); if (done) break;
+      const { done, value } = await readSoon(rd, { t0, timeout, ...rdOpt }); if (done) break;
       const res = lines(dec.decode(value, { stream: true })); if (res) { try { rd.cancel(); } catch { } return res.data; }
       onStatus?.(Math.round((Date.now() - t0) / 1000));
       if (Date.now() - t0 > timeout) { try { rd.cancel(); } catch { } throw new Error('The AI took longer than ' + Math.round(timeout / 60000) + ' minutes. Try again or pick another service.'); }
@@ -121,7 +148,7 @@ export function makeGradio(space, { token = '', fetch: f = globalThis.fetch, ses
     const { event_id: ev } = await post('/call/' + name, { data, session_hash: sid });
     if (!ev) throw new Error(space + ' did not start the job.');
     const r = await f(base + prefix + '/call/' + name + '/' + ev, { headers: H(false) }); if (!r.ok) throw await errFrom(r, space);
-    const text = await readStream(r, timeout, onStatus);
+    const text = await readStream(r, timeout, onStatus, rdOpt);
     // the last "complete" or "error" event wins
     const events = [...text.matchAll(/event:\s*(\w+)\s*\ndata:\s*(.*)/g)];
     const done = events.filter(e => e[1] === 'complete').at(-1); const bad = events.filter(e => e[1] === 'error').at(-1);
@@ -133,7 +160,7 @@ export function makeGradio(space, { token = '', fetch: f = globalThis.fetch, ses
     const fd = new FormData(); fd.append('files', blob, name);
     const tries = prefix != null ? [prefix] : ['/gradio_api', ''];
     for (const p of tries) {
-      let r; try { r = await f(base + p + '/upload', { method: 'POST', headers: H(false), body: fd }); } catch (e) { throw new Error('Could not send the picture to ' + space + '.'); }
+      let r; try { r = await fUp(base + p + '/upload', { method: 'POST', headers: H(false), body: fd }); } catch (e) { if (e.nxTimeout) throw e; throw new Error('Could not send the picture to ' + space + '.'); }
       if (r.status === 404 && tries.length > 1) continue;
       if (!r.ok) throw await errFrom(r, space);
       prefix = p; const paths = await r.json(); return { path: paths[0], meta: { _type: 'gradio.FileData' }, orig_name: name };
@@ -143,11 +170,11 @@ export function makeGradio(space, { token = '', fetch: f = globalThis.fetch, ses
   const fileURL = fd => !fd ? null : typeof fd === 'string' ? (/^https?:/.test(fd) ? fd : base + (prefix ?? '/gradio_api') + '/file=' + fd) : fd.url || (fd.path ? base + (prefix ?? '/gradio_api') + '/file=' + fd.path : null);
   return { base, call, upload, fileURL, session: sid, get prefix() { return prefix; } };
 }
-async function readStream(r, timeout, onStatus) {
+async function readStream(r, timeout, onStatus, rdOpt = {}) {
   if (!r.body?.getReader) return r.text();
   const rd = r.body.getReader(); const dec = new TextDecoder(); let text = ''; const t0 = Date.now();
   for (;;) {
-    const { done, value } = await rd.read(); if (done) break; text += dec.decode(value, { stream: true });
+    const { done, value } = await readSoon(rd, { t0, timeout, ...rdOpt }); if (done) break; text += dec.decode(value, { stream: true });
     if (/event:\s*(complete|error)/.test(text)) { try { rd.cancel(); } catch { } break; }
     onStatus?.(Math.round((Date.now() - t0) / 1000));
     if (Date.now() - t0 > timeout) { try { rd.cancel(); } catch { } throw new Error('The AI took longer than ' + Math.round(timeout / 60000) + ' minutes. Try again or pick another service.'); }
@@ -156,10 +183,11 @@ async function readStream(r, timeout, onStatus) {
 }
 
 // ---------- fal.ai queue ----------
-export function makeFal(key, { fetch: f = globalThis.fetch, poll = 1500 } = {}) {
+export function makeFal(key, { fetch: rawFetch = globalThis.fetch, poll = 1500, net = NET } = {}) {
+  const f = timedFetch(rawFetch, net.connectMs, 'fal.ai');
   const H = { Authorization: 'Key ' + key, 'Content-Type': 'application/json' };
   async function run(id, input, { timeout = 600000, onStatus } = {}) {
-    let r; try { r = await f('https://queue.fal.run/' + id, { method: 'POST', headers: H, body: JSON.stringify(input) }); } catch (e) { throw new Error('Could not reach fal.ai. If NEXORA is open on claude.ai, that page cannot reach other websites; open NEXORA from your own website.'); }
+    let r; try { r = await f('https://queue.fal.run/' + id, { method: 'POST', headers: H, body: JSON.stringify(input) }); } catch (e) { if (e.nxTimeout) throw e; throw new Error('Could not reach fal.ai. If NEXORA is open on claude.ai, that page cannot reach other websites; open NEXORA from your own website.'); }
     if (!r.ok) throw await errFrom(r, 'fal.ai');
     const q = await r.json(); const t0 = Date.now();
     for (;;) {
@@ -187,7 +215,7 @@ export async function wordsToImage(words, svc, opt = {}) {
     // a busy or waking Space gets one more try after a short wait; a used-up quota is reported at once
     for (let a = 0; ; a++) {
       try { out = await g.call('infer', [prompt, seed, false, 1024, 1024, 4], opt); break; }
-      catch (e) { if (a >= 1 || /quota|limit|token|key|401|403/i.test(e.message)) throw new Error(e.message + (a ? ' (tried twice)' : '')); opt.onStatus?.('busy, trying again'); await new Promise(r => setTimeout(r, opt.retryMs ?? 8000)); }
+      catch (e) { if (a >= 1 || e.nxTimeout && /offline/i.test(e.message) || /quota|limit|token|key|401|403/i.test(e.message)) throw new Error(e.message + (a ? ' (tried twice)' : '')); opt.onStatus?.('busy, trying again'); await new Promise(r => setTimeout(r, opt.retryMs ?? 8000)); }
     }
     return { url: g.fileURL(out[0]), via: 'Hugging Face ' + (svc.spaces?.image || HF_DEFAULTS.image), model: 'flux', prompt };
   }
