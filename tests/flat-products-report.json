@@ -1,5 +1,5 @@
 {
- "at": "2026-12-25T12:26:44.900Z",
+ "at": "2026-12-25T12:54:47.438Z",
  "pass": 40,
  "fail": 0,
  "rows": [
@@ -21,12 +21,12 @@
   {
    "name": "flat-keychain: both colour parts are closed solids",
    "ok": true,
-   "detail": "3933 mm³, 572 mm³"
+   "detail": "3933 mm³, 571 mm³"
   },
   {
    "name": "flat-keychain: STL and 3MF export with read-back",
    "ok": true,
-   "detail": "STL 74584 B, 3MF 85697 B"
+   "detail": "STL 178784 B, 3MF 211408 B"
   },
   {
    "name": "flat-keychain: no warnings with its defaults",
@@ -46,7 +46,7 @@
   {
    "name": "flat-coaster: STL and 3MF export with read-back",
    "ok": true,
-   "detail": "STL 60184 B, 3MF 75400 B"
+   "detail": "STL 102884 B, 3MF 121543 B"
   },
   {
    "name": "flat-coaster: no warnings with its defaults",
@@ -66,7 +66,7 @@
   {
    "name": "flat-plant-label: STL and 3MF export with read-back",
    "ok": true,
-   "detail": "STL 13284 B, 3MF 15700 B"
+   "detail": "STL 25284 B, 3MF 29552 B"
   },
   {
    "name": "flat-plant-label: no warnings with its defaults",
@@ -86,7 +86,7 @@
   {
    "name": "flat-nameplate: STL and 3MF export with read-back",
    "ok": true,
-   "detail": "STL 127884 B, 3MF 149303 B"
+   "detail": "STL 320284 B, 3MF 385689 B"
   },
   {
    "name": "flat-nameplate: no warnings with its defaults",
@@ -106,7 +106,7 @@
   {
    "name": "flat-tag: STL and 3MF export with read-back",
    "ok": true,
-   "detail": "STL 125084 B, 3MF 147208 B"
+   "detail": "STL 282884 B, 3MF 345007 B"
   },
   {
    "name": "flat-tag: no warnings with its defaults",

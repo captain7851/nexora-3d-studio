@@ -1,0 +1,66 @@
+{
+ "pass": 12,
+ "fail": 0,
+ "rows": [
+  {
+   "name": "selection panel has \"Check geometry quality (report only)\"",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "report opens and says nothing was changed",
+   "ok": true,
+   "detail": "\u2715"
+  },
+  {
+   "name": "flat keychain: Precision Maker suggested (plate-like)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "every check shows PASS / WARNING / FAIL / NOT CHECKED",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "default precision keychain: overall PASS (no false thin walls)",
+   "ok": true,
+   "detail": "PASS"
+  },
+  {
+   "name": "1.0 mm plate (slider minimum) on the real product: thickness WARNING (under 1.2, over 0.8), large area under 1.2 mm",
+   "ok": true,
+   "detail": "{\"overall\": \"WARNING\", \"th\": \"WARNING\", \"d\": \"Measured at 2500 points (3 rays each). Thinnest 0.53 mm, 5 % of the surface under 1.00 mm, typical 1.2 mm. About 1611 mm\\u00b2 is under 1.2 mm.\"}"
+  },
+  {
+   "name": "AI-path test model built (G1 original kept)",
+   "ok": true,
+   "detail": "{\"ok\": true, \"groupId\": \"gmy306039661c3\", \"parts\": 6, \"source\": {\"assetId\": \"src-6daf0641c392598cbe141ac3\", \"sha256\": \"6daf0641c392598cbe141ac38602d7e6bdd039544"
+  },
+  {
+   "name": "flat-product words + chunky AI result: \"unusually thick for a flat product\" WARNING",
+   "ok": true,
+   "detail": "Unusually thick for a flat product"
+  },
+  {
+   "name": "the kept AI original is byte-identical after the check",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "speed in headless Chromium (software graphics): 41752 triangles",
+   "ok": true,
+   "detail": "906 ms"
+  },
+  {
+   "name": "report closes",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

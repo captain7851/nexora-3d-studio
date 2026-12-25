@@ -1,0 +1,147 @@
+{
+ "at": "2026-12-25T12:53:06.995Z",
+ "pass": 28,
+ "fail": 0,
+ "rows": [
+  {
+   "name": "solid 20 mm cube: thickness PASS",
+   "ok": true,
+   "detail": "Measured at 200 points (3 rays each). Thinnest 20.00 mm, 5 % of the surface under 20.00 mm, typical 20.0 mm."
+  },
+  {
+   "name": "solid cube: one piece",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "solid cube: surface details honestly NOT CHECKED",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "0.6 mm plate: FAIL",
+   "ok": true,
+   "detail": "Measured at 200 points (3 rays each). Thinnest 0.60 mm, 5 % of the surface under 0.60 mm, typical 0.6 mm. About 2397 mm² is under 0.8 mm (two nozzle lines): it will print broken or not at all."
+  },
+  {
+   "name": "0.6 mm plate: measured thinnest within 0.1 mm of 0.6",
+   "ok": true,
+   "detail": "0.60"
+  },
+  {
+   "name": "1.6 mm card (intentionally thin): not FAIL, not WARNING",
+   "ok": true,
+   "detail": "Measured at 200 points (3 rays each). Thinnest 1.60 mm, 5 % of the surface under 1.60 mm, typical 1.6 mm."
+  },
+  {
+   "name": "1.6 mm card: recognised as plate-like and Precision Maker suggested",
+   "ok": true,
+   "detail": "91.5 × 64.9 × 1.8 mm along its own axes, 95 % of the surface is flat top and bottom. For keychains, coasters, tags and nameplates, the Precision Maker gives exact sizes and holes."
+  },
+  {
+   "name": "0.5 mm curved shell: FAIL",
+   "ok": true,
+   "detail": "Measured at 2500 points (3 rays each). Thinnest 0.50 mm, 5 % of the surface under 0.50 mm, typical 0.5 mm. About 2803 mm² is under 0.8 mm (two nozzle lines): it will print broken or not at all."
+  },
+  {
+   "name": "2 mm curved shell: PASS",
+   "ok": true,
+   "detail": "Measured at 2500 points (3 rays each). Thinnest 1.99 mm, 5 % of the surface under 2.01 mm, typical 2.1 mm."
+  },
+  {
+   "name": "0.8 mm pin on a block: flagged (WARNING or FAIL)",
+   "ok": true,
+   "detail": "Measured at 816 points (3 rays each). Thinnest 0.80 mm, 5 % of the surface under 20.00 mm, typical 20.0 mm. About 27 mm² is under 1.2 mm."
+  },
+  {
+   "name": "0.8 mm pin: region reported as sticking out / too thin, near the pin",
+   "ok": true,
+   "detail": "[{\"at\":[-0.1,0.1,15.6],\"minT\":0.8,\"area\":26.7,\"points\":9,\"outward\":0.51,\"kind\":\"too thin to print\"}]"
+  },
+  {
+   "name": "0.7 mm neck between two blocks: flagged",
+   "ok": true,
+   "detail": "Measured at 200 points (3 rays each). Thinnest 0.70 mm, 5 % of the surface under 15.00 mm, typical 15.0 mm. About 41 mm² is under 0.8 mm (two nozzle lines): it will print broken or not at all."
+  },
+  {
+   "name": "1 mm loose crumb: tiny piece WARNING",
+   "ok": true,
+   "detail": "Smallest: 1.00 mm across, 1.00 mm³. Tiny loose pieces may not print or may break off. Remove them on the printable copy if they are crumbs."
+  },
+  {
+   "name": "gear + separate shaft: 2 parts reported, none tiny",
+   "ok": true,
+   "detail": "2 separate parts, none tiny"
+  },
+  {
+   "name": "gear + shaft: walls PASS",
+   "ok": true,
+   "detail": "Measured at 2500 points (3 rays each). Thinnest 3.00 mm, 5 % of the surface under 3.00 mm, typical 6.0 mm."
+  },
+  {
+   "name": "multi-part advice: keep parts separate",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "character with 0.6 mm ears and 0.9 mm tail: flagged",
+   "ok": true,
+   "detail": "Measured at 8000 points (3 rays each). Thinnest 0.60 mm, 5 % of the surface under 3.99 mm, typical 23.9 mm. About 104 mm² is under 0.8 mm (two nozzle lines): it will print broken or not at all. Another 25 mm² is under 1.2 mm."
+  },
+  {
+   "name": "character: ears (top) and tail (side) are both found as regions",
+   "ok": true,
+   "detail": "[[-0.9,0,25.5],[-17.3,-0.1,0.1]]"
+  },
+  {
+   "name": "character: legs (4 mm) are not reported",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "character advice: review the printable copy for thin parts",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "2 mm vase wall: PASS",
+   "ok": true,
+   "detail": "Measured at 2500 points (3 rays each). Thinnest 2.00 mm, 5 % of the surface under 2.00 mm, typical 2.0 mm."
+  },
+  {
+   "name": "vase with 0.5 mm ornament fins: FAIL (too thin to print)",
+   "ok": true,
+   "detail": "Measured at 3536 points (3 rays each). Thinnest 0.50 mm, 5 % of the surface under 0.50 mm, typical 2.0 mm. About 1959 mm² is under 0.8 mm (two nozzle lines): it will print broken or not at all."
+  },
+  {
+   "name": "keychain words + 14 mm thick slab: \"unusually thick for a flat product\" WARNING",
+   "ok": true,
+   "detail": "Your words describe a flat product, but this model is 60.1 × 23.0 × 15.5 mm along its own axes (thinnest side 68 % of the middle side). Single-picture AI often guesses depth wrongly. NEXORA's Precision Maker builds flat products to exact sizes."
+  },
+  {
+   "name": "keychain words + 3 mm plate: no thickness complaint",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "100 × 40 × 2.5 relief without flat-product words: \"very flat\" WARNING",
+   "ok": true,
+   "detail": "Plate-like product"
+  },
+  {
+   "name": "open box (4 triangles missing): thickness is not claimed as PASS",
+   "ok": true,
+   "detail": "PASS: Measured at 143 points (3 rays each). Thinnest 20.00 mm, 5 % of the surface unde"
+  },
+  {
+   "name": "analyzer never changes the model",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "speed: 32768 triangles analysed",
+   "ok": true,
+   "detail": "374 ms on this 2-core cloud machine"
+  }
+ ]
+}

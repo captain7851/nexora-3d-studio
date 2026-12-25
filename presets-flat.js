@@ -15,6 +15,7 @@ const FLAT_CODE = `
 const W = P.width, H = P.height, T = P.thick, D = P.detailH, B = P.border;
 if (!(W > 0 && H > 0 && T > 0)) throw new Error('Width, height and thickness must be above 0 mm.');
 const centre = s => { const b = s.bounds(); return s.translate([-(b.min[0] + b.max[0]) / 2, -(b.min[1] + b.max[1]) / 2]); };
+const open2D = (cs, r) => cs.offset(-r, 'Round', 2, 24).offset(r, 'Round', 2, 24);
 const fitBox = (s, w, h) => { s = centre(s); const b = s.bounds(); return s.scale([w / (b.max[0] - b.min[0]), h / (b.max[1] - b.min[1])]); };
 // 1. the outline
 let plate, textBox = { x: 0, y: 0, w: W, h: H };
@@ -55,10 +56,12 @@ if (words.length) {
   if (!(k > 0)) throw new Error('There is no room for text: make the plate bigger, the hole smaller or remove the window.');
   let y = textBox.y + (totalH * k) / 2; const placed = [];
   lines.forEach((l, i) => { const b = l.bounds(); const h = sizes[i][1] * k; y -= h; placed.push(l.scale([k, k]).translate([textBox.x - ((b.min[0] + b.max[0]) / 2) * k, y - b.min[1] * k])); y -= gap * k; });
-  letters = placed.reduce((a, b) => a.add(b)).intersect(inner);
+  letters = open2D(placed.reduce((a, b) => a.add(b)).intersect(inner), 0.2); // drops pixel slivers thinner than 0.4 mm
 }
 // 5. solids: raised detail sits on top; inlaid detail is flush and fills a matching pocket
-const rim = B > 0 ? plate.subtract(plate.offset(-B, 'Round')) : null;
+// opening (shrink then grow back) removes knife-thin wedges: where a ring tab meets the plate the border would
+// otherwise end in a 0.05 mm sliver that prints as a broken spike (found by the G3 quality check)
+const rim = B > 0 ? open2D(plate.subtract(plate.offset(-B, 'Round')), Math.min(0.4, B * 0.45)) : null;
 const detail2D = [letters, rim].filter(Boolean);
 if (!detail2D.length) throw new Error('Add some text or a border: the second colour needs something to show.');
 const d2 = detail2D.reduce((a, b) => a.add(b));

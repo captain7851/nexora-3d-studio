@@ -10,7 +10,7 @@
   {
    "name": "flat-keychain: builds with real letters and exports STL + 3MF (read back)",
    "ok": true,
-   "detail": "{\"tris\": 5670, \"stl\": 378112, \"tmf\": 445544}"
+   "detail": "{\"tris\": 19014, \"stl\": 1267712, \"tmf\": 1575724}"
   },
   {
    "name": "flat-coaster: added as a group of 2 colour parts labelled precision-generated",
@@ -20,7 +20,7 @@
   {
    "name": "flat-coaster: builds with real letters and exports STL + 3MF (read back)",
    "ok": true,
-   "detail": "{\"tris\": 6236, \"stl\": 415848, \"tmf\": 513268}"
+   "detail": "{\"tris\": 21120, \"stl\": 1408112, \"tmf\": 1759312}"
   },
   {
    "name": "flat-plant-label: added as a group of 2 colour parts labelled precision-generated",
@@ -30,7 +30,7 @@
   {
    "name": "flat-plant-label: builds with real letters and exports STL + 3MF (read back)",
    "ok": true,
-   "detail": "{\"tris\": 1326, \"stl\": 88512, \"tmf\": 104212}"
+   "detail": "{\"tris\": 4642, \"stl\": 309580, \"tmf\": 374232}"
   },
   {
    "name": "flat-nameplate: added as a group of 2 colour parts labelled precision-generated",
@@ -40,7 +40,7 @@
   {
    "name": "flat-nameplate: builds with real letters and exports STL + 3MF (read back)",
    "ok": true,
-   "detail": "{\"tris\": 10452, \"stl\": 696912, \"tmf\": 841404}"
+   "detail": "{\"tris\": 37430, \"stl\": 2495448, \"tmf\": 3192328}"
   },
   {
    "name": "flat-tag: added as a group of 2 colour parts labelled precision-generated",
@@ -50,7 +50,7 @@
   {
    "name": "flat-tag: builds with real letters and exports STL + 3MF (read back)",
    "ok": true,
-   "detail": "{\"tris\": 4174, \"stl\": 278380, \"tmf\": 331900}"
+   "detail": "{\"tris\": 11776, \"stl\": 785180, \"tmf\": 968272}"
   },
   {
    "name": "settings panel says \"Made by: Procedural / precision-generated \u2026 not AI\"",
@@ -90,7 +90,7 @@
   {
    "name": "inlaid text is flush with the top and does not overlap the plate",
    "ok": true,
-   "detail": "overlap 0 mm\u00b3"
+   "detail": "overlap -0.0 mm\u00b3"
   },
   {
    "name": "nameplate screw holes are clear where expected (a pin passes through both)",
