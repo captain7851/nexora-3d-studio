@@ -91,11 +91,12 @@ What a free account really gets (from the Spaces' own code, before the live test
 
 | Model | Space | Steps | GPU time reserved per call | Rough models/day on a free 5-min account |
 |---|---|---|---|---|
-| TripoSG (MIT) | VAST-AI/TripoSG | `run_segmentation` (background removal) → `image_to_3d` (steps 8–50, CFG, simplify, target faces 10k–1M) → optional `run_texture` | segmentation default, shape 90 s, texture 120 s | about 2 shapes, or 1 shape + texture |
+| TripoSG (MIT) | VAST-AI/TripoSG | `run_segmentation` (background removal) → `image_to_3d` (steps 8–50, CFG, simplify, target faces 10k–1M) → optional `run_texture` | segmentation default, shape 90 s, texture 120 s | not measured |
 | SF3D (Stability Community) | stabilityai/stable-fast-3d | `requires_bg_remove` / `run_button` (label "Remove Background" then "Run"); foreground ratio 0.5–1.0, remesh none/triangle/quad, vertex count, texture 512–2048 | to be measured | to be measured (model itself is fast) |
 
 These numbers are from reading the code, **not yet measured**. G2-A must confirm endpoint names, inputs, outputs,
 time and quota messages on the live Spaces before anything is built on them.
 
-Honest label for buyers: "Free AI through your own Hugging Face account — a few models a day. Busy queues and Space
-changes can stop it. NEXORA's own tools keep working without it."
+Honest label for buyers: "Free, experimental: your picture is sent to a public Hugging Face Space run by a third party.
+Daily limits apply and are not guaranteed; busy queues and Space changes can stop it. NEXORA's own tools keep working
+without it."

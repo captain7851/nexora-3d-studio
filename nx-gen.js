@@ -9,7 +9,7 @@ export const LICENCES = {
   trellis: { name: 'TRELLIS / TRELLIS.2 (Microsoft)', licence: 'MIT (per its repository)', sell: 'Unclear: the repository says MIT, but the TRELLIS project page says research use only. Check before selling. TRELLIS.2 also needs Meta\'s DINOv3 licence.' }, // v17k.5: corrected (was "selling allowed")
   hunyuan: { name: 'Hunyuan3D-2 (Tencent)', licence: 'Tencent Hunyuan 3D Community Licence', sell: 'Allowed outside the EU, the UK and South Korea; it is not licensed in those places. Products with over 1 million monthly users need Tencent’s permission.' },
   triposr: { name: 'TripoSR (Stability AI and Tripo)', licence: 'MIT', sell: 'Selling the models and prints is allowed.' },
-  sf3d: { name: 'Stable Fast 3D (Stability AI)', licence: 'Stability AI Community Licence', sell: 'Free to use and sell while your yearly revenue is under US $1 million (register with Stability AI for commercial use); above that you need their Enterprise licence.' },
+  sf3d: { name: 'Stable Fast 3D (Stability AI)', licence: 'Stability AI Community Licence', sell: 'Selling needs a free registration with Stability AI (Community Licence), even when your yearly revenue is under US $1 million; above US $1 million you need their Enterprise licence.' },
   triposg: { name: 'TripoSG (VAST)', licence: 'MIT', sell: 'Selling the models and prints is allowed.' },
   flux: { name: 'FLUX.1 schnell (Black Forest Labs)', licence: 'Apache 2.0', sell: 'The pictures may be used and sold.' },
   meshy: { name: 'Meshy retexture (through fal.ai)', licence: 'fal.ai and Meshy terms', sell: 'fal.ai lists it for commercial use; read fal.ai’s terms before selling.' },

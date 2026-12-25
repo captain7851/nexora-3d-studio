@@ -20,11 +20,11 @@ drawn in the page.
 
 ## What this means
 
-* **Stable Fast 3D works today for $0, with no account**, in seconds, and returns a textured model. It is the right
+* **Stable Fast 3D works today for $0, with no account**, in seconds (wall-clock time; the GPU quota it uses was not measured), and returns a textured model. It is the right
   first free engine for NEXORA's buyers.
 * **TripoSG works the same way, but needs GPU quota**: about 90 s reserved per shape. Anonymous quota is per network
-  and was already used up on the office network. A buyer's own free Hugging Face account (about 5 min/day) gives roughly
-  2 shapes a day. It stays the second engine.
+  and was already used up on the office network. How many shapes a free account allows has **not been measured** (quota
+  use is not the same as the time a call takes). It stays the second, experimental engine.
 * The drawn test picture was flat, so the SF3D model was a thin relief (0.97 × 0.38 × 0.07 units). Real product photos
   give depth. **This is not a quality benchmark** — that is G2-K (Kaggle, 16 approved pictures).
 
@@ -59,7 +59,7 @@ print. Printability is therefore "closed solids, exports verified", not "printed
 |---|---|---|---|
 | 100 | $0 | ≈ $0.10–1.50 (inside the $30/month Starter credit) | ≈ $1–2 |
 | 1,000 | $0 | ≈ $1–15 (inside the credit) | ≈ $10–20 |
-| 10,000 | $0, but only if buyers are spread over many networks; one busy network runs out | ≈ $15–150 | ≈ $100–200 |
+| 10,000 | $0 in money, but capacity is not known: anonymous limits may be shared by buyers on one network, and Spaces can queue or stop | ≈ $15–150 | ≈ $100–200 |
 
 Ranges include container start-up time, which can cost more than the model itself at low volume.
 
@@ -68,3 +68,11 @@ Ranges include container start-up time, which can cost more than the model itsel
 * TripoSG generation has not been seen to succeed yet (quota). Retry from a network with free quota or a free account.
 * Full NEXORA app run on the live artifact with a real photo, and PrusaSlicer on that result.
 * "Sign in with Hugging Face" button (needs a free OAuth app registered on Shahid's own HF account).
+
+## Corrections after review (ChatGPT, 25 Dec 2026)
+
+* No daily number of free generations is claimed. Wall-clock time (5 s) is not the same as quota used; quota use must be measured.
+* Whether anonymous limits are counted per network, per browser or otherwise is **not verified**. Buyers on one network may share limits.
+* SF3D commercial use needs registration with Stability AI under its Community Licence, **also below US $1M revenue**.
+* Privacy: pictures are sent to third-party Hugging Face Spaces. NEXORA says so before sending; it is not private processing.
+* The free Spaces route is experimental, not guaranteed production infrastructure.

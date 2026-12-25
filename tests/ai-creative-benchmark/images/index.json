@@ -1,0 +1,125 @@
+{
+ "note": "Synthetic scenes rendered with Blender for the NEXORA AI benchmark. Not photos, not customer pictures.",
+ "images": [
+  {
+   "file": "mug.png",
+   "category": "simple consumer product",
+   "description": "ceramic coffee mug with a handle",
+   "trueSize": [
+    1.53,
+    1.1,
+    1.1
+   ]
+  },
+  {
+   "file": "water-bottle.png",
+   "category": "simple consumer product",
+   "description": "sports water bottle with a cap",
+   "trueSize": [
+    0.7,
+    0.7,
+    1.9
+   ]
+  },
+  {
+   "file": "gear.png",
+   "category": "detailed mechanical object",
+   "description": "spur gear with 16 teeth and a hub",
+   "trueSize": [
+    2.02,
+    2.02,
+    0.5
+   ]
+  },
+  {
+   "file": "wrench.png",
+   "category": "detailed mechanical object",
+   "description": "open-end wrench lying flat",
+   "trueSize": [
+    2.3905,
+    0.6,
+    0.12
+   ]
+  },
+  {
+   "file": "twisted-vase.png",
+   "category": "decorative product",
+   "description": "twisted ribbed vase",
+   "trueSize": [
+    1.2775,
+    1.2775,
+    1.6
+   ]
+  },
+  {
+   "file": "lantern.png",
+   "category": "decorative product",
+   "description": "small hexagonal lantern with a ring on top",
+   "trueSize": [
+    1.0739,
+    1.24,
+    1.79
+   ]
+  },
+  {
+   "file": "bear.png",
+   "category": "character/animal",
+   "description": "round toy bear sitting, made of simple shapes",
+   "trueSize": [
+    1.56,
+    1.42,
+    1.87
+   ]
+  },
+  {
+   "file": "duck.png",
+   "category": "character/animal",
+   "description": "rubber duck toy",
+   "trueSize": [
+    1.995,
+    1.26,
+    1.545
+   ]
+  },
+  {
+   "file": "keychain.png",
+   "category": "small Etsy-style product",
+   "description": "heart-shaped keychain tag with a ring",
+   "trueSize": [
+    1.5,
+    1.9841,
+    0.12
+   ]
+  },
+  {
+   "file": "planter.png",
+   "category": "small Etsy-style product",
+   "description": "small geometric planter with a succulent",
+   "trueSize": [
+    1.2,
+    1.2,
+    1.198
+   ]
+  },
+  {
+   "file": "desk-lamp.png",
+   "category": "multi-part object",
+   "description": "desk lamp: round base, two arms and a cone shade",
+   "trueSize": [
+    1.2495,
+    1.1,
+    1.7627
+   ]
+  },
+  {
+   "file": "toy-car.png",
+   "category": "multi-part object",
+   "description": "toy car with body, cabin and four wheels",
+   "trueSize": [
+    1.6,
+    1.0,
+    1.0
+   ]
+  }
+ ]
+}
