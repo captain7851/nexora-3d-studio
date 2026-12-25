@@ -27,9 +27,22 @@ export const RUNTIME_ALT = {
   ort: 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/',
   tf: 'https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js',
 };
-// loads the first script of the list that works
+// Security: a copy from the internet runs only if its bytes match the fingerprint of the exact published file
+// (Subresource Integrity). NEXORA's own copies in vendor/ are the same files and are tried first.
+export const SRI = {
+  'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.wasm.min.js': 'sha384-tNxIwEqSlcdvKtUte98AsccPbDKM958LBXB/+3BLS42TTihXHKTWgdqPqXI/lot8',
+  'https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js': 'sha384-vE8hbVJ4lezako5rlvE7bY0BVzWlFhZncPlckrqNwcUQpVtgbENTgZ8TBbnPjZre',
+  'https://cdn.jsdelivr.net/npm/occt-import-js@0.0.23/dist/occt-import-js.js': 'sha384-Z8pO9JEhFZF+mvDKxMuLvPT85VP7nly8CqYjBatl0bMeW9OsaKCes4gEUPL4nihc',
+};
+// loads the first script of the list that works; an outside script without a known fingerprint is never loaded
 export function loadScript(list, msg) {
-  return list.reduce((p, src) => p.catch(() => new Promise((ok, bad) => { const s = document.createElement('script'); s.src = src; s.onload = () => ok(src); s.onerror = () => { s.remove(); bad(); }; document.head.appendChild(s); })), Promise.reject()).catch(() => { throw new Error(msg); });
+  return list.reduce((p, src) => p.catch(() => new Promise((ok, bad) => {
+    const outside = /^https?:/i.test(src) && new URL(src).origin !== location.origin;
+    if (outside && !SRI[src]) { bad(); return; }
+    const s = document.createElement('script'); s.src = src;
+    if (outside) { s.integrity = SRI[src]; s.crossOrigin = 'anonymous'; }
+    s.onload = () => ok(src); s.onerror = () => { s.remove(); bad(); }; document.head.appendChild(s);
+  })), Promise.reject()).catch(() => { throw new Error(msg || 'A program file did not load.'); });
 }
 async function sha(buf) { const h = await crypto.subtle.digest('SHA-256', buf); return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join(''); }
 // the base64 text between the quotes of NXM("key", i, "....")

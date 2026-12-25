@@ -1,17 +1,17 @@
 {
-  "when": "2026-12-25T15:11:21.385Z",
+  "when": "2026-12-25T16:56:03.826Z",
   "pass": 9,
   "total": 9,
   "results": [
     {
       "name": "normal result still arrives",
       "pass": true,
-      "extra": "155 ms"
+      "extra": "153 ms"
     },
     {
       "name": "silent first request ends (no endless wait)",
       "pass": true,
-      "extra": "302 ms: Could not reach a-b.hf.space. If NEXORA is open on claude.ai, that page cannot reach other"
+      "extra": "301 ms: Could not reach a-b.hf.space. If NEXORA is open on claude.ai, that page cannot reach other"
     },
     {
       "name": "silent queue join ends with a clear timeout message",
@@ -21,12 +21,12 @@
     {
       "name": "silent result stream is stopped after the stall limit",
       "pass": true,
-      "extra": "455 ms: a/b stopped sending anything for 1 seconds. The connection was probably lost; try again."
+      "extra": "451 ms: a/b stopped sending anything for 1 seconds. The connection was probably lost; try again."
     },
     {
       "name": "heartbeats without a result still end at the overall limit",
       "pass": true,
-      "extra": "902 ms: The AI took longer than 0 minutes. Try again or pick another service."
+      "extra": "901 ms: The AI took longer than 0 minutes. Try again or pick another service."
     },
     {
       "name": "silent photo upload ends with a clear message",
@@ -36,7 +36,7 @@
     {
       "name": "offline: clear message, no network use, no retry delay",
       "pass": true,
-      "extra": "1 ms, 0 requests: This device is offline. The free AI needs internet; everything else in NEXORA (m"
+      "extra": "0 ms, 0 requests: This device is offline. The free AI needs internet; everything else in NEXORA (m"
     },
     {
       "name": "after a lost connection a new try works",
@@ -46,7 +46,7 @@
     {
       "name": "fal.ai silent request ends",
       "pass": true,
-      "extra": "300 ms: fal.ai did not answer within 1 seconds. The internet connection may be slow or l"
+      "extra": "302 ms: fal.ai did not answer within 1 seconds. The internet connection may be slow or l"
     }
   ]
 }

@@ -2,7 +2,7 @@
 // The app's own files are kept in this browser the first time they load, so NEXORA opens and works
 // without internet afterwards. Big optional files (AI models, the CAD reader) are kept the first time
 // they are used. It never sends anything anywhere and never touches other sites' data.
-const CACHE = 'nexora-v17p1';
+const CACHE = 'nexora-v17sec';
 const CORE = ['./', './index.html', './app.js', './core.js', './nx-scene.js', './nx-geom.js', './nx-geom-worker.js', './nx-design-worker.js', './nx-sandbox.js', './nx-mesh.js', './nx-fast.js', './nx-store.js',
   './nx-rig.js', './nx-mat.js', './nx-particles.js', './nx-physics.js', './nx-print.js', './nx-trace.js', './nx-trace-worker.js', './nx-cloth.js', './nx-image.js', './nx-ai.js', './nx-hub.js', './nx-motion.js', './nx-tex.js', './nx-mocap.js', './nx-gen.js', './nx-agent.js', './nx-accept.js',
   './presets.js', './presets-v17k.js', './presets-flat.js', './nx-repair.js', './nx-intersect.js', './nx-quality.js', './nx-prep.js', './ai/contracts/provider.js', './ai/jobs/job-manager.js', './ai/providers/local-server.js', './ai/providers/template.js', './ai/security/local-link.js', './ai/validate-output.js', './ai/assets/asset-store.js', './ai/assets/glb-inspect.js', './manifold.js', './manifold-wasm.js', './manifest.webmanifest', './icon.svg',

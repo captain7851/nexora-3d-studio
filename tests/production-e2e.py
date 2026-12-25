@@ -32,10 +32,11 @@ async def main():
         d = await dl.value; p = await d.path(); size = os.path.getsize(p) if p else 0
         test('the button really downloads the project file', d.suggested_filename.endswith('.nexora.json') and size > 200, f'{d.suggested_filename}, {size} bytes')
         # 2. an unhandled promise rejection soon after: logged, but no second note on top
-        await pg.evaluate('() => { Promise.reject(new Error("test rejection two")); }'); await pg.wait_for_timeout(800)
+        await pg.evaluate('() => { Promise.reject(new Error("test rejection two with token hf_abcdefghijklmnop and Bearer sk-1234567890abcdef")); }'); await pg.wait_for_timeout(800)
         log = await pg.evaluate('() => NEXORA.p1.crashLog()'); nb = await pg.evaluate('() => document.querySelectorAll("#crashBanner").length')
         test('unhandled rejection is logged locally', len(log) == 2 and log[1]['kind'] == 'promise', [x['msg'] for x in log])
         test('no pile of notes (one note at most)', nb == 1, nb)
+        test('keys and tokens are hidden in the error log', 'hf_abcdefghijklmnop' not in log[1]['msg'] and 'sk-1234567890abcdef' not in log[1]['msg'] and 'hf_•••' in log[1]['msg'], log[1]['msg'])
         stored = await pg.evaluate('() => JSON.parse(localStorage.getItem("nexora.errors.v1") || "[]").length')
         test('error log kept in this browser only (last 20)', stored == 2, stored)
         # 3. the app still works after the error

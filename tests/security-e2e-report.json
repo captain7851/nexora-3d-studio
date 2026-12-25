@@ -1,0 +1,86 @@
+{
+ "pass": 16,
+ "fail": 0,
+ "rows": [
+  {
+   "name": "policy present in the page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "normal use: model, every tab, every panel, export, save \u2014 no policy violations",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "normal use: engine (WASM) and helpers started under the policy",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "normal use: no page errors",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "policy blocks an injected inline handler and inline script",
+   "ok": true,
+   "detail": "[None, None, 2]"
+  },
+  {
+   "name": "changed CDN file (one line added) is refused and does not run",
+   "ok": true,
+   "detail": "{'ok': False, 'e': 'blocked'}"
+  },
+  {
+   "name": "the exact published CDN file is accepted",
+   "ok": true,
+   "detail": "{'ok': True, 's': 'https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js'}"
+  },
+  {
+   "name": "script from an unknown site is refused without even asking for it",
+   "ok": true,
+   "detail": "{'ok': False, 'e': 'blocked'}"
+  },
+  {
+   "name": "hostile project file (5 parts) + hostile AI error, policy on: no markup injected anywhere",
+   "ok": true,
+   "detail": "0 injected elements"
+  },
+  {
+   "name": "hostile input, policy on: no script ran",
+   "ok": true,
+   "detail": "None"
+  },
+  {
+   "name": "hostile input, policy on: the text is shown as plain text",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "hostile input, policy on: no page errors",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "hostile project file (5 parts) + hostile AI error, escaping alone (policy off): no markup injected anywhere",
+   "ok": true,
+   "detail": "0 injected elements"
+  },
+  {
+   "name": "hostile input, escaping alone (policy off): no script ran",
+   "ok": true,
+   "detail": "None"
+  },
+  {
+   "name": "hostile input, escaping alone (policy off): the text is shown as plain text",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "hostile input, escaping alone (policy off): no page errors",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}

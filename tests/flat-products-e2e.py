@@ -40,7 +40,11 @@ async def main():
         await pg.evaluate('() => document.querySelector("[data-go=studio]")?.click()'); await pg.wait_for_timeout(2500)
         await pg.screenshot(path=os.path.join(EV, 'flat-keychain-panel.png'))
         # real-font accuracy: capital height, text inside the margin, colour parts aligned, screw holes where expected
-        acc = await pg.evaluate("""async () => { const F = await import('./presets-flat.js'); const lib = NEXORA.g1.lib(), core = NEXORA.g1.core;
+        # the measurement below runs template code directly in the page (test-only), which the app's security policy
+        # forbids on purpose; it runs in a separate test page with the policy off. The app itself is tested with it on.
+        mpg = await (await b.new_context(bypass_csp=True)).new_page()
+        await mpg.goto(URL); await mpg.wait_for_function('() => window.NEXORA && window.NEXORA.wasm', timeout=180000)
+        acc = await mpg.evaluate("""async () => { const F = await import('./presets-flat.js'); const lib = NEXORA.g1.lib(), core = NEXORA.g1.core;
           const P0 = id => Object.fromEntries(F.PRESETS_FLAT.find(p => p.id === id).params.map(p => [p.id, p.value])); const code = id => F.PRESETS_FLAT.find(p => p.id === id).code;
           const bb = m => { const b = m.boundingBox(); return { min: b.min, max: b.max }; };
           const part = (id, P, k) => core.runCode(code(id), P, lib, k);

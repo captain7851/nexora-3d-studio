@@ -25,7 +25,7 @@
   {
    "name": "sharp photo: goes straight to the service, no photo warning",
    "ok": true,
-   "detail": "2 of 3: building the 3D model with TRELLIS\u2026 (this takes from 20 seconds to a few minutes)"
+   "detail": "No AI 3D model worked. sf3d: stabilityai/stable-fast-3d answered 503: {\"error\":\"test: service blocked\"} | triposg: VAST-AI/TripoSG answered 503: {\"error\":\"test:"
   },
   {
    "name": "no page errors",

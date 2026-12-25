@@ -64,6 +64,7 @@ export function makeDesignRunner(opt = {}) {
     while (bytes > maxBytes && cache.size > 1) { const [k0, v0] = cache.entries().next().value; cache.delete(k0); bytes -= v0.bytes; }
   }
   // built-in templates still work in a browser that blocks background helpers; nothing else runs on the page
+  let pageEvalBlocked = typeof document !== 'undefined' && !!document.querySelector?.('meta[http-equiv="Content-Security-Policy"]') && !/'unsafe-eval'/.test(document.querySelector('meta[http-equiv="Content-Security-Policy"]').content || '');
   async function local(code, P) {
     await null;
     if (!opt.trusted || !opt.trusted(code) || !opt.localRun) throw new Error('This browser blocked the background helper that design scripts need, so only the built-in templates can be made here. Try Chrome, Edge or Firefox.');
@@ -106,7 +107,12 @@ export function makeDesignRunner(opt = {}) {
     if (cache.has(k)) return cache.get(k);
     if (errors.has(k)) throw new Error(errors.get(k));
     // the app's own built-in templates are its own code, so they are made at once on the page
-    if (opt.trusted?.(code) && opt.localRun) { const v = opt.localRun(code, P || {}); remember(k, v); return v; }
+    // Security policy: where the page forbids running code from text (Content-Security-Policy without 'unsafe-eval'),
+    // the templates are made in the helper too; this is noticed once and the page never tries again.
+    if (opt.trusted?.(code) && opt.localRun && !pageEvalBlocked) {
+      try { const v = opt.localRun(code, P || {}); remember(k, v); return v; }
+      catch (e) { if (!(e instanceof EvalError) && !/unsafe-eval|Content Security Policy|code generation from strings/i.test(String(e?.message))) throw e; pageEvalBlocked = true; }
+    }
     run(code, P).catch(() => { });
     const e = new Error('NEXORA is still preparing this design in its safe helper. It shows up in a moment.'); e.code = PENDING; throw e;
   }

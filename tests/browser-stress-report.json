@@ -8,13 +8,13 @@
       "exportFails": [],
       "undoFails": 0,
       "objects": 5,
-      "seconds": 67.5,
+      "seconds": 67.1,
       "mem": {
         "geometries": 34,
         "textures": 4,
         "programs": 12,
         "engineMB": 248,
-        "heapMB": 14,
+        "heapMB": 21,
         "heapLimitMB": 4108
       }
     },
@@ -24,13 +24,13 @@
       "exportFails": [],
       "undoFails": 0,
       "objects": 1,
-      "seconds": 67.1,
+      "seconds": 137.6,
       "mem": {
         "geometries": 35,
         "textures": 4,
         "programs": 12,
-        "engineMB": 358,
-        "heapMB": 19,
+        "engineMB": 298,
+        "heapMB": 16,
         "heapLimitMB": 4108
       }
     },
@@ -40,13 +40,13 @@
       "exportFails": [],
       "undoFails": 0,
       "objects": 8,
-      "seconds": 60.1,
+      "seconds": 65.5,
       "mem": {
         "geometries": 42,
         "textures": 4,
         "programs": 12,
-        "engineMB": 429,
-        "heapMB": 23,
+        "engineMB": 358,
+        "heapMB": 16,
         "heapLimitMB": 4108
       }
     },
@@ -56,13 +56,13 @@
       "exportFails": [],
       "undoFails": 0,
       "objects": 3,
-      "seconds": 60.5,
+      "seconds": 69.9,
       "mem": {
-        "geometries": 47,
+        "geometries": 44,
         "textures": 4,
         "programs": 12,
-        "engineMB": 429,
-        "heapMB": 19,
+        "engineMB": 515,
+        "heapMB": 24,
         "heapLimitMB": 4108
       }
     },
@@ -72,13 +72,13 @@
       "exportFails": [],
       "undoFails": 0,
       "objects": 25,
-      "seconds": 84.4,
+      "seconds": 85.6,
       "mem": {
-        "geometries": 60,
+        "geometries": 58,
         "textures": 4,
         "programs": 12,
-        "engineMB": 1190,
-        "heapMB": 27,
+        "engineMB": 1287,
+        "heapMB": 37,
         "heapLimitMB": 4108
       }
     }
@@ -98,7 +98,7 @@
     },
     "memory": {
       "ok": true,
-      "detail": "14 MB after first product, 19 MB at the end (limit 25)"
+      "detail": "14 MB after first product, 23 MB at the end (limit 25)"
     },
     "cycles": {
       "ok": true,
@@ -121,16 +121,16 @@
     "geometries": 35,
     "textures": 4,
     "programs": 12,
-    "engineMB": 28,
+    "engineMB": 16,
     "heapMB": 14,
     "heapLimitMB": 4108
   },
   "end": {
-    "geometries": 60,
+    "geometries": 58,
     "textures": 4,
     "programs": 11,
-    "engineMB": 1190,
-    "heapMB": 19,
+    "engineMB": 1287,
+    "heapMB": 23,
     "heapLimitMB": 4108
   },
   "pass": true

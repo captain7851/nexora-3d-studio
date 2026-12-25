@@ -1,5 +1,5 @@
 {
- "pass": 17,
+ "pass": 18,
  "fail": 0,
  "rows": [
   {
@@ -35,12 +35,17 @@
   {
    "name": "unhandled rejection is logged locally",
    "ok": true,
-   "detail": "['test crash one', 'test rejection two']"
+   "detail": "['test crash one', 'test rejection two with token hf_\u2022\u2022\u2022 and Bearer \u2022\u2022\u2022']"
   },
   {
    "name": "no pile of notes (one note at most)",
    "ok": true,
    "detail": "1"
+  },
+  {
+   "name": "keys and tokens are hidden in the error log",
+   "ok": true,
+   "detail": "test rejection two with token hf_\u2022\u2022\u2022 and Bearer \u2022\u2022\u2022"
   },
   {
    "name": "error log kept in this browser only (last 20)",
@@ -55,7 +60,7 @@
   {
    "name": "storage protection status is stated after a save",
    "ok": true,
-   "detail": "base. Using 5.3 MB of 10245 MB. Not protected yet: if the disk gets full the browser may clear them, so also keep a downloaded project file."
+   "detail": "base. Using 6.4 MB of 10246 MB. Not protected yet: if the disk gets full the browser may clear them, so also keep a downloaded project file."
   },
   {
    "name": "stuck model download ends with a clear message",
