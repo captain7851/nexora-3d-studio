@@ -1,0 +1,56 @@
+# NEXORA: roadmap to 8.5 in every category, and deployment risk report (26 Dec 2026)
+
+This is the agreed plan: ChatGPT's roadmap with Claude's checks of the facts. Budget: **$0**. Scores change only with evidence.
+
+## Scorecard
+| # | Category | Now | Target | Honest $0 ceiling | Work still needed | Evidence needed | Needs Shahid's approval |
+|---|---|---|---|---|---|---|---|
+| 1 | **AI presentation** (how NEXORA shows an AI model) | 7.0 | 8.5 | **8.5** | Studio lighting preset, material presets for loaded originals, ambient occlusion that stays fast, turntable and product-shot export, Stand upright also turning the textured original, multi-angle and close-up inspection | The same 12 models: before/after renders in one studio; FPS and memory on the HD 4600 office PC; 3 browsers | No |
+| 2 | **AI geometry** | 6.0 | 8.5 | **8.5 only for supported product types** (hybrid AI + precision); about 6–7 for any random single photo | Cut-out A/B (planter pot), Stand upright on real models, Fit all sides, flat products → precision maker, optional 2nd/3rd photo (side view) for depth, separate audit of the original and the printable copy | Dimensional error against the known true sizes of all 12; surface/volume deviation; feature checks (handles, holes); STL/3MF read-back; slicer check | No (local). Sending buyers' photos to HF needs clear disclosure (already shown in the app) |
+| 3 | **AI asset visual** (the AI model itself) | 4.5 | 8.5 | **About 5.5–6.5 with SF3D** | Own-outline cut-out; baked-light and metal-foil detection with an honest warning; per-region material only where it can be measured; keep watching for a free model with real PBR | Original vs NEXORA copy in one studio, front/side/back/close-up, colour ΔE, texture detail | No |
+| 4 | Provider reliability | 8.5 (provisional) | 8.5 | 8.5 for NEXORA's handling; **HF's free availability cannot be guaranteed** | Quota-aware messages, cancel, fallback to precision tools, repeated real sessions from the hosted site | Real sessions from the hosted origin: success, quota, outage, network loss | Hosting (see risk report) |
+| 5 | Security | 8.5 (provisional) | 8.5 | 8.5 for engineering; no certification claim without an outside audit | Dependency review, upload validation, privacy and retention text, re-check CSP on the hosted origin | Security test reports; the hosted site's headers | No |
+| 6 | Repair | 8.5 (provisional) | 8.5 | 8.5 | More hostile mesh tests, thin features, self-intersections | A large and varied mesh benchmark | No |
+| 7 | Digital print readiness | 8.5 (provisional) | 8.5 | 8.5 | Printer and material profiles, thin-wall and overhang checks | PrusaSlicer comparisons (already in CI) | No |
+| 8 | **Physical print success** | not scored | 8.5 | **Cannot be proven at $0 without a printer** | Print the Gate 2 products and fill in the form | Calipers, fit tests, photos | **Yes:** printing, filament and time |
+| 9 | Product workflow | 8.5 (provisional) | 8.5 | 8.5 for supported products | More precision products, better wording | Real buyer task completion | Beta testers |
+| 10 | UI/UX | 8.5 (provisional) | 8.5 | 8.5 | Guided first project, mobile layout, real user tests | Task completion, accessibility audit, feedback | Beta testers |
+| 11 | Performance | 8.5 (provisional) | 8.5 | 8.5 for a stated range of devices | Large GLBs, texture compression, slow devices | Load times, FPS, memory on real devices | No |
+| 12 | Testing | 8.5 (provisional) | 8.5 | 8.5 | Real-provider tests from the hosted site; corrupted-file and round-trip tests | CI plus live reports | No |
+| 13 | **Production readiness** | 4.0 | 8.5 | **About 6–7 at $0** (7.5 with real users and prints). 8.5 needs dependable AI capacity and real production use | Staging site, privacy page, monitoring, rollback, limited beta, real prints | Working URL, real sessions, crash reports, buyer tasks, print records | **Yes:** hosting account, public launch, beta |
+
+## Deployment risk report
+**Why AI does not work in the Claude preview:**
+- The artifact sandbox has no network capability. Every capability the preview can declare was checked: downloads, db, assets, mcp, sample, camera and so on. None of them reaches outside websites.
+- So the Hugging Face Spaces can only be reached when NEXORA runs on its own website. The app already says so.
+
+**GitHub Pages is not the right home for a product:**
+- GitHub's own limits page says Pages is not intended or allowed to be used as free hosting for an online business, e-commerce site or commercial SaaS.
+- It also has a soft bandwidth limit of 100 GB a month.
+- It is fine for a non-commercial demo. It is not fine for the product.
+
+**Cloudflare Pages is the proposed staging host:**
+- The free plan allows unlimited sites, requests and bandwidth, 500 builds a month, and rollbacks.
+- It needs a **Cloudflare account**, which only Shahid can create, and its terms of service apply.
+
+**Risks to check on a private staging URL before anything is public:**
+1. The browser can reach HF Spaces from the hosted origin (CORS and queue protocol), and the CSP allows exactly those hosts.
+2. No token is ever in public JavaScript. The HF token stays a field the buyer types, kept in their own browser only.
+3. Buyers see, before upload, that their photo goes to Hugging Face, and agree to it. The app already asks; this must be re-checked on the hosted site.
+4. Quota messages are honest: "free GPU time used up, try again in ~N h", never fake progress.
+5. Licences are shown:
+   - SF3D: Stability Community Licence. Selling its outputs needs a free registration.
+   - Hunyuan: not licensed in the EU, UK or South Korea; it is opt-in.
+   - Others as listed in `docs/AI-FREE-OPTIONS-26DEC.md`.
+6. Saving, export and the service worker still work under HTTPS on the new origin.
+7. Rollback to a previous deployment is tested once.
+
+## Order of work
+1. **Deployment readiness (local, now):** a staging checklist script that runs the risks above against any URL, plus a privacy and data page. *Approval for later: a Cloudflare account and a private staging deploy.*
+2. **Presentation 7.0 → 8.5:** studio renderer, material presets, AO, turntable and product shots, upright original view, and the 12-model before/after renders with FPS on the office PC.
+3. **Asset visual:** cut-out A/B, honest warnings for baked light and foil metal, and a watch on free models.
+4. **Geometry:** live checks on real models, the side-photo option, dimensional validation of all 12.
+5. **Engineering categories:** independent and real-user evidence.
+6. **Production:** limited beta, real prints, monitoring and recovery. Each step needs Shahid's approval.
+
+Already scheduled: the live run on 27 Dec, 20:41 Pakistan time (cut-out A/B, Stand upright on real models, desk lamp and toy car).
