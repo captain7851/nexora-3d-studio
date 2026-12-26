@@ -8,7 +8,6 @@ import * as GEN from '../../nx-gen.js';
 import * as I from '../../nx-image.js';
 import * as PREP from '../../nx-prep.js';
 import { compareOutline } from '../../nx-silhouette.js';
-import { inspectGLB } from '../../ai/assets/glb-inspect.js';
 const BASE = new URL('../../', import.meta.url).href;
 const S = (window.__nxBench = window.__nxBench || { log: [], results: [], done: false, stopped: null, started: null });
 const say = m => { S.log.push(new Date().toISOString().slice(11, 19) + ' ' + m); if (S.log.length > 200) S.log.shift(); };
@@ -37,7 +36,7 @@ function readGLB(buf) {
       const ix = p.indices != null ? acc(p.indices) : Array.from({ length: P.length / 3 }, (_, i) => i); for (const v of ix) idx.push(v + o); }
     for (const c of n.children || []) visit(c, W); };
   for (const r of (json.scenes?.[json.scene || 0]?.nodes || json.nodes.map((_, i) => i))) visit(r, I4);
-  return { pos: Float32Array.from(pos), idx: Uint32Array.from(idx) };
+  return { pos: Float32Array.from(pos), idx: Uint32Array.from(idx), textures: (json.textures || []).length };
 }
 // welded-mesh checks: separate pieces, open and non-manifold edges
 function meshStats(m) {
@@ -60,7 +59,7 @@ function proportionErr(size, trueSize) {
   return +(((Math.abs(ra[0] - rb[0]) / rb[0]) + (Math.abs(ra[1] - rb[1]) / rb[1])) / 2 * 100).toFixed(1);
 }
 async function measure(url, picMask, pw, ph, trueSize) {
-  const buf = await (await fetch(url)).arrayBuffer(); const ins = inspectGLB(new Uint8Array(buf)); const m = readGLB(buf); const st = meshStats(m);
+  const buf = await (await fetch(url)).arrayBuffer(); const m = readGLB(buf); const ins = { textures: m.textures }; const st = meshStats(m);
   const zUp = new Float32Array(m.pos.length); for (let i = 0; i < m.pos.length; i += 3) { zUp[i] = m.pos[i]; zUp[i + 1] = -m.pos[i + 2]; zUp[i + 2] = m.pos[i + 1]; }
   const oc = compareOutline(picMask, pw, ph, zUp, m.idx);
   return { kb: Math.round(buf.byteLength / 1024), textures: ins.textures ?? null, ...st, size: st.size.map(v => +v.toFixed(3)), proportionErrPct: proportionErr(st.size, trueSize), outlineOverlap: oc.overlap, missingPct: oc.missingPct, missingWhere: oc.missingWhere, missingWarn: oc.warn };
