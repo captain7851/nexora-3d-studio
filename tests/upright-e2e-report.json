@@ -1,7 +1,22 @@
 {
- "pass": 6,
+ "pass": 9,
  "fail": 0,
  "rows": [
+  {
+   "name": "after an AI build: the lean is reported with the Stand upright hint",
+   "ok": true,
+   "detail": "[\"It leans about 15\u00b0 (the AI keeps the camera's angle). Press Stand upright in the Print tab to stand it straight on its base.\"]"
+  },
+  {
+   "name": "after an AI build of a flat product: points to the precision maker",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "other products: a reminder to check the depth, no precision-maker hint",
+   "ok": true,
+   "detail": ""
+  },
   {
    "name": "panel has the Stand upright button",
    "ok": true,
