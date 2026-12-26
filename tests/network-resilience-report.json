@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-26T05:08:15.357Z",
+  "when": "2026-12-26T07:43:06.959Z",
   "pass": 9,
   "total": 9,
   "results": [
@@ -21,17 +21,17 @@
     {
       "name": "silent result stream is stopped after the stall limit",
       "pass": true,
-      "extra": "452 ms: a/b stopped sending anything for 1 seconds. The connection was probably lost; try again."
+      "extra": "451 ms: a/b stopped sending anything for 1 seconds. The connection was probably lost; try again."
     },
     {
       "name": "heartbeats without a result still end at the overall limit",
       "pass": true,
-      "extra": "901 ms: The AI took longer than 0 minutes. Try again or pick another service."
+      "extra": "902 ms: The AI took longer than 0 minutes. Try again or pick another service."
     },
     {
       "name": "silent photo upload ends with a clear message",
       "pass": true,
-      "extra": "300 ms: a/b did not answer within 1 seconds. The internet connection may be slow or lost; try agai"
+      "extra": "301 ms: a/b did not answer within 1 seconds. The internet connection may be slow or lost; try agai"
     },
     {
       "name": "offline: clear message, no network use, no retry delay",

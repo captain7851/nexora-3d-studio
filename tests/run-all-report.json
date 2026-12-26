@@ -1,5 +1,5 @@
 {
- "when": "2026-12-26T05:08:19.482Z",
+ "when": "2026-12-26T07:43:10.350Z",
  "quick": true,
  "suites": 19,
  "failed": 0,
@@ -14,13 +14,13 @@
    "suite": "tests/run-tests.mjs",
    "ok": true,
    "summary": "81/81 passed",
-   "seconds": 113
+   "seconds": 87
   },
   {
    "suite": "tests/mesh-repair-adversarial.mjs",
    "ok": true,
    "summary": "118/118 passed",
-   "seconds": 17
+   "seconds": 15
   },
   {
    "suite": "tests/mesh-repair-join.mjs",
@@ -32,7 +32,7 @@
    "suite": "tests/mesh-self-intersection.mjs",
    "ok": true,
    "summary": "65/65 passed",
-   "seconds": 10
+   "seconds": 9
   },
   {
    "suite": "tests/geometry-quality.mjs",
@@ -44,13 +44,13 @@
    "suite": "tests/flat-products.mjs",
    "ok": true,
    "summary": "40 passed, 0 failed",
-   "seconds": 90
+   "seconds": 69
   },
   {
    "suite": "tests/precision-products.mjs",
    "ok": true,
    "summary": "34 passed, 0 failed",
-   "seconds": 9
+   "seconds": 7
   },
   {
    "suite": "tests/print-estimate.mjs",
@@ -68,7 +68,7 @@
    "suite": "tests/ai-provider-contract.mjs",
    "ok": true,
    "summary": "34/34 passed",
-   "seconds": 2
+   "seconds": 3
   },
   {
    "suite": "tests/hf-provider.mjs",
@@ -104,7 +104,7 @@
    "suite": "tests/missing-feature.mjs",
    "ok": true,
    "summary": "9 passed, 0 failed",
-   "seconds": 2
+   "seconds": 1
   },
   {
    "suite": "tests/upright.mjs",

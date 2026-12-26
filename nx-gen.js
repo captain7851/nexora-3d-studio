@@ -6,7 +6,7 @@
 
 // ---------- the models NEXORA can use, with what their licence says about selling what they make ----------
 export const LICENCES = {
-  trellis: { name: 'TRELLIS / TRELLIS.2 (Microsoft)', licence: 'MIT (per its repository)', sell: 'Unclear: the repository says MIT, but the TRELLIS project page says research use only. Check before selling. TRELLIS.2 also needs Meta\'s DINOv3 licence.' }, // v17k.5: corrected (was "selling allowed")
+  trellis: { name: 'TRELLIS / TRELLIS.2 (Microsoft)', licence: 'MIT (per its repository)', sell: 'TRELLIS.2-4B: MIT on its model card (checked 26 Dec 2026); it runs Meta\'s DINOv3, whose own licence allows commercial use but is not a standard open licence. Older TRELLIS: the repository says MIT but its project page said research use only, so check before selling.' }, // v17k.5: corrected (was "selling allowed")
   hunyuan: { name: 'Hunyuan3D-2 (Tencent)', licence: 'Tencent Hunyuan 3D Community Licence', sell: 'Allowed outside the EU, the UK and South Korea; it is not licensed in those places. Products with over 1 million monthly users need Tencent’s permission.' },
   triposr: { name: 'TripoSR (Stability AI and Tripo)', licence: 'MIT', sell: 'Selling the models and prints is allowed.' },
   sf3d: { name: 'Stable Fast 3D (Stability AI)', licence: 'Stability AI Community Licence', sell: 'Selling needs a free registration with Stability AI (Community Licence), even when your yearly revenue is under US $1 million; above US $1 million you need their Enterprise licence.' },
