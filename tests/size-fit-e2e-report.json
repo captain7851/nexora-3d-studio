@@ -1,0 +1,41 @@
+{
+ "pass": 7,
+ "fail": 0,
+ "rows": [
+  {
+   "name": "panel shows the three size boxes and the Fit button",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "all three sides fitted exactly (50 x 3 x 60 mm)",
+   "ok": true,
+   "detail": "[30.0, 24.0, 40.0] -> [50.0, 3.0, 60.0]"
+  },
+  {
+   "name": "Undo brings the old size back",
+   "ok": true,
+   "detail": "[30.0, 24.0, 40.0]"
+  },
+  {
+   "name": "nothing typed is refused with a clear message",
+   "ok": true,
+   "detail": "Type at least one size."
+  },
+  {
+   "name": "nonsense size is refused",
+   "ok": true,
+   "detail": "Type sizes such as 120, 12 cm or 4.5 in, or leave a box empty."
+  },
+  {
+   "name": "one side typed (6 cm): that side exact, the others kept in proportion",
+   "ok": true,
+   "detail": "[45.0, 36.0, 60.0]; Fitted \u201cthick-tag\u201d: depth 60.0 mm; the other sides kept in proportion. Undo puts it back."
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}
