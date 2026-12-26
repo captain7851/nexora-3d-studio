@@ -964,6 +964,7 @@ async function aisBuild(bytes, name, info) {
   if (r?.labelled?.length) for (const L of r.labelled.sort((a, b) => b.volume - a.volume)) { const c = pal.palette[L.label]; parts.push(S.makeObject('mesh', { name: (parts.length ? 'Colour ' + (parts.length + 1) : 'Main colour') + ' ' + c, parent: g.id, material: S.material('matte', c), geo: { pos: b64FromArray(L.pos), idx: b64FromArray(L.idx), file: 'AI Studio, ' + info.via } })); }
   else if (r) parts.push(S.makeObject('mesh', { name: name.slice(0, 60), parent: g.id, material: S.material('matte', pal.palette[main]), geo: { pos: b64FromArray(r.pos), idx: b64FromArray(r.idx), file: 'AI Studio, ' + info.via } }));
   else parts.push(S.makeObject('mesh', { name: name.slice(0, 60), parent: g.id, material: S.material('matte', pal.palette[main]), geo: { pos: b64FromArray(fit.pos), idx: b64FromArray(t.idx), file: 'AI Studio, ' + info.via } }));
+  if (r?.check) info.notes.push('Printable copy vs the AI file: ' + PR.remeshSummary(r.check));
   const off = sceneRight(); g.transform.p = [off, 0, 0];
   change('AI Studio: ' + name.slice(0, 40), () => project.objects.push(g, ...parts)); select(g.id); frame([nodes.get(g.id)]);
   return { group: g, parts: parts.length, palette: pal.palette, tris: t.idx.length / 3, solid: !!r, size: fit.size };
@@ -1034,7 +1035,7 @@ function aisAfterNotes(group, words, notes) {
   try {
     const { pos, idx } = m9WorldTris(group); if (idx.length < 3) return;
     const p = group.transform.p; const rel = new Float32Array(pos.length); for (let i = 0; i < pos.length; i += 3) { rel[i] = pos[i] - p[0]; rel[i + 1] = pos[i + 1] - p[1]; rel[i + 2] = pos[i + 2] - p[2]; }
-    const u = findUpright(rel, idx); if (u.changed) notes.push(`It leans about ${Math.round(u.tilt)}° (the AI keeps the camera's angle). Press Stand upright in the Print tab to stand it straight on its base.`);
+    const u = findUpright(rel, idx); if (u.changed) notes.push(`It leans about ${Math.round(u.tilt)}° (the AI keeps the camera's angle). Press Stand upright in the Print tab to stand it straight on its base. A lean usually means the photo was taken from above; a photo from the side, at the object's height, gives straighter models and truer depth.`);
     if (FLAT_RE.test(words || '')) notes.push('This is a flat product. AI from one picture usually makes flat things far too thick; the precision maker in Create makes it with the exact thickness, holes and text. Or type the real sizes in Real size → Fit all sides.');
     else notes.push('Check its depth: one picture cannot show how deep or thick a thing is. If you know the real sizes, type them in Real size → Fit all sides.');
   } catch (e) { }

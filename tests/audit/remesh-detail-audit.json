@@ -1,0 +1,98 @@
+[
+ {
+  "shape": "gear, 3 mm teeth",
+  "note": "24 teeth, 5 mm hole",
+  "size": [
+   85,
+   85,
+   8
+  ],
+  "cell": 0.531,
+  "genusIn": 1,
+  "genusOut": 1,
+  "volumeChangePct": 0.3,
+  "meanDevMM": 0.03,
+  "maxDevMM": 0.514,
+  "lostDetail": false,
+  "sizeChangePct": [
+   0,
+   0,
+   0
+  ],
+  "trisIn": 1136,
+  "trisOut": 16348,
+  "ms": 1274
+ },
+ {
+  "shape": "mug with handle",
+  "note": "4 mm walls, handle hole",
+  "size": [
+   114,
+   80,
+   90
+  ],
+  "cell": 0.713,
+  "genusIn": 2,
+  "genusOut": 2,
+  "volumeChangePct": -2.4,
+  "meanDevMM": 0.033,
+  "maxDevMM": 0.608,
+  "lostDetail": false,
+  "sizeChangePct": [
+   -0.1,
+   -0.1,
+   0
+  ],
+  "trisIn": 4952,
+  "trisOut": 16252,
+  "ms": 2033
+ },
+ {
+  "shape": "flat tag 3 mm, 5 mm hole",
+  "note": "keychain-like",
+  "size": [
+   60,
+   80,
+   3
+  ],
+  "cell": 0.5,
+  "genusIn": 1,
+  "genusOut": 1,
+  "volumeChangePct": -0.3,
+  "meanDevMM": 0.016,
+  "maxDevMM": 0.416,
+  "lostDetail": false,
+  "sizeChangePct": [
+   0,
+   0,
+   0
+  ],
+  "trisIn": 144,
+  "trisOut": 2624,
+  "ms": 675
+ },
+ {
+  "shape": "plate with 0.6 and 0.4 mm ridges",
+  "note": "fine relief, like text",
+  "size": [
+   100,
+   60,
+   4.6
+  ],
+  "cell": 0.625,
+  "genusIn": 0,
+  "genusOut": 0,
+  "volumeChangePct": -8.7,
+  "meanDevMM": 0.042,
+  "maxDevMM": 0.546,
+  "lostDetail": false,
+  "sizeChangePct": [
+   0,
+   0,
+   -0.8
+  ],
+  "trisIn": 44,
+  "trisOut": 10852,
+  "ms": 525
+ }
+]

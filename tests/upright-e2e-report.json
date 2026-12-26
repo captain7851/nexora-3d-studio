@@ -5,7 +5,7 @@
   {
    "name": "after an AI build: the lean is reported with the Stand upright hint",
    "ok": true,
-   "detail": "[\"It leans about 15\u00b0 (the AI keeps the camera's angle). Press Stand upright in the Print tab to stand it straight on its base.\"]"
+   "detail": "[\"It leans about 15\u00b0 (the AI keeps the camera's angle). Press Stand upright in the Print tab to stand it straight on its base. A lean usually means the photo was taken from above; a photo from the side, at the object's height, gives straighter models and truer depth.\"]"
   },
   {
    "name": "after an AI build of a flat product: points to the precision maker",
