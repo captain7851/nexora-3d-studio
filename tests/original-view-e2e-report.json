@@ -1,0 +1,46 @@
+{
+ "pass": 8,
+ "fail": 0,
+ "rows": [
+  {
+   "name": "textured AI file built a printable version",
+   "ok": true,
+   "detail": "{'ok': True, 'groupId': 'gmy44pq9m2misu', 'parts': 6, 'source': {'assetId': 'src-6daf0641c392598cbe141ac3', 'sha256': '6daf0641c392598cbe141ac38602d7e6bdd03954452e7c254694b7540e96b5b6', 'derived': 'printable copy (welded, cleaned, resized, rebuilt as solids)'}}"
+  },
+  {
+   "name": "original AI model on show with its texture, printable version hidden",
+   "ok": true,
+   "detail": "{'groupId': 'gmy44pq9m2misu', 'view': True, 'printableVisible': False, 'meshes': {'n': 2, 'maps': 2}}"
+  },
+  {
+   "name": "real size still measures the printable version while the original is shown",
+   "ok": true,
+   "detail": "[163.1, 99.8, 100.1] vs [163.1, 99.8, 100.1]"
+  },
+  {
+   "name": "quality check still sees the printable version",
+   "ok": true,
+   "detail": "{'overall': 'FAIL', 'items': [{'id': 'pieces', 'status': 'WARNING', 'title': '592 tiny separate pieces', 'detail': 'Smal"
+  },
+  {
+   "name": "Stand upright works and goes back to the printable version (the view-only original does not follow turns)",
+   "ok": true,
+   "detail": "Stood \u201ctextured\u201d upright: it leaned 3.5\u00b0. Flat base on the floor 70 \u2192 521 mm\u00b2. Undo puts it back."
+  },
+  {
+   "name": "STL and 3MF export the printable version while the original is shown",
+   "ok": true,
+   "detail": "113102"
+  },
+  {
+   "name": "Fit all sides works while the original is shown, and returns to the printable version",
+   "ok": true,
+   "detail": "Fitted \u201ctextured\u201d: height 50.0 mm; the other sides kept in proportion. The part is turned,"
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}

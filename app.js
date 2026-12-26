@@ -1024,6 +1024,7 @@ async function aisMake(words, usePhoto, opts = {}) {
   const b = await aisBuild(bytes, words || 'AI model from photo', { via: got.via, model: got.model, prompt: words, notes });
   { const oc = ais.picture ? await outlineCheck(ais.picture, b.group) : null; ais.outline = oc; if (oc?.warn) notes.push('⚠ ' + oc.text); else if (oc) notes.push(oc.text); }
   aisAfterNotes(b.group, words, notes);
+  if (b.group.gen?.source && !noGL) { try { if (await showOriginal(b.group)) { notes.push(`You are looking at the model as the AI made it, with its own texture (view only). The printable version uses ${ais.colors} flat print colours; switch between them in the card at the bottom right.`); renderOrigCard(); } } catch (e) { } }
   ais.last = { bytes, name: words || 'AI model', via: got.via };
   const L = GEN.LICENCES[got.model];
   return `Made with ${ENGINE_NAME[got.engine]} on ${got.via.startsWith('fal') ? 'fal.ai' : 'Hugging Face'} in ${Math.round((Date.now() - t0) / 1000)} s: ${b.parts} part${b.parts > 1 ? 's' : ''}${b.solid ? ', each a closed solid in its own print colour' : ''}, ${Math.round(b.size[1])} mm tall. ${cost ? 'Cost about $' + cost.toFixed(2) + ' on your fal.ai account. ' : ''}Licence: ${L?.licence} — ${L?.sell} ${notes.join(' ')} The original textured model can be saved with “Save the AI’s GLB”.`;
@@ -5240,7 +5241,10 @@ function m9Target(top) {
   const roots = project.objects.filter(x => !x.parent && x.visible); return roots.length === 1 ? roots[0] : null;
 }
 // world-space triangles of what is shown for an object (and the parts inside a group)
-function m9WorldTris(o) {
+// while the original AI model is on show, its printable version is hidden; measuring must still see the printable one
+function withPrintableShown(f) { const n = orig.groupId ? nodes.get(orig.groupId) : null; const was = n ? n.visible : true; if (n && !was) n.visible = true; try { return f(); } finally { if (n && !was) n.visible = was; } }
+function m9WorldTris(o) { return withPrintableShown(() => m9WorldTris0(o)); }
+function m9WorldTris0(o) {
   const n = nodes.get(o.id); if (!n) return { pos: new Float32Array(0), idx: new Uint32Array(0) };
   n.updateMatrixWorld(true); const P = [], X = []; const v = new THREE.Vector3();
   n.traverseVisible(m => {
@@ -5251,7 +5255,8 @@ function m9WorldTris(o) {
   return { pos: Float32Array.from(P), idx: Uint32Array.from(X) };
 }
 // precise: the true outer size of a turned part, not the box around its turned local box (that grew a 15-degree-turned mug by 20 %)
-function m9Box(o) { const n = nodes.get(o.id); const b = new THREE.Box3(); if (n) { n.updateMatrixWorld(true); n.traverseVisible(m => { if (m.isMesh && m.userData.id && !m.userData.ghost) b.expandByObject(m, true); }); } return b; }
+function m9Box(o) { return withPrintableShown(() => m9Box0(o)); }
+function m9Box0(o) { const n = nodes.get(o.id); const b = new THREE.Box3(); if (n) { n.updateMatrixWorld(true); n.traverseVisible(m => { if (m.isMesh && m.userData.id && !m.userData.ghost) b.expandByObject(m, true); }); } return b; }
 // ---------- measuring ----------
 function m9Overlay() { if (!m9.group) { m9.group = new THREE.Group(); m9.group.name = 'Measure'; scene.add(m9.group); } return m9.group; }
 function m9DrawMeasure() {
@@ -5299,6 +5304,7 @@ function orientForPrint(o) {
   const root = m9Root(o); const { pos, idx } = m9WorldTris(root);
   if (idx.length < 3) return { ok: false, msg: `“${root.name}” has nothing visible to turn.` };
   const p = root.transform.p; const rel = new Float32Array(pos.length); for (let i = 0; i < pos.length; i += 3) { rel[i] = pos[i] - p[0]; rel[i + 1] = pos[i + 1] - p[1]; rel[i + 2] = pos[i + 2] - p[2]; }
+  if (orig.groupId) { clearOrigView(); renderOrigCard(); }
   const r = PR.bestOrientation(rel, idx);
   const area = v => v < 100 ? v.toFixed(1) : Math.round(v).toLocaleString();
   const facts = s => `overhang ${area(s.overhang)} mm², flat base ${area(s.base)} mm², height ${m9Len(s.height)}`;
@@ -5318,6 +5324,7 @@ function orientForPrint(o) {
 // ---------- stand an AI model upright (picture models keep the camera's lean) ----------
 function standUpright(o) {
   o = o || m9Target(true); if (!o) return { ok: false, msg: 'Select the model to stand up first.' };
+  if (orig.groupId) { clearOrigView(); renderOrigCard(); }
   const root = m9Root(o); const { pos, idx } = m9WorldTris(root);
   if (idx.length < 3) return { ok: false, msg: `“${root.name}” has nothing visible to turn.` };
   const p = root.transform.p; const rel = new Float32Array(pos.length); for (let i = 0; i < pos.length; i += 3) { rel[i] = pos[i] - p[0]; rel[i + 1] = pos[i + 1] - p[1]; rel[i + 2] = pos[i + 2] - p[2]; }
@@ -5457,6 +5464,7 @@ function m9SelHTML(o) {
 }
 // fit each side on its own to typed sizes; empty sides follow the average of the sides that were set
 function setRealSize3(o, texts) {
+  if (orig.groupId) { clearOrigView(); renderOrigCard(); }
   const u = m9Unit(); const b = m9Box(o); if (b.isEmpty()) return { ok: false, msg: 'Nothing visible to measure.' };
   const s = [b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z];
   const want = texts.map(t => String(t ?? '').trim() ? PR.parseLen(String(t), u) : null);
@@ -5471,6 +5479,7 @@ function setRealSize3(o, texts) {
   return { ok: true, k, msg: `Fitted “${o.name}”: ${want.map((v, i) => v !== null ? names[i] + ' ' + m9Len(v) : null).filter(Boolean).join(', ')}${given.length < 3 ? '; the other sides kept in proportion' : ''}.${turned ? ' The part is turned, so the sizes follow its own sides.' : ''} Undo puts it back.` };
 }
 function setRealSize(o, axis, text) {
+  if (orig.groupId) { clearOrigView(); renderOrigCard(); }
   const u = m9Unit(); const mm = PR.parseLen(String(text), u); if (!(mm > 0)) return { ok: false, msg: 'Type a size such as 120, 12 cm or 4.5 in.' };
   const b = m9Box(o); if (b.isEmpty()) return { ok: false, msg: 'Nothing visible to measure.' };
   const s = [b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z]; const cur0 = axis === 'L' ? Math.max(...s) : s[+axis];

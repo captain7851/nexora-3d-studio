@@ -119,3 +119,5 @@ export async function grid(q = 'normal', from = 0, n = 4) {
   }
   return Math.min(n, V.rows.length - from);
 }
+// one studio view of a model already analysed (for side-by-side tests such as normal-map strength)
+export async function view(model, az, el, zoom = 1) { await studio(); return shot(model, az, el, { zoom }); }

@@ -8,7 +8,7 @@ const NODE = ['scripts/build.mjs --check', 'tests/run-tests.mjs', 'tests/mesh-re
   'tests/flat-products.mjs', 'tests/precision-products.mjs', 'tests/print-estimate.mjs', 'tests/product-mech.mjs', 'tests/ai-provider-contract.mjs', 'tests/hf-provider.mjs', 'tests/ai-output-validation.mjs',
   'tests/ai-source-preservation.mjs', 'tests/network-resilience.mjs', 'tests/quota-message.mjs', 'tests/missing-feature.mjs', 'tests/upright.mjs', 'tests/deployment-smoke.mjs'];
 const BROWSER = ['tests/production-e2e.py', 'tests/security-e2e.py', 'tests/perf-e2e.py', 'tests/ui-e2e.py', 'tests/repair-browser-e2e.py', 'tests/print-ready-e2e.py', 'tests/precision-e2e.py',
-  'tests/provider-e2e.py', 'tests/picture-check-app-e2e.py', 'tests/quality-browser-e2e.py', 'tests/flat-products-e2e.py', 'tests/ai-browser-e2e.py', 'tests/ai-source-preservation-e2e.py', 'tests/outline-e2e.py', 'tests/size-fit-e2e.py', 'tests/upright-e2e.py', 'tests/a11y-audit.py'];
+  'tests/provider-e2e.py', 'tests/picture-check-app-e2e.py', 'tests/quality-browser-e2e.py', 'tests/flat-products-e2e.py', 'tests/ai-browser-e2e.py', 'tests/ai-source-preservation-e2e.py', 'tests/outline-e2e.py', 'tests/size-fit-e2e.py', 'tests/upright-e2e.py', 'tests/original-view-e2e.py', 'tests/a11y-audit.py'];
 const results = [];
 const run = (cmd, args) => { const t0 = Date.now(); const r = spawnSync(cmd, args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20, timeout: 30 * 60 * 1000 }); const out = (r.stdout || '') + (r.stderr || '');
   const m = [...out.matchAll(/(\d+)\s*(?:\/\s*(\d+)\s*passed|passed,\s*(\d+)\s*failed)/g)].pop(); const a11y = /TOTAL nodes by impact (\{[^}]*\})/.exec(out);
