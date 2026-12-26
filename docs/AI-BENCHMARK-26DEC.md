@@ -71,3 +71,9 @@ When the buyer types the real sizes, this removes the depth and thickness error 
   - **Surface colour is soft and blotchy**, nothing like a clean product photo; fine detail is lost: gear teeth are uneven, the gear face is noisy, the wrench jaws are round blobs.
   - The render camera looks from one corner, so the back of the bear and the duck are seen and their faces are not; this grid cannot say whether the mug handle came out.
 - **Visual quality score:** 4.0 → 4.5 (the colours and shapes are recognisable; texture detail and surface finish are well below Meshy or Tripo paid output). Not 8.5.
+
+## Fix 2 from the pictures: Stand upright
+- `nx-upright.js` + **Stand upright** button (Print tab, next to Best print orientation): finds the flattest base within 40° of the bottom and stands the model straight on it. Never turns a model on its side; leaves straight models alone; Undo works.
+- Tests: `tests/upright.mjs` 9/9 (leans of 12–22°, bumpy AI-like surface found within 2°), `tests/upright-e2e.py` 6/6 in the real app (a 15° leaning mug → 80 × 90 × 80 mm, straight).
+- Bug found and fixed on the way: the Real size panel measured a turned part by the box around its turned local box, so a 15° turned mug read 20 % too big. It now measures the true outer size (`m9Box` precise).
+- Not yet proven on the real SF3D models: their bottoms are bumpy; checked only on a 0.4 mm-noise test shape. Next free-quota run should press Stand upright on the leaning mug, bottle, vase and lantern.

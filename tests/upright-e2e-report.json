@@ -1,0 +1,36 @@
+{
+ "pass": 6,
+ "fail": 0,
+ "rows": [
+  {
+   "name": "panel has the Stand upright button",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "leaning model found and stood up (about 15 deg)",
+   "ok": true,
+   "detail": "Stood \u201cleaning-mug\u201d upright: it leaned 14.7\u00b0. Flat base on the floor 0 \u2192 5,018 mm\u00b2. Undo puts it back."
+  },
+  {
+   "name": "now 80 mm wide and 90 mm tall (a straight cylinder)",
+   "ok": true,
+   "detail": "[80.0, 107.6, 100.6] -> [80.6, 90.7, 80.5]"
+  },
+  {
+   "name": "pressing again leaves it alone",
+   "ok": true,
+   "detail": "\u201cleaning-mug\u201d already stands straight, or has no flat base near its bottom to stand on (flat base 5,"
+  },
+  {
+   "name": "Undo brings the lean back",
+   "ok": true,
+   "detail": "[80.0, 107.6, 100.6]"
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}

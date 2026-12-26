@@ -1,12 +1,12 @@
 {
-  "when": "2026-12-25T19:01:33.188Z",
+  "when": "2026-12-26T05:08:15.357Z",
   "pass": 9,
   "total": 9,
   "results": [
     {
       "name": "normal result still arrives",
       "pass": true,
-      "extra": "156 ms"
+      "extra": "154 ms"
     },
     {
       "name": "silent first request ends (no endless wait)",
@@ -16,22 +16,22 @@
     {
       "name": "silent queue join ends with a clear timeout message",
       "pass": true,
-      "extra": "302 ms: a/b did not answer within 1 seconds. The internet connection may be slow or lost; try agai"
+      "extra": "301 ms: a/b did not answer within 1 seconds. The internet connection may be slow or lost; try agai"
     },
     {
       "name": "silent result stream is stopped after the stall limit",
       "pass": true,
-      "extra": "456 ms: a/b stopped sending anything for 1 seconds. The connection was probably lost; try again."
+      "extra": "452 ms: a/b stopped sending anything for 1 seconds. The connection was probably lost; try again."
     },
     {
       "name": "heartbeats without a result still end at the overall limit",
       "pass": true,
-      "extra": "903 ms: The AI took longer than 0 minutes. Try again or pick another service."
+      "extra": "901 ms: The AI took longer than 0 minutes. Try again or pick another service."
     },
     {
       "name": "silent photo upload ends with a clear message",
       "pass": true,
-      "extra": "301 ms: a/b did not answer within 1 seconds. The internet connection may be slow or lost; try agai"
+      "extra": "300 ms: a/b did not answer within 1 seconds. The internet connection may be slow or lost; try agai"
     },
     {
       "name": "offline: clear message, no network use, no retry delay",
@@ -41,12 +41,12 @@
     {
       "name": "after a lost connection a new try works",
       "pass": true,
-      "extra": "453 ms"
+      "extra": "452 ms"
     },
     {
       "name": "fal.ai silent request ends",
       "pass": true,
-      "extra": "300 ms: fal.ai did not answer within 1 seconds. The internet connection may be slow or l"
+      "extra": "301 ms: fal.ai did not answer within 1 seconds. The internet connection may be slow or l"
     }
   ]
 }
