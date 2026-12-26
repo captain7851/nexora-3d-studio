@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Privacy and your data | NEXORA 3D STUDIO</title>
+<meta name="description" content="What NEXORA 3D STUDIO keeps in your browser, what it sends to AI services only when you press a button, and how to delete everything.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  :root { color-scheme: dark; --bg:#0f1115; --card:#171a21; --line:#2a2f3a; --text:#e6e8ee; --muted:#a4abba; --accent:#7cc4ff; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 1.8rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 30px 0 8px; }
+  p, li { color: var(--text); }
+  .muted { color: var(--muted); font-size: .92rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; margin: 14px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; }
+  a { color: var(--accent); }
+  code { background:#0b0d11; border:1px solid var(--line); border-radius:6px; padding:1px 5px; font-size:.9em; }
+</style>
+</head>
+<body>
+<main>
+<p class="muted"><a href="./index.html">← Back to NEXORA 3D STUDIO</a></p>
+<h1>Privacy and your data</h1>
+<p class="muted">Last updated: 26 December 2026</p>
+
+<div class="card">
+  <p><b>In short:</b> NEXORA runs in your browser. Your projects stay on your device. Your photos, words and projects are sent nowhere until you press an AI button, and then only to the AI service you chose. NEXORA has no account system, no analytics and no advertising trackers.</p>
+</div>
+
+<h2>What stays on your device</h2>
+<table>
+  <tr><th>What</th><th>Where it is kept</th></tr>
+  <tr><td>Your projects and the autosave</td><td>This browser's database (IndexedDB), or browser storage (localStorage) when the database is not available</td></tr>
+  <tr><td>Settings (view, folders, AI Studio choices, acceptance checks)</td><td>Browser storage (localStorage)</td></tr>
+  <tr><td>AI tokens and keys you type (Hugging Face, fal.ai, agent providers)</td><td>Only kept if you tick "remember"; otherwise they are forgotten when you close the page. They are never written into project files.</td></tr>
+  <tr><td>The last 20 error messages</td><td>Browser storage, so you can report a problem yourself. Tokens are removed from them. They are never sent anywhere.</td></tr>
+  <tr><td>The app's own files and AI models you downloaded</td><td>The browser's offline cache (service worker), so NEXORA works without internet</td></tr>
+</table>
+
+<h2>What is sent, and only when you press a button</h2>
+<ul>
+  <li><b>AI Studio with Hugging Face (free):</b> your photo (scaled to at most 1024 px) or your words go to public Hugging Face Spaces run by third parties, such as Stability AI (Stable Fast 3D), Microsoft (TRELLIS) and others. This is <b>not private processing</b>. Do not send photos of people, private documents or anything confidential. If you add a Hugging Face token, it goes only to those Spaces.</li>
+  <li><b>AI Studio with fal.ai (paid, your own key):</b> your photo or words go to fal.ai and are billed to your fal.ai account.</li>
+  <li><b>Your own AI service:</b> if you type the address of your own service, your photo and words go only to that address.</li>
+  <li><b>NEXORA Agent:</b> what you type goes to the AI provider whose key you entered (for example OpenAI, Anthropic, Google, Groq or OpenRouter).</li>
+</ul>
+<p>Each of these services has its own terms and privacy policy, and they decide how long they keep what you send. NEXORA does not receive a copy.</p>
+
+<h2>What every visit loads from other sites</h2>
+<ul>
+  <li>Some program libraries are loaded from <b>jsDelivr</b> (cdn.jsdelivr.net), and the fonts from <b>Google Fonts</b>. Like any website, these services see your IP address and browser type when they send the files.</li>
+  <li>The host of this website (for example Cloudflare) keeps normal server logs, such as IP addresses and requested pages, under its own privacy policy.</li>
+</ul>
+
+<h2>AI models and selling what you make</h2>
+<p>Each AI model has its own licence. For example, Stable Fast 3D uses the Stability AI Community Licence, which asks for a free registration before outputs are sold. Hunyuan3D is off by default because its licence does not apply in the EU, the UK or South Korea. The full list is in AI Studio under <i>Models, licences and your own copies</i>.</p>
+
+<h2>How to delete everything</h2>
+<ol>
+  <li>Delete single projects in the saved projects list inside NEXORA.</li>
+  <li>To remove all of it at once, delete this site's data in your browser. In Chrome, Edge and Brave: click the icon left of the address bar, then <i>Site settings</i>, then <i>Delete data</i>. In Firefox: the lock icon, then <i>Clear cookies and site data</i>.</li>
+  <li>That removes projects, settings, saved tokens, the error list and the offline copy.</li>
+</ol>
+
+<h2>Children</h2>
+<p>NEXORA is not made for children under 13 and does not knowingly collect anything from them. It collects nothing about anyone.</p>
+
+<h2>Contact</h2>
+<p>NEXORA 3D STUDIO is made by INTELVYRA. Questions about this page: through <a href="https://intelvyra.com" rel="noopener">intelvyra.com</a>.</p>
+</main>
+</body>
+</html>

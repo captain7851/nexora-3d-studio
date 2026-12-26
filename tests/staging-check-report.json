@@ -1,0 +1,175 @@
+{
+  "when": "2026-12-26T16:06:49.034Z",
+  "target": "local (Cloudflare _headers emulated)",
+  "pass": false,
+  "counts": {
+    "pass": 17,
+    "fail": 4,
+    "warn": 1,
+    "manual": 5
+  },
+  "rows": [
+    {
+      "risk": "0 address",
+      "name": "start page loads",
+      "status": "PASS",
+      "detail": "HTTP 200"
+    },
+    {
+      "risk": "0 address",
+      "name": "HTTPS and http→https redirect",
+      "status": "MANUAL",
+      "detail": "local run uses http; re-run with --url on the staging address"
+    },
+    {
+      "risk": "1 AI reach + CSP",
+      "name": "page has a Content-Security-Policy",
+      "status": "PASS",
+      "detail": "from the page meta tag"
+    },
+    {
+      "risk": "1 AI reach + CSP",
+      "name": "CSP lets the page call Hugging Face (huggingface.co, *.hf.space)",
+      "status": "PASS",
+      "detail": "'self' data: blob: https: http://127.0.0.1:* http://localhost:*"
+    },
+    {
+      "risk": "1 AI reach + CSP",
+      "name": "connect-src is narrow",
+      "status": "WARN",
+      "detail": "allows any https host (needed today for the user's own AI service address and fal.ai results); narrow it when the hosts are fixed"
+    },
+    {
+      "risk": "1 AI reach + CSP",
+      "name": "no eval in script-src",
+      "status": "PASS",
+      "detail": "'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net"
+    },
+    {
+      "risk": "1 AI reach + CSP",
+      "name": "plugins and other sites' forms blocked",
+      "status": "PASS",
+      "detail": "object-src and form-action"
+    },
+    {
+      "risk": "1 AI reach + CSP",
+      "name": "Hugging Face queue works from this origin (CORS)",
+      "status": "MANUAL",
+      "detail": "open the staging address in Chrome, AI Studio → one photo → a model arrives (tests/live/bench-runner.js)"
+    },
+    {
+      "risk": "2 no tokens",
+      "name": "no keys or tokens in any served file",
+      "status": "PASS",
+      "detail": "36 served files scanned"
+    },
+    {
+      "risk": "2 no tokens",
+      "name": "every file the offline helper keeps is served",
+      "status": "PASS",
+      "detail": "33 files"
+    },
+    {
+      "risk": "3 disclosure",
+      "name": "AI Studio warns that photos go to public third-party Spaces",
+      "status": "PASS",
+      "detail": "text found in app.min.js"
+    },
+    {
+      "risk": "3 disclosure",
+      "name": "privacy page is served",
+      "status": "PASS",
+      "detail": "HTTP 200"
+    },
+    {
+      "risk": "3 disclosure",
+      "name": "privacy page is linked from the app",
+      "status": "FAIL",
+      "detail": "footer link in index.html"
+    },
+    {
+      "risk": "3 disclosure",
+      "name": "privacy page covers data kept, data sent, third parties, deletion",
+      "status": "PASS",
+      "detail": "all five topics present"
+    },
+    {
+      "risk": "4 quota",
+      "name": "quota wording exists and promises no fake progress",
+      "status": "PASS",
+      "detail": "checked in app.min.js; full test: node tests/quota-message.mjs"
+    },
+    {
+      "risk": "4 quota",
+      "name": "quota message on the hosted site",
+      "status": "MANUAL",
+      "detail": "use up the free quota once from the staging address and screenshot the message"
+    },
+    {
+      "risk": "5 licences",
+      "name": "Stability Community Licence and Hunyuan territory limit shown",
+      "status": "PASS",
+      "detail": "text found in app.min.js"
+    },
+    {
+      "risk": "5 licences",
+      "name": "third-party licence file is served",
+      "status": "PASS",
+      "detail": "THIRD_PARTY_LICENSES.txt"
+    },
+    {
+      "risk": "6 offline + types",
+      "name": "service worker served as JavaScript",
+      "status": "PASS",
+      "detail": "application/javascript; charset=utf-8"
+    },
+    {
+      "risk": "6 offline + types",
+      "name": "service worker is not cached long (updates reach buyers)",
+      "status": "PASS",
+      "detail": "no cache-control header (browsers re-check sw.js at least daily)"
+    },
+    {
+      "risk": "6 offline + types",
+      "name": "WebAssembly served as application/wasm",
+      "status": "PASS",
+      "detail": "application/wasm"
+    },
+    {
+      "risk": "6 offline + types",
+      "name": "app manifest is valid JSON",
+      "status": "PASS",
+      "detail": "HTTP 200"
+    },
+    {
+      "risk": "6 offline + types",
+      "name": "save, export STL/3MF and offline reload on the hosted HTTPS address",
+      "status": "MANUAL",
+      "detail": "make a box, Export, reload with the network off, the project is still there"
+    },
+    {
+      "risk": "extra headers",
+      "name": "x-content-type-options",
+      "status": "FAIL",
+      "detail": "missing (set in _headers; GitHub Pages cannot send it)"
+    },
+    {
+      "risk": "extra headers",
+      "name": "referrer-policy",
+      "status": "FAIL",
+      "detail": "missing (set in _headers; GitHub Pages cannot send it)"
+    },
+    {
+      "risk": "extra headers",
+      "name": "permissions-policy",
+      "status": "FAIL",
+      "detail": "missing (set in _headers; GitHub Pages cannot send it)"
+    },
+    {
+      "risk": "7 rollback",
+      "name": "roll back to the previous deployment once",
+      "status": "MANUAL",
+      "detail": "Cloudflare Pages → Deployments → previous → Rollback; the old version opens; roll forward again"
+    }
+  ]
+}

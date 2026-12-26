@@ -47,6 +47,7 @@ This is the agreed plan: ChatGPT's roadmap with Claude's checks of the facts. Bu
 
 ## Order of work
 1. **Deployment readiness (local, now):** a staging checklist script that runs the risks above against any URL, plus a privacy and data page. *Approval for later: a Cloudflare account and a private staging deploy.*
+   - **Done 26 Dec (evening):** `tests/staging-check.mjs` (local run emulates Cloudflare `_headers`; `--url` checks a real staging address), `privacy.html` (linked in the status bar), `_headers` (nosniff, referrer, permissions, no-cache for sw.js and index). Local result: 21 pass, 0 fail, 1 warn (connect-src allows any https host), 5 MANUAL items that only a hosted address can prove. Details: `docs/STAGING-CHECK.md`. Production readiness stays **4.0** until the staging address exists and the MANUAL items pass.
 2. **Presentation 7.0 → 8.5:** studio renderer, material presets, AO, turntable and product shots, upright original view, and the 12-model before/after renders with FPS on the office PC.
 3. **Asset visual:** cut-out A/B, honest warnings for baked light and foil metal, and a watch on free models.
 4. **Geometry:** live checks on real models, the side-photo option, dimensional validation of all 12.

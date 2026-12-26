@@ -1,0 +1,22 @@
+# Cloudflare Pages response headers for NEXORA 3D STUDIO (read only by Cloudflare Pages; other hosts ignore this file).
+# The page's Content-Security-Policy stays in index.html and privacy.html, so it is the same on every host.
+# Checked by: node tests/staging-check.mjs (local) and node tests/staging-check.mjs --url https://<staging-address>/
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: camera=(self), microphone=(self), geolocation=(), payment=(), usb=(), interest-cohort=()
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+
+/sw.js
+  Cache-Control: no-cache
+
+/index.html
+  Cache-Control: no-cache
+
+/
+  Cache-Control: no-cache
+
+/*.wasm
+  Content-Type: application/wasm
