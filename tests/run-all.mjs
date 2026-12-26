@@ -6,7 +6,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const quick = process.argv.includes('--quick'); const port = 8780 + Math.floor(Math.random() * 100);
 const NODE = ['scripts/build.mjs --check', 'tests/run-tests.mjs', 'tests/mesh-repair-adversarial.mjs', 'tests/mesh-repair-join.mjs', 'tests/mesh-self-intersection.mjs', 'tests/geometry-quality.mjs',
   'tests/flat-products.mjs', 'tests/precision-products.mjs', 'tests/print-estimate.mjs', 'tests/product-mech.mjs', 'tests/ai-provider-contract.mjs', 'tests/hf-provider.mjs', 'tests/ai-output-validation.mjs',
-  'tests/ai-source-preservation.mjs', 'tests/network-resilience.mjs', 'tests/quota-message.mjs', 'tests/missing-feature.mjs', 'tests/upright.mjs', 'tests/deployment-smoke.mjs'];
+  'tests/ai-source-preservation.mjs', 'tests/network-resilience.mjs', 'tests/quota-message.mjs', 'tests/missing-feature.mjs', 'tests/upright.mjs', 'tests/picture-cutout.mjs', 'tests/deployment-smoke.mjs'];
 const BROWSER = ['tests/production-e2e.py', 'tests/security-e2e.py', 'tests/perf-e2e.py', 'tests/ui-e2e.py', 'tests/repair-browser-e2e.py', 'tests/print-ready-e2e.py', 'tests/precision-e2e.py',
   'tests/provider-e2e.py', 'tests/picture-check-app-e2e.py', 'tests/quality-browser-e2e.py', 'tests/flat-products-e2e.py', 'tests/ai-browser-e2e.py', 'tests/ai-source-preservation-e2e.py', 'tests/outline-e2e.py', 'tests/size-fit-e2e.py', 'tests/upright-e2e.py', 'tests/original-view-e2e.py', 'tests/a11y-audit.py'];
 const results = [];

@@ -66,18 +66,24 @@ export function checkPicture(img, an0) {
 }
 
 // crop + centre + square + scale; returns a canvas-ready {w,h,data} and what was done
-export function preparePicture(img, an, { size = 1024, margin = 0.12 } = {}) {
+// cutout: send the picture with NEXORA's own object mask as transparency, so the AI service does not remove the
+// background itself. Seen 26 Dec 2026: Stable Fast 3D's own background removal cut the white pot off a white planter on
+// a light grey background, although NEXORA's mask had the whole pot. Edges get a 1-pixel soft border.
+export function preparePicture(img, an, { size = 1024, margin = 0.12, cutout = false } = {}) {
   if (!an?.found) return { img, done: [] };
   const b = an.bbox; const bw = b.x1 - b.x0 + 1, bh = b.y1 - b.y0 + 1; const side = Math.round(Math.max(bw, bh) * (1 + 2 * margin));
   const cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2; const k = size / side; const bg = hexRGB(an.bg); const transparent = img.data[3] < 128;
   const out = new Uint8ClampedArray(size * size * 4);
+  // mask averaged over the 3 x 3 neighbourhood: 255 inside, 0 outside, in between on the edge
+  const soft = (x, y) => { let n = 0, t = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= img.w || Y >= img.h) continue; t++; n += an.mask[Y * img.w + X] ? 1 : 0; } return Math.round(255 * n / t); };
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
     const sx = Math.floor(cx - side / 2 + x / k), sy = Math.floor(cy - side / 2 + y / k); const o = (y * size + x) * 4;
-    if (sx >= 0 && sy >= 0 && sx < img.w && sy < img.h) { const i = (sy * img.w + sx) * 4; out[o] = img.data[i]; out[o + 1] = img.data[i + 1]; out[o + 2] = img.data[i + 2]; out[o + 3] = img.data[i + 3]; }
-    else { out[o] = bg[0]; out[o + 1] = bg[1]; out[o + 2] = bg[2]; out[o + 3] = transparent ? 0 : 255; }
+    if (sx >= 0 && sy >= 0 && sx < img.w && sy < img.h) { const i = (sy * img.w + sx) * 4; out[o] = img.data[i]; out[o + 1] = img.data[i + 1]; out[o + 2] = img.data[i + 2]; out[o + 3] = cutout && an.mask ? Math.min(img.data[i + 3], soft(sx, sy)) : img.data[i + 3]; }
+    else { out[o] = bg[0]; out[o + 1] = bg[1]; out[o + 2] = bg[2]; out[o + 3] = transparent || (cutout && an.mask) ? 0 : 255; }
   }
   const done = [`cropped around the object with a ${Math.round(margin * 100)} % margin`, `centred on a ${size} × ${size} square`];
   if (k > 1.05) done.push(`enlarged ${k.toFixed(1)}×`); else if (k < 0.95) done.push(`reduced to ${size} pixels`);
   if (side > Math.max(img.w, img.h)) done.push('background colour added around the edges');
+  if (cutout && an.mask) done.push('background removed with NEXORA\'s own object outline (the AI service does not cut it again)');
   return { img: { w: size, h: size, data: out }, done, scale: k };
 }

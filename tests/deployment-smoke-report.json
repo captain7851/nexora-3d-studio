@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-26T07:43:10.345Z",
+  "when": "2026-12-26T08:15:14.104Z",
   "sub": "/nexora-3d-studio/",
   "pass": true,
   "rows": [
@@ -43,7 +43,7 @@
       "name": "site under 1 GB (GitHub Pages limit)",
       "ok": true,
       "warn": false,
-      "detail": "82 MB in 160 files"
+      "detail": "82 MB in 161 files"
     },
     {
       "group": "size",

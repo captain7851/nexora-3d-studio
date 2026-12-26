@@ -84,18 +84,19 @@ async function analyse(url, pic, picMask) {
   const close = shot(model, best.az, best.el, { zoom: 2.6 }); const sharp = detail(close, 512, 512, i => !(Math.abs(close[i * 4] - 238) < 3 && Math.abs(close[i * 4 + 1] - 240) < 3 && Math.abs(close[i * 4 + 2] - 243) < 3));
   return { kb: Math.round(buf.byteLength / 1024), tex, front: { az: best.az, el: best.el }, outlineIoU: best.iou, colourDeltaE: col.dE, closeDetail: sharp, model };
 }
-export async function start({ only = null, qualities = ['normal', 'best'], seed = 0 } = {}) {
+export async function start({ only = null, qualities = ['normal', 'best'], seed = 0, cutouts = [false] } = {}) {
   if (V.started && !V.done) return 'already running';
   Object.assign(V, { log: [], rows: [], done: false, stopped: null, started: new Date().toISOString() });
   const index = await (await fetch(BASE + 'tests/ai-creative-benchmark/images/index.json')).json();
   for (const it of index.images.filter(x => !only || only.includes(x.file))) {
     if (V.stopped) break;
-    const img = await imageData(BASE + 'tests/ai-creative-benchmark/images/' + it.file); const an = I.analyseImage(img); const prep = PREP.preparePicture(img, an); const pan = I.analyseImage(prep.img);
+    const img = await imageData(BASE + 'tests/ai-creative-benchmark/images/' + it.file); const an = I.analyseImage(img); const pan0 = I.analyseImage(PREP.preparePicture(img, an).img);
     const row = { file: it.file, runs: {} }; V.rows.push(row);
-    for (const q of qualities) {
+    for (const cut of cutouts) for (const q0 of qualities) {
+      const q = cut ? q0 + '+cutout' : q0; const prep = PREP.preparePicture(img, an, { cutout: cut }); const pan = pan0;
       if (V.stopped) break; const t0 = performance.now(); say(`${it.file} ${q}: sending`);
       try {
-        const r = await GEN.imageTo3D({ blob: await pngBlob(prep.img) }, { kind: 'hf', fetch: (...a) => fetch(...a) }, { engine: 'sf3d', seed, quality: q });
+        const r = await GEN.imageTo3D({ blob: await pngBlob(prep.img) }, { kind: 'hf', fetch: (...a) => fetch(...a) }, { engine: 'sf3d', seed, quality: q0 });
         const sec = +((performance.now() - t0) / 1000).toFixed(1); const a = await analyse(r.url, prep.img, pan.mask);
         row.runs[q] = { ok: true, seconds: sec, url: r.url, ...a }; say(`${it.file} ${q}: OK ${sec}s tex ${a.tex.base?.w}px detail ${a.tex.base?.detail} close ${a.closeDetail} dE ${a.colourDeltaE} IoU ${a.outlineIoU}`);
       } catch (e) { const msg = String(e?.message || e).slice(0, 200); row.runs[q] = { ok: false, error: msg }; say(`${it.file} ${q}: FAILED ${msg}`); if (/quota/i.test(msg)) { V.stopped = 'quota: ' + msg; } }

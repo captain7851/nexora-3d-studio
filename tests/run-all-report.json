@@ -1,7 +1,7 @@
 {
- "when": "2026-12-26T07:43:10.350Z",
+ "when": "2026-12-26T08:15:14.110Z",
  "quick": true,
- "suites": 19,
+ "suites": 20,
  "failed": 0,
  "results": [
   {
@@ -14,13 +14,13 @@
    "suite": "tests/run-tests.mjs",
    "ok": true,
    "summary": "81/81 passed",
-   "seconds": 87
+   "seconds": 105
   },
   {
    "suite": "tests/mesh-repair-adversarial.mjs",
    "ok": true,
    "summary": "118/118 passed",
-   "seconds": 15
+   "seconds": 18
   },
   {
    "suite": "tests/mesh-repair-join.mjs",
@@ -32,7 +32,7 @@
    "suite": "tests/mesh-self-intersection.mjs",
    "ok": true,
    "summary": "65/65 passed",
-   "seconds": 9
+   "seconds": 18
   },
   {
    "suite": "tests/geometry-quality.mjs",
@@ -44,13 +44,13 @@
    "suite": "tests/flat-products.mjs",
    "ok": true,
    "summary": "40 passed, 0 failed",
-   "seconds": 69
+   "seconds": 82
   },
   {
    "suite": "tests/precision-products.mjs",
    "ok": true,
    "summary": "34 passed, 0 failed",
-   "seconds": 7
+   "seconds": 8
   },
   {
    "suite": "tests/print-estimate.mjs",
@@ -68,7 +68,7 @@
    "suite": "tests/ai-provider-contract.mjs",
    "ok": true,
    "summary": "34/34 passed",
-   "seconds": 3
+   "seconds": 2
   },
   {
    "suite": "tests/hf-provider.mjs",
@@ -113,10 +113,16 @@
    "seconds": 0
   },
   {
+   "suite": "tests/picture-cutout.mjs",
+   "ok": true,
+   "summary": "7 passed, 0 failed",
+   "seconds": 0
+  },
+  {
    "suite": "tests/deployment-smoke.mjs",
    "ok": true,
    "summary": "Ready for GitHub Pages as far as this check can tell. Nothing was published.",
-   "seconds": 2
+   "seconds": 1
   }
  ]
 }

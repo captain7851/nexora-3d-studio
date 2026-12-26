@@ -80,7 +80,7 @@
   {
    "name": "the print record is saved in the project",
    "ok": true,
-   "detail": "[{'at': '2026-12-26T05:09:10.933Z', 'result': 'worked', 'note': '<b>Bambu A1</b>, PLA'}]"
+   "detail": "[{'at': '2026-12-26T08:08:27.835Z', 'result': 'worked', 'note': '<b>Bambu A1</b>, PLA'}]"
   },
   {
    "name": "no page errors",
