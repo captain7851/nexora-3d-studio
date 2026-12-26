@@ -61,3 +61,13 @@ When the buyer types the real sizes, this removes the depth and thickness error 
   - It is held below 8.5 for two reasons. The free model's own proportions are 35 % off at the median. Fine features (gear teeth, lamp arms) are soft at 77 % outline.
 - **AI visual quality:** stays 4.0. It was not measured in this run, because the grid render failed. No score change without seeing renders.
 - **Production readiness:** stays 4.0. It needs a public deployment, which needs Shahid's approval, plus real buyers and physical prints. Neither of these can be proven from this workspace.
+
+## Second session, same morning
+- **TripoSG** (`VAST-AI/TripoSG`): 14 of 14 runs failed with "RuntimeError" from the Space (7 pictures, both versions); then stopped by hand. The free TripoSG Space is not usable today, so NEXORA's provider order keeps SF3D first.
+- **Picture grid:** 8 prepared pictures were sent to SF3D again (mug … duck); then the free ZeroGPU quota ran out ("Try again in 23:55"). Rendered models: `tests/evidence/ai-grid-26dec-1.jpg` … `-4.jpg` (left: the input picture, right: the SF3D model).
+- **What the pictures show (looked at, not measured):**
+  - Overall shape and colour are right for all 8 (mug, bottle, gear, wrench, vase, lantern, bear, duck).
+  - **Models come out tilted** (mug, bottle, vase, lantern lean 10–20°): SF3D keeps the camera's angle. A buyer has to stand them up before printing.
+  - **Surface colour is soft and blotchy**, nothing like a clean product photo; fine detail is lost: gear teeth are uneven, the gear face is noisy, the wrench jaws are round blobs.
+  - The render camera looks from one corner, so the back of the bear and the duck are seen and their faces are not; this grid cannot say whether the mug handle came out.
+- **Visual quality score:** 4.0 → 4.5 (the colours and shapes are recognisable; texture detail and surface finish are well below Meshy or Tripo paid output). Not 8.5.
