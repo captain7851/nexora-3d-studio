@@ -77,3 +77,34 @@ When the buyer types the real sizes, this removes the depth and thickness error 
 - Tests: `tests/upright.mjs` 9/9 (leans of 12–22°, bumpy AI-like surface found within 2°), `tests/upright-e2e.py` 6/6 in the real app (a 15° leaning mug → 80 × 90 × 80 mm, straight).
 - Bug found and fixed on the way: the Real size panel measured a turned part by the box around its turned local box, so a 15° turned mug read 20 % too big. It now measures the true outer size (`m9Box` precise).
 - Not yet proven on the real SF3D models: their bottoms are bumpy; checked only on a 0.4 mm-noise test shape. Next free-quota run should press Stand upright on the leaning mug, bottle, vase and lantern.
+
+## 27 Dec 2026 (21:00 PKT): own-outline cut-out A/B, home PC, SF3D 1024, seed 0
+**What was compared:** the same prepared picture sent to SF3D in two ways. In the *plain* run, SF3D removes the background itself. In the *cutout* run, the background is already transparent from NEXORA's outline.
+**Measured:** in the page, one fixed studio. Raw numbers are in `tests/evidence/cutout-ab-27dec.csv`.
+
+| Picture | Outline match, plain → cutout | Colour ΔE, plain → cutout |
+|---|---|---|
+| Planter | 86.8 → **97.0 %** | 29.3 → **18.0** |
+| Bottle | 90.2 → **98.4 %** | 26.8 → **18.1** |
+| Toy car | 90.2 → 91.1 % | 20.2 → 20.3 |
+| Mug | 89.0 → 89.7 % | 12.2 → 12.1 |
+| Wrench | 93.8 → 92.0 % | 10.1 → 9.5 |
+| Desk lamp | 93.3 → 90.1 % | 24.0 → 23.7 |
+
+What the numbers show:
+- **Two clear wins:**
+  - The planter's missing white pot is the case that started this test.
+  - The bottle's colour came out much closer to the photo.
+- **Two small losses:** the desk lamp (−3.2 points) and the wrench (−1.8 points).
+- Close-up detail did not change in a meaningful way.
+
+**Caveats:**
+- The outline is compared with NEXORA's own mask. That slightly favours the cut-out by construction.
+- No grid was rendered: Chrome on the home PC disconnected mid-run, so the pictures were not looked at.
+- The gear failed twice on a network error.
+- The vase, lantern, keychain, bear and duck did not finish.
+- Stand upright on real models and the TRELLIS/TripoSG retries were **not done** because of the disconnect.
+
+**Decision:** the cut-out is now **on** in the AI Studio, for confident outlines only. Off-switch: `ais.cutout = false`.
+
+**Scores unchanged** until the remaining pictures, the visual grid and Stand upright are checked.

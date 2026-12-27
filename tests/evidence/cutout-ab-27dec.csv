@@ -1,0 +1,16 @@
+picture,variant,seconds,closeup_detail,colour_deltaE,outline_iou_pct,note
+planter,plain,8.4,0.70,29.3,86.8,
+planter,cutout,2.7,0.63,18.0,97.0,
+desk-lamp,plain,4.9,10.46,24.0,93.3,
+desk-lamp,cutout,2.8,11.35,23.7,90.1,
+toy-car,plain,5.0,6.32,20.2,90.2,
+toy-car,cutout,3.1,7.02,20.3,91.1,
+mug,plain,4.9,1.26,12.2,89.0,
+mug,cutout,4.7,1.27,12.1,89.7,
+water-bottle,plain,4.9,1.03,26.8,90.2,
+water-bottle,cutout,2.7,1.12,18.1,98.4,
+wrench,plain,10.3,13.17,10.1,93.8,
+wrench,cutout,8.5,12.94,9.5,92.0,
+gear,plain,,,,,FAILED: network error (Failed to fetch)
+gear,cutout,,,,,FAILED: could not send the picture
+twisted-vase lantern keychain bear duck,both,,,,,not finished: Chrome on the home PC disconnected mid-run
