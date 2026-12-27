@@ -11,6 +11,15 @@ water-bottle,plain,4.9,1.03,26.8,90.2,
 water-bottle,cutout,2.7,1.12,18.1,98.4,
 wrench,plain,10.3,13.17,10.1,93.8,
 wrench,cutout,8.5,12.94,9.5,92.0,
-gear,plain,,,,,FAILED: network error (Failed to fetch)
-gear,cutout,,,,,FAILED: could not send the picture
-twisted-vase lantern keychain bear duck,both,,,,,not finished: Chrome on the home PC disconnected mid-run
+gear,plain,12.1,8.05,32.3,72.4,second session 21:05 PKT
+gear,cutout,4.0,10.49,22.3,74.8,
+twisted-vase,plain,12.3,1.16,19.6,83.2,
+twisted-vase,cutout,7.0,1.78,19.5,89.9,
+lantern,plain,10.4,1.74,20.5,94.8,
+lantern,cutout,6.5,3.22,16.2,96.5,
+bear,plain,9.8,2.11,13.2,95.7,
+bear,cutout,7.9,2.04,13.4,94.9,
+duck,plain,11.4,1.27,25.7,94.8,
+duck,cutout,7.7,1.20,23.7,94.7,
+keychain,plain,6.8,2.03,21.6,89.7,
+keychain,cutout,4.2,0.19,18.5,98.3,cutout model lost the thin metal key ring (seen in grid)

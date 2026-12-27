@@ -108,3 +108,39 @@ What the numbers show:
 **Decision:** the cut-out is now **on** in the AI Studio, for confident outlines only. Off-switch: `ais.cutout = false`.
 
 **Scores unchanged** until the remaining pictures, the visual grid and Stand upright are checked.
+
+### Second session the same evening (21:05 PKT): all 12 pictures done
+- **Cut-out A/B:** 12 pairs are now complete (`tests/evidence/cutout-ab-27dec.csv`, grid `cutout-ab-grid-27dec.jpg`).
+
+  | Measure | Better with cut-out | Worse with cut-out |
+  |---|---|---|
+  | Outline match | 8 of 12 | 3 (lamp −3.2, wrench −1.8, bear −0.8) |
+  | Colour ΔE | 8 of 12 | — |
+
+  Median change: outline **+1.3 points**, colour ΔE **−1.3**. The biggest gains:
+  - planter +10.2 points (the white pot is back)
+  - keychain +8.6
+  - bottle +8.2
+  - vase +6.7
+  - gear: colour error 32 → 22
+- **What the grid shows:**
+  - With the cut-out, the gear reads as a gear (silver face and teeth) instead of a crumpled foil disc.
+  - The vase's twist is deeper.
+  - The keychain is the soft pink of the photo instead of chrome-pink.
+  - **Problem:** the keychain's thin metal ring was lost. NEXORA's outline misses thin parts with low contrast against the background. This is a known issue to fix in `nx-image.js` (thin-part recovery); until then the cut-out can drop such parts.
+- **Stand upright on real SF3D models** (`upright-real-models-27dec.jpg`). Each model was rendered before and after from the side and the front.
+
+  | Model | Turn found | Result |
+  |---|---|---|
+  | Leaning lantern | 31.6° | now stands straight |
+  | Twisted vase (plain) | 22.3° | straight |
+  | Bear | 20.8° | sits upright |
+  | Gear (on edge) | 39.8° | lies flat |
+  | Duck | 0° | left alone, correctly |
+  | Vase (cut-out version) | 38.7° | still looks partly tilted |
+
+  Each search took 0.45–1.0 s in the browser.
+- **Scores:**
+  - AI asset visual **4.5 → 5.0**: colour and outline closer to the photo in 8 of 12, the planter pot is restored, and the gear is clearly better.
+  - AI geometry stays **6.0**: upright works on real models, but the keychain ring was lost and proportions were not re-measured.
+- TRELLIS v1 and TripoSG were not retried this session.
