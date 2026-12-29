@@ -1,5 +1,5 @@
 {
- "when": "2026-12-26T08:13:15.036Z",
+ "when": "2026-12-29T11:53:28.542Z",
  "pass": 18,
  "fail": 0,
  "rows": [
@@ -86,12 +86,12 @@
   {
    "name": "two 5000-triangle spheres joined",
    "ok": true,
-   "detail": "474 ms"
+   "detail": "523 ms"
   },
   {
    "name": "joined in under 10 s",
    "ok": true,
-   "detail": "474 ms"
+   "detail": "523 ms"
   }
  ]
 }

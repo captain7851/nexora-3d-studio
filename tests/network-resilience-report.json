@@ -1,22 +1,22 @@
 {
-  "when": "2026-12-26T08:15:11.761Z",
+  "when": "2026-12-29T11:55:37.412Z",
   "pass": 9,
   "total": 9,
   "results": [
     {
       "name": "normal result still arrives",
       "pass": true,
-      "extra": "155 ms"
+      "extra": "154 ms"
     },
     {
       "name": "silent first request ends (no endless wait)",
       "pass": true,
-      "extra": "302 ms: Could not reach a-b.hf.space. If NEXORA is open on claude.ai, that page cannot reach other"
+      "extra": "300 ms: Could not reach a-b.hf.space. If NEXORA is open on claude.ai, that page cannot reach other"
     },
     {
       "name": "silent queue join ends with a clear timeout message",
       "pass": true,
-      "extra": "302 ms: a/b did not answer within 1 seconds. The internet connection may be slow or lost; try agai"
+      "extra": "301 ms: a/b did not answer within 1 seconds. The internet connection may be slow or lost; try agai"
     },
     {
       "name": "silent result stream is stopped after the stall limit",
@@ -31,7 +31,7 @@
     {
       "name": "silent photo upload ends with a clear message",
       "pass": true,
-      "extra": "300 ms: a/b did not answer within 1 seconds. The internet connection may be slow or lost; try agai"
+      "extra": "301 ms: a/b did not answer within 1 seconds. The internet connection may be slow or lost; try agai"
     },
     {
       "name": "offline: clear message, no network use, no retry delay",
@@ -41,12 +41,12 @@
     {
       "name": "after a lost connection a new try works",
       "pass": true,
-      "extra": "452 ms"
+      "extra": "454 ms"
     },
     {
       "name": "fal.ai silent request ends",
       "pass": true,
-      "extra": "301 ms: fal.ai did not answer within 1 seconds. The internet connection may be slow or l"
+      "extra": "300 ms: fal.ai did not answer within 1 seconds. The internet connection may be slow or l"
     }
   ]
 }

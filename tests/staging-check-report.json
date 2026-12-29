@@ -1,10 +1,10 @@
 {
-  "when": "2026-12-26T16:06:49.034Z",
+  "when": "2026-12-29T11:55:46.049Z",
   "target": "local (Cloudflare _headers emulated)",
-  "pass": false,
+  "pass": true,
   "counts": {
-    "pass": 17,
-    "fail": 4,
+    "pass": 21,
+    "fail": 0,
     "warn": 1,
     "manual": 5
   },
@@ -61,7 +61,7 @@
       "risk": "2 no tokens",
       "name": "no keys or tokens in any served file",
       "status": "PASS",
-      "detail": "36 served files scanned"
+      "detail": "37 served files scanned"
     },
     {
       "risk": "2 no tokens",
@@ -84,7 +84,7 @@
     {
       "risk": "3 disclosure",
       "name": "privacy page is linked from the app",
-      "status": "FAIL",
+      "status": "PASS",
       "detail": "footer link in index.html"
     },
     {
@@ -127,7 +127,7 @@
       "risk": "6 offline + types",
       "name": "service worker is not cached long (updates reach buyers)",
       "status": "PASS",
-      "detail": "no cache-control header (browsers re-check sw.js at least daily)"
+      "detail": "no-cache"
     },
     {
       "risk": "6 offline + types",
@@ -150,20 +150,20 @@
     {
       "risk": "extra headers",
       "name": "x-content-type-options",
-      "status": "FAIL",
-      "detail": "missing (set in _headers; GitHub Pages cannot send it)"
+      "status": "PASS",
+      "detail": "nosniff"
     },
     {
       "risk": "extra headers",
       "name": "referrer-policy",
-      "status": "FAIL",
-      "detail": "missing (set in _headers; GitHub Pages cannot send it)"
+      "status": "PASS",
+      "detail": "strict-origin-when-cross-origin"
     },
     {
       "risk": "extra headers",
       "name": "permissions-policy",
-      "status": "FAIL",
-      "detail": "missing (set in _headers; GitHub Pages cannot send it)"
+      "status": "PASS",
+      "detail": "camera=(self), microphone=(self), geolocation=(), payment=(), usb=(), interest-cohort=()"
     },
     {
       "risk": "7 rollback",

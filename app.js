@@ -2637,6 +2637,29 @@ function clearOrigView() {
   if (orig.view) { content.remove(orig.view); orig.view.traverse(n => { n.geometry?.dispose?.(); const ms = Array.isArray(n.material) ? n.material : n.material ? [n.material] : []; for (const m of ms) { for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap']) m[k]?.dispose?.(); m.dispose?.(); } }); orig.view = null; }
   if (orig.groupId) { const n = nodes.get(orig.groupId); if (n) n.visible = project.objects.find(x => x.id === orig.groupId)?.visible !== false; orig.groupId = null; }
 }
+// ---------- display material for the view-only original (the file and its textures are never changed) ----------
+// Picture models get ONE roughness and ONE metal value for the whole object, often wrong (metal that looks like foil,
+// a ceramic mug that looks waxy). The buyer can pick how it should look; colour textures and the GLB stay as made.
+const VIEW_MATS = {
+  ai: { label: 'As the AI made it' },
+  ceramic: { label: 'Ceramic (glazed)', r: 0.18, m: 0, env: 1.0 },
+  plastic: { label: 'Plastic (satin)', r: 0.42, m: 0, env: 0.9 },
+  matte: { label: 'Matte (PLA print)', r: 0.78, m: 0, env: 0.75 },
+  metal: { label: 'Metal (brushed)', r: 0.32, m: 0.85, env: 1.1 },
+  wood: { label: 'Wood', r: 0.72, m: 0, env: 0.7 },
+  fabric: { label: 'Fabric / plush', r: 0.95, m: 0, env: 0.55 },
+  glass: { label: 'Glassy (shiny, not see-through)', r: 0.06, m: 0, env: 1.2 },
+};
+const VIEW_MAT_WORDS = [[/mug|cup|vase|plate|bowl|ceramic|porcelain|pot\b|planter/i, 'ceramic'], [/gear|wrench|bolt|key\b|metal|steel|iron|brass|copper/i, 'metal'], [/plush|teddy|fabric|cloth|knit|crochet|amigurumi/i, 'fabric'], [/wood|wooden/i, 'wood'], [/toy|duck|car|keychain|figure|lego/i, 'plastic']];
+function suggestViewMat(name) { for (const [re, k] of VIEW_MAT_WORDS) if (re.test(name || '')) return k; return null; }
+function applyViewMat(view, key) {
+  view.traverse(n => { if (!n.isMesh) return; for (const m of [].concat(n.material)) { if (!m || !('roughness' in m)) continue;
+    if (!m.userData.aiMat) m.userData.aiMat = { r: m.roughness, m: m.metalness, env: m.envMapIntensity ?? 1, rm: m.roughnessMap, mm: m.metalnessMap };
+    const a = m.userData.aiMat, p = VIEW_MATS[key];
+    if (!p || key === 'ai') { m.roughness = a.r; m.metalness = a.m; m.envMapIntensity = a.env; m.roughnessMap = a.rm; m.metalnessMap = a.mm; }
+    else { m.roughness = p.r; m.metalness = p.m; m.envMapIntensity = p.env; m.roughnessMap = null; m.metalnessMap = null; }
+    m.needsUpdate = true; } });
+}
 async function showOriginal(g) {
   clearOrigView();
   const got = await ASSET.getSourceBytes(project, g.gen.source.assetId);
@@ -2644,12 +2667,14 @@ async function showOriginal(g) {
   if (got.asset.sha256 !== g.gen.source.sha256) { toast('This model points to a different original file than the one stored; nothing was shown.'); return false; }
   const gl = await new Promise((ok, bad) => new THREE.GLTFLoader().parse(got.bytes.slice().buffer, '', ok, e => bad(e)));
   const view = new THREE.Group(); view.name = 'Original AI model (view only)'; view.userData.origView = true; view.add(gl.scene);
-  const node = nodes.get(g.id); const pb = new THREE.Box3().setFromObject(node); const ob = new THREE.Box3().setFromObject(view);
+  const node = nodes.get(g.id); if (node) { node.updateMatrixWorld(true); view.quaternion.copy(node.getWorldQuaternion(new THREE.Quaternion())); view.updateMatrixWorld(true); }
+  const pb = withPrintableShown(() => new THREE.Box3().setFromObject(node, true)); const ob = new THREE.Box3().setFromObject(view, true);
   const h = ob.max.y - ob.min.y || 1, ph = pb.isEmpty() ? h : pb.max.y - pb.min.y; const k = ph / h; view.scale.setScalar(k);
   const c = ob.getCenter(new THREE.Vector3()); const pc = pb.isEmpty() ? new THREE.Vector3() : pb.getCenter(new THREE.Vector3());
   view.position.set(pc.x - c.x * k, (pb.isEmpty() ? 0 : pb.min.y) - ob.min.y * k, pc.z - c.z * k);
   view.traverse(n => { if (n.isMesh) { n.castShadow = true; n.raycast = () => { }; } });
   content.add(view); orig.view = view; orig.groupId = g.id; if (node) node.visible = false;
+  applyViewMat(view, g.gen.viewMat || 'ai');
   return true;
 }
 async function origInfo(id) {
@@ -2677,6 +2702,10 @@ async function renderOrigCard() {
       <div class="note" style="margin:0 0 6px">From ${esc(a.meta.provider || 'unknown')} ${a.meta.model ? '· ' + esc(a.meta.model) : ''} · ${(a.size / 1024).toFixed(1)} KB · SHA-256 ${esc(a.sha256.slice(0, 16))}… <span class="ok">checksum matches</span></div>
       <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn ghost" id="origDl">Download original GLB</button><button class="btn ghost" id="origRebuild">Make printable version again</button></div>`
       : `<div class="msg err" style="margin:4px 0">${esc(v.message)}</div><div class="note">The printable version is still here; only the original is affected.</div>`}`;
+    if (showing && v.ok) { const sug = suggestViewMat(g.name), cur = g.gen.viewMat || 'ai'; const box = document.createElement('div'); box.style.cssText = 'margin:0 0 6px';
+      box.innerHTML = `<label style="display:flex;gap:6px;align-items:center">Look as <select id="origMat" aria-label="Display material of the original (view only)">${Object.entries(VIEW_MATS).map(([k, x]) => `<option value="${k}" ${k === cur ? 'selected' : ''}>${esc(x.label)}${k === sug && k !== cur ? ' (suggested)' : ''}</option>`).join('')}</select></label><div class="note" style="margin:2px 0 0">The AI gives the whole model one shine and one metal value. This changes only how it looks here; the colours, the file and the printable version stay as they are.</div>`;
+      el.querySelector('#origPrint').parentElement.after(box);
+      $('origMat').onchange = e => { g.gen.viewMat = e.target.value; if (orig.view) applyViewMat(orig.view, g.gen.viewMat); dirty = true; scheduleAutosave(); }; }
     $('origPrint').onclick = () => { clearOrigView(); renderOrigCard(); };
     if ($('origShow')) $('origShow').onclick = async () => { try { await showOriginal(g); } catch (e) { toast('The original could not be shown: ' + errText(e)); } renderOrigCard(); };
     if ($('origDl')) $('origDl').onclick = async () => { const got = await ASSET.getSourceBytes(project, a.id); if (!got.ok) return toast(got.message); save(a.filename, new Blob([got.bytes], { type: 'model/gltf-binary' })); };
@@ -5304,7 +5333,7 @@ if ($('measureBtn')) $('measureBtn').onclick = () => setMeasure(!m9.measure);
 // ---------- best print orientation ----------
 function orientForPrint(o) {
   o = o || m9Target(true); if (!o) return { ok: false, msg: 'Select the model to turn first.' };
-  const root = m9Root(o); const { pos, idx } = m9WorldTris(root);
+  const root = m9Root(o); const { pos, idx } = m9WorldTris(root); const wasOrig = orig.groupId === root.id;
   if (idx.length < 3) return { ok: false, msg: `“${root.name}” has nothing visible to turn.` };
   const p = root.transform.p; const rel = new Float32Array(pos.length); for (let i = 0; i < pos.length; i += 3) { rel[i] = pos[i] - p[0]; rel[i + 1] = pos[i + 1] - p[1]; rel[i + 2] = pos[i + 2] - p[2]; }
   if (orig.groupId) { clearOrigView(); renderOrigCard(); }
@@ -5322,13 +5351,16 @@ function orientForPrint(o) {
   const e = new THREE.Euler().setFromQuaternion(qT.multiply(qOld), 'XYZ');
   const np = [p[0] + (lo[0] + hi[0]) / 2 - (nlo[0] + nhi[0]) / 2, -nlo[1], p[2] + (lo[2] + hi[2]) / 2 - (nlo[2] + nhi[2]) / 2];
   change('Best print orientation', () => { root.transform.r = [e.x / DEG, e.y / DEG, e.z / DEG].map(v => Math.round(v * 1000) / 1000); root.transform.p = np; });
+  if (wasOrig) showOriginal(root).then(() => renderOrigCard()).catch(() => { });
   return { ok: true, changed: true, msg: `Turned “${root.name}” for printing. Before: ${facts(r.before)}. Now: ${facts(r.after)}. It rests on the floor; Undo puts it back.`, r };
 }
 // ---------- stand an AI model upright (picture models keep the camera's lean) ----------
 function standUpright(o) {
   o = o || m9Target(true); if (!o) return { ok: false, msg: 'Select the model to stand up first.' };
+  const root = m9Root(o); const wasOrig = orig.groupId === root.id;
   if (orig.groupId) { clearOrigView(); renderOrigCard(); }
-  const root = m9Root(o); const { pos, idx } = m9WorldTris(root);
+  const reshow = () => { if (wasOrig) showOriginal(root).then(() => renderOrigCard()).catch(() => { }); };
+  const { pos, idx } = m9WorldTris(root);
   if (idx.length < 3) return { ok: false, msg: `“${root.name}” has nothing visible to turn.` };
   const p = root.transform.p; const rel = new Float32Array(pos.length); for (let i = 0; i < pos.length; i += 3) { rel[i] = pos[i] - p[0]; rel[i + 1] = pos[i + 1] - p[1]; rel[i + 2] = pos[i + 2] - p[2]; }
   const r = findUpright(rel, idx); const mm2 = v => Math.round(v).toLocaleString();
@@ -5341,6 +5373,7 @@ function standUpright(o) {
   const e = new THREE.Euler().setFromQuaternion(qT.multiply(qOld), 'XYZ');
   const np = [p[0] + (lo[0] + hi[0]) / 2 - (nlo[0] + nhi[0]) / 2, -nlo[1], p[2] + (lo[2] + hi[2]) / 2 - (nlo[2] + nhi[2]) / 2];
   change('Stand upright', () => { root.transform.r = [e.x / DEG, e.y / DEG, e.z / DEG].map(v => Math.round(v * 1000) / 1000); root.transform.p = np; });
+  reshow();
   return { ok: true, changed: true, msg: `Stood “${root.name}” upright: it leaned ${r.tilt}°. Flat base on the floor ${mm2(r.baseBefore)} → ${mm2(r.baseAfter)} mm². Undo puts it back.`, r };
 }
 if ($('uprightBtn')) $('uprightBtn').onclick = () => { const r = standUpright(); say('prepMsg', r.msg, r.ok ? 'ok' : 'err'); };
@@ -6016,7 +6049,7 @@ async function benchMeasure() {
 // v17k.2 Gate 4: one print export (STL + 3MF, both read back inside core) for the stress test; returns byte sizes
 async function benchExport() { await engineReady(); return tracked(() => { const { solid } = G.printSolid(project, printOpts()); const m = core.meshArrays(solid); const a = core.toSTL(m, 'm'), b = core.to3MF(m, 'm'); return { stl: a.length, tmf: b.length, tris: m.idx.length / 3 }; }); }
 async function benchReset() { loadProject(S.newProject(), S.newId('p')); await new Promise(r => setTimeout(r, 300)); }
-window.NEXORA = { p1: { outline: (url, id) => outlineCheck(url, project.objects.find(o => o.id === id)), noGL: () => noGL, wasmSource: () => wasmSource(), engineUp: () => !!G, loadScript: (l, m) => AI.loadScript(l, m).then(s => ({ ok: true, s }), e => ({ ok: false, e: String(e.message || e) })), serialize: () => S.serialize(project), parse: t => S.parseProject(t), crashLog: () => crash.log.slice(), crashText: () => $('crashBanner')?.innerText || '', storeText: () => $('storeInfo')?.textContent || '', fetchBytes: (u, ms) => aisFetchBytes(u, ms).then(b => ({ ok: true, n: b.length }), e => ({ ok: false, error: String(e.message || e) })), setFetch: f => { ais.fetch = f; } }, g1: { build: async (b64, name, info = {}) => { const bytes = ASSET.fromB64(b64); try { const b = await aisBuild(bytes, name || 'Test model', { via: info.via || 'test file (not AI)', model: info.model || 'fixture', prompt: info.prompt || '', notes: [], jobId: info.jobId || '' }); return { ok: true, groupId: b.group.id, parts: b.parts, source: b.group.gen.source }; } catch (e) { return { ok: false, error: String(e.message || e) }; } }, assets: () => Object.values(project.assets || {}).map(a => ({ id: a.id, sha256: a.sha256, size: a.size, filename: a.filename, meta: a.meta })), bytes: async id => { const g = await ASSET.getSourceBytes(project, id); return g.ok ? { ok: true, b64: ASSET.toB64(g.bytes) } : g; }, show: async id => { const g = project.objects.find(o => o.id === id); select(id); const ok = await showOriginal(g); await renderOrigCard(); return ok; }, showing: () => ({ groupId: orig.groupId, view: !!orig.view, printableVisible: orig.groupId ? nodes.get(orig.groupId)?.visible : null, meshes: orig.view ? (() => { let n = 0, maps = 0; orig.view.traverse(x => { if (x.isMesh) { n++; const m = x.material; if (m.map) maps++; } }); return { n, maps }; })() : null }), printable: async () => { clearOrigView(); await renderOrigCard(); }, corrupt: id => { const a = project.assets[id]; a.data = a.data.slice(0, -8) + 'AAAAAAAA'; orig.info.delete(id); }, card: () => $('origCard')?.innerText || '', quality: id => { const o = project.objects.find(x => x.id === id); return o ? runQuality(o) : null; }, qualityCard: () => $('qcCard')?.innerText || '', exportFiles: async () => { await engineReady(); return tracked(() => { const { solid } = G.printSolid(project, printOpts()); const m = core.meshArrays(solid); const a = core.toSTL(m, 'm'), b = core.to3MF(m, 'm'); const u = x => x instanceof Uint8Array ? x : new TextEncoder().encode(x); return { stl: ASSET.toB64(u(a)), tmf: ASSET.toB64(u(b)), tris: m.idx.length / 3 }; }); }, autosaveNow: () => { dirty = true; scheduleAutosave(); }, lib: () => lib, core }, mem: () => memStats(), lai: { get state() { return lai.state; }, get job() { return lai.job; }, get providers() { return lai.providers.map(p => ({ id: p.info.id, kind: p.info.kind, health: p.health })); }, run: (id, kind) => laiRun(id, kind), cancel: () => lai.job && lai.mgr.cancel(lai.job.id), get built() { return lai.built; } }, bench: { measure: benchMeasure, reset: benchReset, generate: t => generate(t), exportOnce: benchExport, ai: t => generateAI(t, false, true), undo: () => undo(), redo: () => redo(), get canUndo() { return hist.undoStack.length; }, get canRedo() { return hist.redoStack.length; }, msg: () => $('genMsg')?.textContent || '' }, get project() { return project; }, get wasm() { return wasm; }, PS, geoW, pwa, setupPWA, get printState() { return printState; }, engine: { tracked: f => tracked(f), get restarting() { return engineRestarting; }, isTrap, get mb() { return engineMB(); }, recycleMB: RECYCLE_MB }, printOpts, setRealSize3, standUpright, aisAfterNotes, generate, runEdit, select, runPrintCheck, hist, nodes, saveLocal, loadProject,
+window.NEXORA = { p1: { outline: (url, id) => outlineCheck(url, project.objects.find(o => o.id === id)), noGL: () => noGL, wasmSource: () => wasmSource(), engineUp: () => !!G, loadScript: (l, m) => AI.loadScript(l, m).then(s => ({ ok: true, s }), e => ({ ok: false, e: String(e.message || e) })), serialize: () => S.serialize(project), parse: t => S.parseProject(t), crashLog: () => crash.log.slice(), crashText: () => $('crashBanner')?.innerText || '', storeText: () => $('storeInfo')?.textContent || '', fetchBytes: (u, ms) => aisFetchBytes(u, ms).then(b => ({ ok: true, n: b.length }), e => ({ ok: false, error: String(e.message || e) })), setFetch: f => { ais.fetch = f; } }, g1: { build: async (b64, name, info = {}) => { const bytes = ASSET.fromB64(b64); try { const b = await aisBuild(bytes, name || 'Test model', { via: info.via || 'test file (not AI)', model: info.model || 'fixture', prompt: info.prompt || '', notes: [], jobId: info.jobId || '' }); return { ok: true, groupId: b.group.id, parts: b.parts, source: b.group.gen.source }; } catch (e) { return { ok: false, error: String(e.message || e) }; } }, assets: () => Object.values(project.assets || {}).map(a => ({ id: a.id, sha256: a.sha256, size: a.size, filename: a.filename, meta: a.meta })), bytes: async id => { const g = await ASSET.getSourceBytes(project, id); return g.ok ? { ok: true, b64: ASSET.toB64(g.bytes) } : g; }, show: async id => { const g = project.objects.find(o => o.id === id); select(id); const ok = await showOriginal(g); await renderOrigCard(); return ok; }, viewMat: () => { if (!orig.view) return null; let o = null; orig.view.traverse(n => { if (!o && n.isMesh) { const m = [].concat(n.material)[0]; o = { r: +m.roughness.toFixed(3), m: +m.metalness.toFixed(3), map: !!m.map, normal: !!m.normalMap }; } }); return o; }, viewTurn: id => { const n = nodes.get(id); if (!n || !orig.view) return null; const a = n.getWorldQuaternion(new THREE.Quaternion()), b = orig.view.getWorldQuaternion(new THREE.Quaternion()); return { diffDeg: +(a.angleTo(b) / DEG).toFixed(3) }; }, showing: () => ({ groupId: orig.groupId, view: !!orig.view, printableVisible: orig.groupId ? nodes.get(orig.groupId)?.visible : null, meshes: orig.view ? (() => { let n = 0, maps = 0; orig.view.traverse(x => { if (x.isMesh) { n++; const m = x.material; if (m.map) maps++; } }); return { n, maps }; })() : null }), printable: async () => { clearOrigView(); await renderOrigCard(); }, corrupt: id => { const a = project.assets[id]; a.data = a.data.slice(0, -8) + 'AAAAAAAA'; orig.info.delete(id); }, card: () => $('origCard')?.innerText || '', quality: id => { const o = project.objects.find(x => x.id === id); return o ? runQuality(o) : null; }, qualityCard: () => $('qcCard')?.innerText || '', exportFiles: async () => { await engineReady(); return tracked(() => { const { solid } = G.printSolid(project, printOpts()); const m = core.meshArrays(solid); const a = core.toSTL(m, 'm'), b = core.to3MF(m, 'm'); const u = x => x instanceof Uint8Array ? x : new TextEncoder().encode(x); return { stl: ASSET.toB64(u(a)), tmf: ASSET.toB64(u(b)), tris: m.idx.length / 3 }; }); }, autosaveNow: () => { dirty = true; scheduleAutosave(); }, lib: () => lib, core }, mem: () => memStats(), lai: { get state() { return lai.state; }, get job() { return lai.job; }, get providers() { return lai.providers.map(p => ({ id: p.info.id, kind: p.info.kind, health: p.health })); }, run: (id, kind) => laiRun(id, kind), cancel: () => lai.job && lai.mgr.cancel(lai.job.id), get built() { return lai.built; } }, bench: { measure: benchMeasure, reset: benchReset, generate: t => generate(t), exportOnce: benchExport, ai: t => generateAI(t, false, true), undo: () => undo(), redo: () => redo(), get canUndo() { return hist.undoStack.length; }, get canRedo() { return hist.redoStack.length; }, msg: () => $('genMsg')?.textContent || '' }, get project() { return project; }, get wasm() { return wasm; }, PS, geoW, pwa, setupPWA, get printState() { return printState; }, engine: { tracked: f => tracked(f), get restarting() { return engineRestarting; }, isTrap, get mb() { return engineMB(); }, recycleMB: RECYCLE_MB }, printOpts, setRealSize3, standUpright, aisAfterNotes, generate, runEdit, select, runPrintCheck, hist, nodes, saveLocal, loadProject,
     v2: { setMode, get mode() { return mode; }, get em() { return em; }, editSelect, setSelMode, editOp, addCurve, addMod, bakeMods, toEditable, repairObject, repairAllMeshes, curvePointOp, get curveEdit() { return curveEdit; }, set curveEdit(v) { curveEdit = v; drawCurveHandles(); }, pickAt, sculptBegin, sculptDabAt, sculptEnd, get stroke() { return stroke; }, bk, setTexture, exportParts, overlay, pivot, pivotDrag, pivotMove, gizmo, camera, frame, geometryFor, buildErrors, addDetail },
     v14: { ais: hideKeys(ais, ['hfToken', 'falKey']), GEN, aisMake, aisPaint, aisBuild, glbTriangles, renderAIStudio, selectionGLB }, v15: { ag: hideKeys(ag, ['key']), AG, agTalk, agBuild, agWire, renderAgent, agCodeSafe, planPrompt, scriptPrompt }, v17h: { DS, TRUSTED_CODE }, v17: { viewer, stageSet, stageHide, setViewMode, renderAssets, vpStatsShow, hybridAdd, HYBRID, aiCleanup, etsyPack, packPhotos, validateListing, acc, accRun, accOne, accReport, ACC },
     v13: { mc, MC, AI, motionFromVideo, motionRigOf, skinCharacter, skinKids, skinBonesFor, quickTheme, claudeTheme, themeParts, svc: hideKeys(svc, ['key']), svcCall, renderSvc, svcHost },
