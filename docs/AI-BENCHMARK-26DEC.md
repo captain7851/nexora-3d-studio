@@ -177,3 +177,19 @@ Test: `tests/thin-parts.mjs` 12/12 (synthetic ring, shadow and grey-on-grey case
 - Only the bear is slightly worse than plain (−0.8).
 - The keychain ring is kept, because it goes the plain way.
 - The trade-off: the gear loses its cut-out gain (ΔE 32 → 22), because its outline has holes.
+
+## 29 Dec 2026: presentation (Sprint 3, part 2)
+1. **The textured original follows Stand upright and Best print orientation.** Before, it switched back to the flat print colours. Test `original-view-e2e.py` 13/13: the original's turn equals the printable version's turn, with 0° difference.
+2. **Display material for the view-only original** (the "Look as" menu on the original card): ceramic, plastic, matte PLA, brushed metal, wood, fabric and glassy. A suggestion comes from the model's name.
+   - The preset changes only the shine and metal values of the view.
+   - Colour texture, normal map, the stored GLB (its checksum is checked) and the printable version stay as they are.
+   - "As the AI made it" restores the exact AI values.
+   - Live check on the office PC, same studio (`tests/evidence/display-material-29dec.jpg`):
+     - **Keychain:** the AI had set metal 0.71 with roughness 0.09, so the heart looked like chrome-pink foil. "Plastic" makes it the soft pink of the photo.
+     - **Gear:** "Metal" calms the foil look, but the gear's blotchy painted reflections remain. The cause is the AI texture, so it is not fixed.
+     - **Mug and duck:** only a small change.
+
+**Scores (evidence only):**
+- AI presentation **7.0 → 7.5**: the default textured view, upright following, material presets, and 97 fps on the HD 4600. It is not 8.5 yet, because there is no ambient occlusion, no test by real users, and no full 12-model before/after through the app's own viewer.
+- AI asset visual stays **5.0**: presentation does not change the asset.
+- AI geometry stays **6.0**: the keychain ring is now kept by the unsure-outline rule, but the median proportion error (35 %) is unchanged.
