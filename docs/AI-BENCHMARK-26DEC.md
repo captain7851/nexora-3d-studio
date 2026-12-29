@@ -193,3 +193,39 @@ Test: `tests/thin-parts.mjs` 12/12 (synthetic ring, shadow and grey-on-grey case
 - AI presentation **7.0 → 7.5**: the default textured view, upright following, material presets, and 97 fps on the HD 4600. It is not 8.5 yet, because there is no ambient occlusion, no test by real users, and no full 12-model before/after through the app's own viewer.
 - AI asset visual stays **5.0**: presentation does not change the asset.
 - AI geometry stays **6.0**: the keychain ring is now kept by the unsure-outline rule, but the median proportion error (35 %) is unchanged.
+
+## 29 Dec 2026: Sprint 4 (presentation): ambient occlusion and material suggestions
+1. **Baked ambient occlusion for the view-only original** (`nx-ao.js`):
+   - **How it works:** the model is drawn from 48 directions into 256 px depth maps. Each vertex gets its open share of sky over its own hemisphere, smoothed one step. The shader darkens **only indirect light** (environment and ambient), like a glTF occlusion map.
+   - **What stays the same:** colours, textures and the direct key light.
+   - **Behaviour:** baked once per original file and cached. Switchable on the original card ("Soft shading in corners and folds"). Skipped above 400k vertices.
+   - **Tests** (`tests/ao-bake-e2e.py` 7/7):
+     - cup inside floor open 0.15 vs outside wall 0.997;
+     - lone sphere 0.998 (no dirty look);
+     - with only the key light the picture is identical (difference 0);
+     - with ambient light the difference is visible;
+     - no frame-time cost.
+   - **Live on the office PC, Intel HD 4600, real SF3D models** (`tests/evidence/ao-real-models-hd4600-29dec.jpg`):
+
+     | Model | Bake time |
+     |---|---|
+     | Mug (22k vertices) | 138 ms |
+     | Vase | 122 ms |
+     | Lantern | 84 ms |
+     | Bear | 89 ms |
+
+     At 1280×720 with soft shadows the frame rate is unchanged: AO off 115/130 fps, AO on 129/122 fps. JS heap 24 MB.
+   - **Visible effect:** deeper inside of the vase, the lantern's roof edge, and the bear's limb joints. No black halos.
+2. **Material suggestions use evidence, not only the name:**
+   - The AI's own metal value and how colourful the texture is are both checked.
+   - A colourful part that the AI called metal is suggested as plastic or painted metal (the keychain heart).
+   - A grey metallic one is suggested as metal.
+   - The suggestion says why. New presets: painted metal and glossy plastic.
+   - It is a suggestion only. "As the AI made it" is always available. Test `original-view-e2e.py` 16/16.
+
+**Scores:**
+- AI presentation **7.5 → 8.0**.
+- **Still missing for 8.5:**
+  - The 12-model before/after through NEXORA's **own** viewer. That needs NEXORA on its own website (a Cloudflare staging site, Shahid's approval), because the Claude preview cannot reach the AI service.
+  - A test with real users (Shahid's approval).
+- AI asset visual stays 5.0. AI geometry stays 6.0.
