@@ -69,8 +69,10 @@ export function checkPicture(img, an0) {
 // cutout: send the picture with NEXORA's own object mask as transparency, so the AI service does not remove the
 // background itself. Seen 26 Dec 2026: Stable Fast 3D's own background removal cut the white pot off a white planter on
 // a light grey background, although NEXORA's mask had the whole pot. Edges get a 1-pixel soft border.
-export function preparePicture(img, an, { size = 1024, margin = 0.12, cutout = false } = {}) {
+export function preparePicture(img, an, { size = 1024, margin = 0.12, cutout = false, recovered = null } = {}) {
   if (!an?.found) return { img, done: [] };
+  // cut-out with thin parts recovered (recoverThinParts in nx-image.js); a low-contrast object is left to the AI service
+  if (cutout && recovered) { if (recovered.lowContrast || recovered.unsure) cutout = false; else an = { ...an, mask: recovered.mask }; }
   const b = an.bbox; const bw = b.x1 - b.x0 + 1, bh = b.y1 - b.y0 + 1; const side = Math.round(Math.max(bw, bh) * (1 + 2 * margin));
   const cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2; const k = size / side; const bg = hexRGB(an.bg); const transparent = img.data[3] < 128;
   const out = new Uint8ClampedArray(size * size * 4);
@@ -85,5 +87,8 @@ export function preparePicture(img, an, { size = 1024, margin = 0.12, cutout = f
   if (k > 1.05) done.push(`enlarged ${k.toFixed(1)}×`); else if (k < 0.95) done.push(`reduced to ${size} pixels`);
   if (side > Math.max(img.w, img.h)) done.push('background colour added around the edges');
   if (cutout && an.mask) done.push('background removed with NEXORA\'s own object outline (the AI service does not cut it again)');
+  if (recovered?.added && cutout) done.push(`${recovered.pieces} thin part${recovered.pieces > 1 ? 's' : ''} kept that the outline first missed`);
+  if (recovered?.lowContrast) done.push('the object is close to the background colour, so the AI service removes the background itself');
+  else if (recovered?.unsure) done.push('thin parts close to the background colour make the outline unsure, so the AI service removes the background itself');
   return { img: { w: size, h: size, data: out }, done, scale: k };
 }

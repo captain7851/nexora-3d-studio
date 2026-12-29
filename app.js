@@ -1006,7 +1006,7 @@ async function aisMake(words, usePhoto, opts = {}) {
     // cutout: NEXORA's own outline as transparency, so SF3D does not cut the background again. Live A/B 27 Dec (6 pairs):
     // planter outline 86.8 -> 97 % (pot kept), bottle 90.2 -> 98.4 %, colour error 29 -> 18 and 27 -> 18; lamp -3 and wrench -2 points.
     // On for confident outlines only; ais.cutout === false turns it off.
-    const pp = chk.an.found && chk.an.confidence !== 'poor' ? PREP.preparePicture(img, chk.an, { cutout: ais.cutout !== false && chk.an.confidence === 'good' }) : { img, done: [] };
+    const pp = chk.an.found && chk.an.confidence !== 'poor' ? PREP.preparePicture(img, chk.an, { cutout: ais.cutout !== false && chk.an.confidence === 'good', recovered: I.recoverThinParts(img, chk.an) }) : { img, done: [] };
     if (pp.done.length) notes.push('Photo prepared before sending: ' + pp.done.join(', ') + '.');
     if (opts.force && warns.length) notes.push('Sent with these photo warnings: ' + warns.map(t => t.id).join(', ') + '.');
     const du = imageToURL(pp.img, 1024, 0.9); image = { blob: dataURLtoBlob(du), dataURL: du, url: svc.kind === 'fal' ? du : null }; ais.picture = du;

@@ -377,3 +377,42 @@ export const PROVIDERS = [
   { id: 'nexora-picture', name: 'NEXORA: picture to solid (puffed, cut-out, relief)', where: 'In this page, no AI, nothing leaves your browser', licence: 'Your model is yours', commercial: true, kind: 'built-in' },
   { id: 'import', name: 'Any other 3D file (GLB, glTF, OBJ, STL, PLY)', where: 'Drop it in; it becomes editable parts here', licence: 'Check the licence of where the file came from before selling', commercial: null, kind: 'import' },
 ];
+
+// ---------- thin-part recovery (for NEXORA's own cut-out) ----------
+// The plain-background outline misses thin parts that are close to the background colour, such as a silver key ring
+// or a lamp's metal arm on a grey background (live A/B, 27 Dec 2026: the cut-out keychain lost its ring). This adds
+// back pieces that (1) are not plain background (colour differs by > 10), (2) have strong local contrast (edges or
+// highlights: max - min brightness > 22 in a 5 x 5 window), (3) have highlights brighter than the background (soft
+// shadows are only darker, so they are not added), (4) lie within 12 pixels of the object and are at least 60 pixels.
+// It never removes anything. It also says when the object itself is close to the background colour (lowContrast),
+// where a cut-out is not safe and the AI service should remove the background itself.
+export function recoverThinParts(img, an, { gap = 12, minPx = 60, contrast = 22 } = {}) {
+  const { w, h, data } = img, N = w * h; const res = { mask: an.mask, added: 0, pieces: 0, lowContrast: false, lowShare: 0 };
+  if (!an?.found || !an.mask || !/plain background/.test(an.method || '')) return res;
+  const bg = hexRGB6(an.bg); const Lbg = 0.299 * bg[0] + 0.587 * bg[1] + 0.114 * bg[2];
+  const L = new Float32Array(N), dist = new Float32Array(N);
+  for (let i = 0; i < N; i++) { const r = data[i * 4], g = data[i * 4 + 1], b = data[i * 4 + 2]; L[i] = 0.299 * r + 0.587 * g + 0.114 * b; dist[i] = Math.hypot(r - bg[0], g - bg[1], b - bg[2]); }
+  let objN = 0, objLow = 0; for (let i = 0; i < N; i++) if (an.mask[i]) { objN++; if (dist[i] < 60) objLow++; }
+  res.lowShare = objN ? objLow / objN : 0; res.lowContrast = res.lowShare > 0.5;
+  // near the object: dilate the mask by `gap` (separable max filter)
+  const tmp = new Uint8Array(N), near = new Uint8Array(N);
+  for (let y = 0; y < h; y++) { let last = -1e9; for (let x = 0; x < w; x++) { if (an.mask[y * w + x]) last = x; if (x - last <= gap) tmp[y * w + x] = 1; } last = 1e9; for (let x = w - 1; x >= 0; x--) { if (an.mask[y * w + x]) last = x; if (last - x <= gap) tmp[y * w + x] = 1; } }
+  for (let x = 0; x < w; x++) { let last = -1e9; for (let y = 0; y < h; y++) { if (tmp[y * w + x]) last = y; if (y - last <= gap) near[y * w + x] = 1; } last = 1e9; for (let y = h - 1; y >= 0; y--) { if (tmp[y * w + x]) last = y; if (last - y <= gap) near[y * w + x] = 1; } }
+  const cand = new Uint8Array(N);
+  for (let y = 2; y < h - 2; y++) for (let x = 2; x < w - 2; x++) { const i = y * w + x; if (an.mask[i] || dist[i] <= 10 || data[i * 4 + 3] < 128) continue; let mn = 1e9, mx = -1e9; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const v = L[(y + dy) * w + x + dx]; if (v < mn) mn = v; if (v > mx) mx = v; } if (mx - mn > contrast) cand[i] = 1; }
+  const seen = new Uint8Array(N); const out = Uint8Array.from(an.mask);
+  for (let s = 0; s < N; s++) {
+    if (!cand[s] || seen[s]) continue; const st = [s], px = []; seen[s] = 1; let touch = false, bright = 0;
+    while (st.length) { const i = st.pop(); px.push(i); if (near[i]) touch = true; if (L[i] > Lbg + 8) bright++; const x = i % w, y = (i / w) | 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const j = Y * w + X; if (cand[j] && !seen[j]) { seen[j] = 1; st.push(j); } } }
+    if (!touch || px.length < minPx || bright < 0.15 * px.length) continue;
+    res.pieces++; for (const i of px) { if (!out[i]) { out[i] = 1; res.added++; } }
+    // the piece's own soft edge: neighbours up to 2 px away that are also not plain background
+    for (const i of px) { const x = i % w, y = (i / w) | 0; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const j = Y * w + X; if (!out[j] && dist[j] > 10) { out[j] = 1; res.added++; } } }
+  }
+  res.mask = out; res.objectPx = objN; res.addedShare = objN ? res.added / objN : 0;
+  // a lot had to be recovered: the outline itself is unsure, so a cut-out could still drop parts
+  res.unsure = res.addedShare > 0.015;
+  return res;
+}
+function hexRGB6(hx) { return [1, 3, 5].map(i => parseInt(String(hx).slice(i, i + 2), 16) || 0); }

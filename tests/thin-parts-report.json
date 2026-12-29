@@ -1,0 +1,114 @@
+{
+ "pass": 12,
+ "fail": 0,
+ "rows": [
+  {
+   "file": "mug.png",
+   "added": 0,
+   "pieces": 0,
+   "lowContrast": false,
+   "lowShare": 6,
+   "unsure": false,
+   "addedShare": 0
+  },
+  {
+   "file": "water-bottle.png",
+   "added": 0,
+   "pieces": 0,
+   "lowContrast": false,
+   "lowShare": 0.7,
+   "unsure": false,
+   "addedShare": 0
+  },
+  {
+   "file": "gear.png",
+   "added": 3833,
+   "pieces": 8,
+   "lowContrast": false,
+   "lowShare": 16.8,
+   "unsure": true,
+   "addedShare": 5.11
+  },
+  {
+   "file": "wrench.png",
+   "added": 0,
+   "pieces": 0,
+   "lowContrast": true,
+   "lowShare": 81.6,
+   "unsure": false,
+   "addedShare": 0
+  },
+  {
+   "file": "twisted-vase.png",
+   "added": 0,
+   "pieces": 0,
+   "lowContrast": false,
+   "lowShare": 19.7,
+   "unsure": false,
+   "addedShare": 0
+  },
+  {
+   "file": "lantern.png",
+   "added": 0,
+   "pieces": 0,
+   "lowContrast": false,
+   "lowShare": 15,
+   "unsure": false,
+   "addedShare": 0
+  },
+  {
+   "file": "bear.png",
+   "added": 0,
+   "pieces": 0,
+   "lowContrast": false,
+   "lowShare": 5,
+   "unsure": false,
+   "addedShare": 0
+  },
+  {
+   "file": "duck.png",
+   "added": 0,
+   "pieces": 0,
+   "lowContrast": false,
+   "lowShare": 0.6,
+   "unsure": false,
+   "addedShare": 0
+  },
+  {
+   "file": "keychain.png",
+   "added": 1428,
+   "pieces": 1,
+   "lowContrast": false,
+   "lowShare": 0.6,
+   "unsure": true,
+   "addedShare": 2.47
+  },
+  {
+   "file": "planter.png",
+   "added": 112,
+   "pieces": 1,
+   "lowContrast": false,
+   "lowShare": 16.5,
+   "unsure": false,
+   "addedShare": 0.28
+  },
+  {
+   "file": "desk-lamp.png",
+   "added": 519,
+   "pieces": 1,
+   "lowContrast": false,
+   "lowShare": 8.7,
+   "unsure": true,
+   "addedShare": 2.38
+  },
+  {
+   "file": "toy-car.png",
+   "added": 0,
+   "pieces": 0,
+   "lowContrast": false,
+   "lowShare": 2.8,
+   "unsure": false,
+   "addedShare": 0
+  }
+ ]
+}

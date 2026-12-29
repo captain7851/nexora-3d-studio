@@ -144,3 +144,36 @@ What the numbers show:
   - AI asset visual **4.5 → 5.0**: colour and outline closer to the photo in 8 of 12, the planter pot is restored, and the gear is clearly better.
   - AI geometry stays **6.0**: upright works on real models, but the keychain ring was lost and proportions were not re-measured.
 - TRELLIS v1 and TripoSG were not retried this session.
+
+## 29 Dec 2026: thin-part recovery and the unsure-outline fallback (Sprint 3, part 1)
+**Cause of the lost key ring:** the ring was found by measuring the mask itself (`tests/evidence/thin-part-recovery-masks.png`).
+- The silver ring is only 11–40 colour steps from the grey background, so the plain-background outline left it out completely (0 of the ring's pixels).
+- The same happens with the desk lamp's silver arm and with reflections inside the gear (holes in its outline).
+
+**Fix** (`recoverThinParts` in `nx-image.js`; the `recovered` option of `preparePicture`):
+1. **Recover.** Parts are added back when they meet all of these:
+   - they are not plain background;
+   - they have strong local contrast (edges or highlights);
+   - they have highlights brighter than the background (soft shadows are only darker and stay out);
+   - they lie within 12 px of the object and are at least 60 px.
+
+   Nothing is ever removed.
+2. **Unsure outline: no NEXORA cut-out.** If more than 1.5 % of the object had to be recovered, the outline is not trusted, and SF3D removes the background itself (its own mask kept the ring). The same applies if more than half the object is close to the background colour.
+3. Both decisions are written into the "what NEXORA did to your picture" list.
+
+**What the rule picks on the 12 benchmark pictures:**
+- Cut-out: planter, bottle, vase, lantern, mug, toy car, bear, duck.
+- SF3D's own removal: keychain, gear and desk lamp (unsure outline), and the wrench (close to the background colour).
+
+Test: `tests/thin-parts.mjs` 12/12 (synthetic ring, shadow and grey-on-grey cases, plus all 12 real pictures).
+
+**Result of the rule, using the paired live runs of 27 Dec** (same seed, same pictures; a projection, not a new run):
+
+| Measure | All plain | New rule |
+|---|---|---|
+| Median outline match | 90.2 % | **93.55 %** |
+| Median colour ΔE | 21.05 | **18.8** |
+
+- Only the bear is slightly worse than plain (−0.8).
+- The keychain ring is kept, because it goes the plain way.
+- The trade-off: the gear loses its cut-out gain (ΔE 32 → 22), because its outline has holes.
