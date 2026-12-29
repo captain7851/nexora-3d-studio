@@ -1,16 +1,16 @@
 {
- "pass": 13,
+ "pass": 16,
  "fail": 0,
  "rows": [
   {
    "name": "textured AI file built a printable version",
    "ok": true,
-   "detail": "{'ok': True, 'groupId': 'gmy8mzd5i2m866', 'parts': 6, 'source': {'assetId': 'src-6daf0641c392598cbe141ac3', 'sha256': '6daf0641c392598cbe141ac38602d7e6bdd03954452e7c254694b7540e96b5b6', 'derived': 'printable copy (welded, cleaned, resized, rebuilt as solids)'}}"
+   "detail": "{'ok': True, 'groupId': 'gmy8nw8ep2qfo0', 'parts': 6, 'source': {'assetId': 'src-6daf0641c392598cbe141ac3', 'sha256': '6daf0641c392598cbe141ac38602d7e6bdd03954452e7c254694b7540e96b5b6', 'derived': 'printable copy (welded, cleaned, resized, rebuilt as solids)'}}"
   },
   {
    "name": "original AI model on show with its texture, printable version hidden",
    "ok": true,
-   "detail": "{'groupId': 'gmy8mzd5i2m866', 'view': True, 'printableVisible': False, 'meshes': {'n': 2, 'maps': 2}}"
+   "detail": "{'groupId': 'gmy8nw8ep2qfo0', 'view': True, 'printableVisible': False, 'meshes': {'n': 2, 'maps': 2}}"
   },
   {
    "name": "real size still measures the printable version while the original is shown",
@@ -25,7 +25,7 @@
   {
    "name": "Stand upright works and the textured original stays on show, turned with the model",
    "ok": true,
-   "detail": "{'groupId': 'gmy8mzd5i2m866', 'view': True, 'printableVisible': False, 'meshes': {'n': 2, 'maps': 2}}"
+   "detail": "{'groupId': 'gmy8nw8ep2qfo0', 'view': True, 'printableVisible': False, 'meshes': {'n': 2, 'maps': 2}}"
   },
   {
    "name": "the original view has the same turn as the printable version",
@@ -61,6 +61,21 @@
    "name": "the stored original file is unchanged (checksum still matches when shown again)",
    "ok": true,
    "detail": "6daf0641c392"
+  },
+  {
+   "name": "corner shading (ambient occlusion) is baked for the original view",
+   "ok": true,
+   "detail": "{'n': 1128, 'mean': 0.972, 'min': 0.427, 'mats': 2, 'ms': 89, 'strength': 0.9}"
+  },
+  {
+   "name": "the corner shading can be switched off",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "a material suggestion comes with its reason (or none when there is no evidence)",
+   "ok": true,
+   "detail": "{'key': 'plastic', 'why': 'the AI made it metal, but its colour says painted or plastic'}"
   },
   {
    "name": "no page errors",

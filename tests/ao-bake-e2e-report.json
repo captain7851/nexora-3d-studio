@@ -1,0 +1,41 @@
+{
+ "pass": 7,
+ "fail": 0,
+ "rows": [
+  {
+   "name": "inside floor of a cup is darker than its outside wall",
+   "ok": true,
+   "detail": "floor 0.153 vs outside wall 0.997"
+  },
+  {
+   "name": "a lone sphere stays almost fully open (no dirty look)",
+   "ok": true,
+   "detail": "0.998"
+  },
+  {
+   "name": "with only the key light, AO changes nothing (it touches indirect light only)",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "with ambient light, AO makes a visible difference",
+   "ok": true,
+   "detail": "2.3"
+  },
+  {
+   "name": "no frame-rate cost: AO frame time within 15 % (or 0.3 ms) of off",
+   "ok": true,
+   "detail": "6.35 ms off, 6.85 ms on"
+  },
+  {
+   "name": "bake is quick on a small model",
+   "ok": true,
+   "detail": "211 ms"
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}
