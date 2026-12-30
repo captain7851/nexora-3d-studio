@@ -55,7 +55,7 @@
   {
    "name": "slicer report loaded into NEXORA: slicer PASS with the real evidence",
    "ok": true,
-   "detail": "Sliced by PrusaSlicer-2.7.2+UNKNOWN on 2026-12-30 (slicer report for package v1): STL/Heart_tag.stl: 52 layers, 2209 mm filament, 29m 40s \u00b7 3MF/Heart_"
+   "detail": "Sliced by PrusaSlicer-2.7.2+UNKNOWN on 2026-12-30 (slicer report for package v1): STL/Heart_tag.stl: 52 layers, 2209 mm filament, 29m 40s (estimate) \u00b7"
   },
   {
    "name": "a report for a ZIP this project did not build is refused",
@@ -100,7 +100,7 @@
   {
    "name": "README: digital only, size in mm, depth source, profile, not test-printed, licence",
    "ok": true,
-   "detail": "Heart tag\nProduct NX-0IVGX3Z, version 1, 2026-12-30\n\nWHAT YOU BOUGHT\nThis is a digital file to 3D print yourself. No physical item is shipped.\n\nFILES "
+   "detail": "Heart tag\nProduct NX-14VUL2L, version 1, 2026-12-30\n\nWHAT YOU BOUGHT\nThis is a digital file to 3D print yourself. No physical item is shipped.\n\nFILES "
   },
   {
    "name": "package is under Etsy's 20 MB per file",
@@ -140,7 +140,7 @@
   {
    "name": "print record stores printer, profile, material and package version",
    "ok": true,
-   "detail": "{'at': '2026-12-30T12:33:24.494Z', 'result': 'worked', 'note': '', 'measured': '', 'printer': 'Bambu Lab A1 / P1S / X1C (256 mm)', 'profile': '0.4 mm nozzle, PLA', 'material': 'PLA', 'sig': 'odwhp3-64du', 'pkgVersion': 2}"
+   "detail": "{'at': '2026-12-30T16:39:15.928Z', 'result': 'worked', 'note': '', 'measured': '', 'printer': 'Bambu Lab A1 / P1S / X1C (256 mm)', 'profile': '0.4 mm nozzle, PLA', 'material': 'PLA', 'sig': 'j98wuz-64du', 'pkgVersion': 2}"
   },
   {
    "name": "no page errors",

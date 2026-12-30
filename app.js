@@ -21,6 +21,7 @@ import * as DEP from './nx-depth.js';
 import * as QA from './nx-qa.js';
 import * as PRF from './nx-profile.js';
 import * as PKG from './nx-package.js';
+import * as ASM from './nx-assembly.js';
 import Module from './manifold.js';
 import { wasmBytes, wasmModule, wasmSource } from './nx-wasm.js';
 // performance: start downloading and compiling the 3D engine at once, while the page draws
@@ -1899,7 +1900,7 @@ function renderLadder() {
 }
 // ---------- production check (30 Dec): PASS · FIX · FAIL · HOLD for the product, from checks that really ran ----------
 function prodInput() {
-  const root = project.objects.find(o => !o.parent) || null; if (!root) return null;
+  const root = project.objects.find(o => !o.parent && o.visible !== false) || project.objects.find(o => !o.parent) || null; if (!root) return null;
   const r = printState && !printState.stale ? printState.report : null;
   const water = r ? r.checks.find(c => c.id === 'water') : null, bed = r ? r.checks.find(c => c.id === 'bed') : null;
   const pf = PRF.profileOf(project.settings); const sig = designSig();
@@ -1908,9 +1909,10 @@ function prodInput() {
   const sl = (project.slicerLog || []).filter(k => k.sig === sig).slice(-1)[0] || null;
   const pr = (project.printLog || []).filter(k => k.sig === sig).slice(-1)[0] || null;
   const ai = isAIRoot(root); const words = String(root.gen?.prompt || '') + ' ' + root.name;
+  const asm = assemblyState(root, pf, sig);
   return { name: root.name, isAI: ai, hasOriginal: !!root.gen?.source, depth: DEP.depthSource(root.gen, ai), depthNote: root.gen?.depth?.note || '',
-    water: water ? { ok: !!water.ok, detail: water.detail || '' } : null, bed: bed ? { ok: !!bed.ok, detail: bed.detail || '' } : null,
-    quality: q === 'NOT CHECKED' ? null : q, flat: FLAT_RE.test(words), exported: ladder.exportRev === projRev || !!pk, printed: pr, slicer: sl, pkg: pk ? { ok: pk.ok, version: pk.version, mb: (pk.bytes / 1048576).toFixed(2) } : null, profileLabel: pf.label, root, sig };
+    water: water ? { ok: !!water.ok, detail: water.detail || '' } : null, bed: asm && asm.pieceFit ? asm.pieceFit : bed ? { ok: !!bed.ok, detail: bed.detail || '' } : null, assembly: asm ? asm.qa : null,
+    quality: q === 'NOT CHECKED' ? null : q, flat: FLAT_RE.test(words), exported: ladder.exportRev === projRev || !!pk, printed: pr, slicer: sl, pkg: pk ? { ok: pk.ok, version: pk.version, mb: (pk.bytes / 1048576).toFixed(2), needsRebuild: !!(sl && sl.supports && !pk.supportsNoted) } : null, profileLabel: pf.label, root, sig };
 }
 function productionCheck() { const x = prodInput(); return x ? QA.productionQA(x) : null; }
 function renderProdQA() {
@@ -1922,10 +1924,12 @@ function renderProdQA() {
     <ul style="margin:0 0 0 18px;padding:0">${R.items.map(i => `<li style="margin:3px 0">${b(i.status)} <b>${esc(i.title)}</b><br><small class="note">${esc(i.detail)}${i.fix ? ' → ' + esc(i.fix) : ''}</small></li>`).join('')}<li style="margin:3px 0">${b(R.print.status)} <b>Real print</b><br><small class="note">${esc(R.print.detail)}</small></li></ul>
     <div class="note" style="margin:4px 0" title="Counts of what was really checked, not a probability. A number score needs real print and buyer data first.">Technical risk status: ${esc(R.risk.technical.text)}<br>Buyer experience risk status: ${esc(R.risk.buyer.text)}</div>
     <div class="row" style="margin-top:6px;flex-wrap:wrap"><span class="note" style="margin:0">After slicing:</span><select id="slicerName" aria-label="Slicer you used"><option>PrusaSlicer</option><option>OrcaSlicer</option><option>Bambu Studio</option><option>Cura</option></select><button class="btn ghost sm" id="slOk" title="You opened the file in the slicer, sliced it and the layer preview looked right">Sliced OK</button><button class="btn ghost sm" id="slBad">Slicer showed a problem</button><label class="btn ghost sm" title="Run tools/slice-check.py on the package ZIP (free PrusaSlicer on your PC), then load its SLICER-REPORT.json here: the slicer check then carries real evidence.">Load slicer report<input type="file" id="slRep" accept=".json,application/json" hidden></label></div>
+    ${x.assembly ? `<div class="row" style="margin-top:6px;flex-wrap:wrap"><span class="note" style="margin:0">Real fit test:</span><button class="btn ghost sm" id="fitOk">It fits</button><button class="btn ghost sm" id="fitTight">Too tight</button><button class="btn ghost sm" id="fitLoose">Too loose</button></div>` : ''}
     <div class="row" style="margin-top:6px;flex-wrap:wrap"><button class="btn sm" id="pkgBtn" title="One ZIP for the Etsy listing: STL, 3MF, README for the buyer, QA passport and checksums. Every file is read back before it is saved.">Build Etsy package</button><button class="btn ghost sm" id="qaDl" title="A text report to keep with the product files: every check, its status and what was measured.">Download QA report</button></div><div class="msg" id="pkgMsg"></div>`;
   $('qaDl').onclick = () => { const bx = m9Box(x.root); const size = bx.isEmpty() ? null : [bx.max.x - bx.min.x, bx.max.y - bx.min.y, bx.max.z - bx.min.z]; save(pname() + '-qa-report.txt', QA.qaReportText(R, { size, profile: PRF.profileOf(project.settings).label, id: PKG.productId(x.root.id) }), 'expMsg'); };
   const slRec = (result, note = '') => { project.slicerLog = [...(project.slicerLog || []), { at: new Date().toISOString(), result, slicer: $('slicerName')?.value || 'a slicer', note: String(note).slice(0, 200), sig: designSig() }].slice(-20); dirty = true; scheduleAutosave(); renderProdQA(); };
   $('slRep').onchange = async () => { const f = $('slRep').files?.[0]; $('slRep').value = ''; if (!f) return; const r = loadSlicerReport(await f.text()); say('pkgMsg', r.msg, r.ok ? 'ok' : 'err'); renderProdQA(); };
+  if ($('fitOk')) { $('fitOk').onclick = () => recordFit('fits'); $('fitTight').onclick = () => recordFit('tight'); $('fitLoose').onclick = () => recordFit('loose'); }
   $('slOk').onclick = () => slRec('ok'); $('slBad').onclick = () => slRec('problem', $('logNote')?.value || '');
   $('pkgBtn').onclick = async () => { busy('Building the Etsy package…'); try { const r = await buildPackage(); say('pkgMsg', r.msg, r.ok ? 'ok' : 'err'); } catch (e) { say('pkgMsg', errText(e), 'err'); } busy(''); renderProdQA(); };
   renderProdQA.slRec = slRec;
@@ -1938,10 +1942,68 @@ function loadSlicerReport(text) {
   if (!pk) return { ok: false, msg: 'This report is for a ZIP that this project did not build, so it was not used.' };
   if (pk.sig !== designSig()) return { ok: false, msg: `This report is for package v${pk.version}, made before the model changed. Build the package again and slice the new ZIP.` };
   const okAll = !!r.ok && r.files.length > 0 && r.files.every(f => f.ok);
-  const f0 = r.files[0] || {}; const sum = r.files.map(f => `${f.file}: ${f.layers} layers, ${Math.round(f.filament_mm || 0)} mm filament, ${f.time || '?'}${f.ok ? '' : ' (' + (f.problems || []).join('; ') + ')'}`).join(' · ');
-  project.slicerLog = [...(project.slicerLog || []), { at: r.at || new Date().toISOString(), result: okAll ? 'ok' : 'problem', slicer: String(r.slicer || 'PrusaSlicer').split(' ')[0], note: sum.slice(0, 400), sig: designSig(), evidence: { zip: pk.sha256, version: pk.version, profile: r.profile, layers: f0.layers, filament_mm: f0.filament_mm, time: f0.time } }].slice(-20);
+  const f0 = r.files[0] || {}; const sum = r.files.map(f => `${f.file}: ${f.layers} layers, ${Math.round(f.filament_mm || 0)} mm filament, ${f.time || '?'} (estimate)${f.ok ? '' : ' (' + (f.problems || []).join('; ') + ')'}${f.supports_needed ? ', needs supports' : ''}`).join(' · ');
+  project.slicerLog = [...(project.slicerLog || []), { at: r.at || new Date().toISOString(), result: okAll ? 'ok' : 'problem', slicer: String(r.slicer || 'PrusaSlicer').split(' ')[0], note: sum.slice(0, 400), sig: designSig(), supports: !!r.supports_needed, warnings: r.files.flatMap(f => f.warnings || []).slice(0, 6), evidence: { zip: pk.sha256, version: pk.version, profile: r.profile, layers: f0.layers, filament_mm: f0.filament_mm, time: f0.time } }].slice(-20);
   dirty = true; scheduleAutosave();
   return { ok: okAll, msg: okAll ? `Slicer report for v${pk.version} loaded: ${sum}` : 'The slicer found problems: ' + sum };
+}
+// ---------- assembly and clearance (30 Dec): pieces in the assembled position, gaps and overlaps measured ----------
+// split pieces remember where they sat before they were laid out on the bed (geo.asmAt); other multi-part products are
+// checked where they stand. Pieces turned or scaled after the split are checked where they stand and the card says so.
+let asmMemo = { sig: '', key: '', v: null };
+function assemblyState(root, pf, sig) {
+  const shapes = m9Shapes(root); if (shapes.length < 2) return null;
+  if (asmMemo.sig === sig && asmMemo.key === pf.key) return { ...asmMemo.v, qa: withFitTest(asmMemo.v.qaBase, sig) };
+  let moved = 0;
+  const parts = shapes.map(s => {
+    const t = m9WorldTris(s); const at = s.geo?.asmAt; const tr = s.transform || { p: [0, 0, 0], r: [0, 0, 0], s: [1, 1, 1] };
+    const plain = !s.parent || project.objects.find(o => o.id === s.parent)?.transform?.r?.every(a => !a);
+    if (at && plain && tr.r.every(a => Math.abs(a) < 1e-6) && tr.s.every(v => Math.abs(v - 1) < 1e-6)) {
+      const wp = new THREE.Vector3(); nodes.get(s.id)?.getWorldPosition(wp); const P = new Float32Array(t.pos.length);
+      for (let i = 0; i < P.length; i += 3) { P[i] = t.pos[i] - wp.x + at[0]; P[i + 1] = t.pos[i + 1] - wp.y + at[1]; P[i + 2] = t.pos[i + 2] - wp.z + at[2]; }
+      return { name: s.name, mesh: { pos: P, idx: t.idx }, shape: s };
+    }
+    if (at) moved++; return { name: s.name, mesh: t, shape: s };
+  });
+  // overlap volume from the solid engine, for pairs whose boxes meet
+  const overlaps = [];
+  try {
+    tracked(() => {
+      const sol = parts.map(p => { const me = new wasm.Mesh({ numProp: 3, vertProperties: p.mesh.pos, triVerts: p.mesh.idx }); me.merge(); return new wasm.Manifold(me); });
+      const bx = parts.map(p => ASM.bbox(p.mesh.pos));
+      for (let a = 0; a < parts.length; a++) for (let b = a + 1; b < parts.length; b++) {
+        if (![0, 1, 2].every(k => bx[a].lo[k] <= bx[b].hi[k] && bx[b].lo[k] <= bx[a].hi[k])) continue;
+        const v = sol[a].intersect(sol[b]).volume(); if (v > 0.01) overlaps.push({ a, b, volume: v });
+      }
+    });
+  } catch (e) { console.warn('overlap check', e); }
+  const isSplit = /Split to fit the bed/.test(root.gen?.method || '');
+  const base = ASM.assemblyQA(parts, { profile: pf, overlaps, planes: isSplit ? (root.gen?.cuts || []) : [], pegGap: isSplit && +project.settings.pegD > 0 ? +project.settings.pegGap : null });
+  if (moved) base.detail += ` ${moved} piece${moved > 1 ? 's were' : ' was'} turned or scaled after the split, so ${moved > 1 ? 'they are' : 'it is'} checked where ${moved > 1 ? 'they stand' : 'it stands'}.`;
+  const bd = bed(); const fit = base.pieces.map(p => { const sz = [p.size[0], p.size[2], p.size[1]]; return sz.every((v, k) => v <= bd[k] + 1e-6) || [sz[1], sz[0], sz[2]].every((v, k) => v <= bd[k] + 1e-6); });
+  const pieceFit = { ok: fit.every(Boolean), detail: fit.every(Boolean) ? `Each of the ${fit.length} pieces fits the ${bd.join(' × ')} mm bed on its own.` : `${fit.filter(f => !f).length} piece(s) do not fit the ${bd.join(' × ')} mm bed.` };
+  const v = { parts, qaBase: base, pieceFit, isSplit, pegs: isSplit && +project.settings.pegD > 0 };
+  asmMemo = { sig, key: pf.key, v };
+  return { ...v, qa: withFitTest(base, sig) };
+}
+function withFitTest(base, sig) {
+  const test = (project.fitLog || []).filter(k => k.sig === sig).slice(-1)[0] || null; if (!test) return base;
+  const bad = base.items.some(i => i.status === 'FIX' || i.status === 'FAIL');
+  if (bad || base.status !== 'HOLD') return base;
+  return test.result === 'fits' ? { ...base, status: 'PASS', detail: base.detail + ` Real fit test on ${String(test.at).slice(0, 10)}: it fits${test.note ? ' (' + test.note + ')' : ''}.` }
+    : { ...base, status: 'FIX', detail: base.detail + ` Real fit test on ${String(test.at).slice(0, 10)}: ${test.result === 'tight' ? 'too tight' : 'too loose'}${test.note ? ' (' + test.note + ')' : ''}.` };
+}
+function recordFit(result) { project.fitLog = [...(project.fitLog || []), { at: new Date().toISOString(), result, note: String($('logNote')?.value || '').slice(0, 200), sig: designSig(), profile: PRF.profileOf(project.settings).label }].slice(-20); dirty = true; scheduleAutosave(); renderProdQA(); }
+// a small test print of one peg and one hole with the same size and gap, so a buyer (or Shahid) can check the fit in minutes
+function fitTestSTL() {
+  const d = +project.settings.pegD || 5, g = +project.settings.pegGap || 0.2, h = Math.max(4, d * 1.2);
+  return tracked(() => {
+    const pad = 3, w = d + 2 * g + 2 * pad + 4;
+    const plate = wasm.Manifold.cube([w, w, 3]); const peg = wasm.Manifold.cylinder(h, d / 2, d / 2, 48).translate([w / 2, w / 2, 3]);
+    const a = plate.add(peg);
+    const block = wasm.Manifold.cube([w, w, h + 1]).subtract(wasm.Manifold.cylinder(h + 2, d / 2 + g, d / 2 + g, 48).translate([w / 2, w / 2, 1]).translate([0, 0, 0])).translate([w + 5, 0, 0]);
+    return core.meshArrays(a.add(block));
+  });
 }
 // a fingerprint of the design: package, slicer and print records count only for the exact version they were made for
 let sigMemo = { rev: -2, obj: null, v: '' };
@@ -1954,13 +2016,22 @@ async function buildPackage({ download = true } = {}) {
   const p = await ensurePrint(); if (!p || !p.mesh) return { ok: false, msg: 'The print check did not make a printable solid, so there is nothing to package. Fix the print check first.' };
   const sig = designSig(); const id = PKG.productId(x.root.id); const version = (project.packages || []).filter(k => k.id === id).reduce((m, k) => Math.max(m, k.version), 0) + 1;
   const base = PKG.safeName(x.root.name || project.name);
-  const stl = asU8(core.toSTL(p.mesh, base)); const mf = asU8(core.to3MF(p.mesh, base));
+  const asm = x.assembly ? assemblyState(x.root, PRF.profileOf(project.settings), designSig()) : null;
+  const stl = asm ? null : asU8(core.toSTL(p.mesh, base)); const mf = asm ? null : asU8(core.to3MF(p.mesh, base));
   // sizes for the buyer come from the exported solid itself (after the flat base cut and print height), not the model view
-  const size = PKG.meshSize(p.mesh.pos); const cut = +project.settings.flatCut || 0;
+  let size = PKG.meshSize(p.mesh.pos); let cut = +project.settings.flatCut || 0;
   const pf = PRF.profileOf(project.settings);
-  const files = [{ name: `STL/${base}.stl`, data: stl }, { name: `3MF/${base}.3mf`, data: mf }];
+  let files;
+  if (asm) {
+    // several pieces: one STL and one 3MF per piece, each flat on the bed, as Download pieces makes them
+    const pr = piecesFiles(x.root); if (!pr.ok) return { ok: false, msg: pr.msg };
+    files = []; pr.files.forEach((f, i) => { const nm = PKG.safeName(f.name.replace(/\.stl$/i, '')); files.push({ name: `STL/${nm}.stl`, data: asU8(f.data) }, { name: `3MF/${nm}.3mf`, data: asU8(core.to3MF(f.mesh, nm)) }); });
+    if (asm.pegs) { const ft = fitTestSTL(); files.push({ name: 'FIT-TEST/fit-test-peg-and-hole.stl', data: asU8(core.toSTL(ft, 'fit test')) }); }
+    size = asm.qaBase.pieces.length ? (() => { const all = asm.parts.map(q => ASM.bbox(q.mesh.pos)); const lo = [0, 1, 2].map(k => Math.min(...all.map(b => b.lo[k]))), hi = [0, 1, 2].map(k => Math.max(...all.map(b => b.hi[k]))); return [hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]]; })() : size; cut = 0;
+  } else files = [{ name: `STL/${base}.stl`, data: stl }, { name: `3MF/${base}.3mf`, data: mf }];
   const qaIfOk = QA.productionQA({ ...x, pkg: { ok: true, version, mb: '?' }, exported: true });
-  const readme = PKG.readmeText({ name: x.root.name, id, version, date: new Date().toISOString().slice(0, 10), size, depthLabel: DEP.DEPTH_SOURCES[x.depth] || x.depth, profile: pf, qa: qaIfOk, files: files.map(f => ({ name: f.name, bytes: f.data.length })), printed: x.printed, cut });
+  const supports = (project.slicerLog || []).filter(k => k.sig === sig && k.evidence).slice(-1)[0];
+  const readme = PKG.readmeText({ name: x.root.name, supports: supports ? { needed: !!supports.supports, warnings: supports.warnings || [], slicer: supports.slicer } : null, id, version, date: new Date().toISOString().slice(0, 10), size, depthLabel: DEP.DEPTH_SOURCES[x.depth] || x.depth, profile: pf, qa: qaIfOk, files: files.map(f => ({ name: f.name, bytes: f.data.length })), printed: x.printed, cut, assembly: asm ? ASM.assemblyText(asm.qaBase) + (asm.pegs ? `\nFirst print FIT-TEST/fit-test-peg-and-hole.stl (a few minutes): if the peg goes into the hole by hand, the pieces will fit. Pegs ${(+project.settings.pegD).toFixed(1)} mm with a ${(+project.settings.pegGap).toFixed(2)} mm gap.` : '') : '' });
   files.push({ name: 'README.txt', data: asU8(readme) });
   const passport = QA.qaReportText(qaIfOk, { size, profile: pf.label, id, version });
   const sums = []; for (const f of files) sums.push({ name: f.name, sha256: await sha256hex(f.data) });
@@ -1968,7 +2039,7 @@ async function buildPackage({ download = true } = {}) {
   const zipBytes = asU8(core.zip(files)); const back = core.readZip(zipBytes); const reread = Object.fromEntries(Object.entries(back).map(([k, v]) => [k, v.data]));
   const chk = PKG.checkPackage(files, reread, zipBytes);
   const zsha = await sha256hex(zipBytes); const name = PKG.packageName(x.root.name || project.name, version);
-  const rec = { id, version, at: new Date().toISOString(), sig, ok: chk.ok, passport, bytes: zipBytes.length, sha256: zsha, name, files: sums, listing: qaIfOk.listing, passportSha: await sha256hex(asU8(passport)), why: chk.checks.filter(c => !c.ok).map(c => c.what).join('; ') };
+  const rec = { id, version, at: new Date().toISOString(), sig, ok: chk.ok, passport, supportsNoted: !!(supports && supports.supports), bytes: zipBytes.length, sha256: zsha, name, files: sums, listing: qaIfOk.listing, passportSha: await sha256hex(asU8(passport)), why: chk.checks.filter(c => !c.ok).map(c => c.what).join('; ') };
   project.packages = [...(project.packages || []), rec].slice(-50); dirty = true; scheduleAutosave();
   if (!chk.ok) return { ok: false, msg: 'The package did not pass its own check, so it was not saved: ' + rec.why, rec, checks: chk.checks };
   if (download) await save(name, zipBytes, 'pkgMsg');
@@ -5512,13 +5583,13 @@ function splitToBed(o) {
   const sz = s => s.map(v => PR.toUnit(v, m9Unit()).toFixed(m9Unit() === 'mm' ? 0 : 1)).join(' × ') + ' ' + m9Unit();
   if (res.fits) return { ok: true, changed: false, msg: `“${root.name}” (${sz(res.size)}) already fits the ${bd.join(' × ')} mm bed, so it stays in one piece.` };
   const N = res.pieces.length; const gap = 15; let x = placeX();
-  const g = S.makeGroup(`${root.name} in ${N} pieces`.slice(0, 80), { gen: { method: 'Split to fit the bed', engine: `Cut from ${root.name} for a ${bd.join(' × ')} mm bed`, at: new Date().toISOString() } });
+  const g = S.makeGroup(`${root.name} in ${N} pieces`.slice(0, 80), { gen: { method: 'Split to fit the bed', engine: `Cut from ${root.name} for a ${bd.join(' × ')} mm bed`, at: new Date().toISOString(), cuts: res.cuts.map(c => ({ axis: { X: 0, Y: 2, Z: 1 }[c.axis], at: c.axis === 'Y' ? -c.at : c.at })) } });
   const parts = res.pieces.map((pc, i) => {
     const { pos, idx } = pc.mesh; let lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
     for (let v = 0; v < pos.length; v += 3) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], pos[v + k]); hi[k] = Math.max(hi[k], pos[v + k]); }
     const cx = (lo[0] + hi[0]) / 2, cy = (lo[1] + hi[1]) / 2; const P = new Float32Array(pos.length);
     for (let v = 0; v < pos.length; v += 3) { P[v] = pos[v] - cx; P[v + 1] = pos[v + 2] - lo[2]; P[v + 2] = -(pos[v + 1] - cy); }
-    const w = hi[0] - lo[0]; const ob = S.makeObject('mesh', { name: `Piece ${i + 1} of ${N}`, parent: g.id, material: S.material('matte', '#c9c3ff'), geo: { pos: b64FromArray(P), idx: b64FromArray(idx), file: 'split for the bed' } });
+    const w = hi[0] - lo[0]; const ob = S.makeObject('mesh', { name: `Piece ${i + 1} of ${N}`, parent: g.id, material: S.material('matte', '#c9c3ff'), geo: { pos: b64FromArray(P), idx: b64FromArray(idx), file: 'split for the bed', asmAt: [cx, lo[2], -cy] } });
     ob.transform.p = [x + w / 2, 0, 0]; x += w + gap; return ob;
   });
   if (shapes[0]?.material) parts.forEach(p => { p.material = JSON.parse(JSON.stringify(shapes[0].material)); });
@@ -6183,7 +6254,7 @@ async function benchMeasure() {
 // v17k.2 Gate 4: one print export (STL + 3MF, both read back inside core) for the stress test; returns byte sizes
 async function benchExport() { await engineReady(); return tracked(() => { const { solid } = G.printSolid(project, printOpts()); const m = core.meshArrays(solid); const a = core.toSTL(m, 'm'), b = core.to3MF(m, 'm'); return { stl: a.length, tmf: b.length, tris: m.idx.length / 3 }; }); }
 async function benchReset() { loadProject(S.newProject(), S.newId('p')); await new Promise(r => setTimeout(r, 300)); }
-window.NEXORA = { p1: { outline: (url, id) => outlineCheck(url, project.objects.find(o => o.id === id)), noGL: () => noGL, wasmSource: () => wasmSource(), engineUp: () => !!G, loadScript: (l, m) => AI.loadScript(l, m).then(s => ({ ok: true, s }), e => ({ ok: false, e: String(e.message || e) })), serialize: () => S.serialize(project), parse: t => S.parseProject(t), crashLog: () => crash.log.slice(), crashText: () => $('crashBanner')?.innerText || '', storeText: () => $('storeInfo')?.textContent || '', fetchBytes: (u, ms) => aisFetchBytes(u, ms).then(b => ({ ok: true, n: b.length }), e => ({ ok: false, error: String(e.message || e) })), setFetch: f => { ais.fetch = f; } }, g1: { build: async (b64, name, info = {}) => { const bytes = ASSET.fromB64(b64); try { const b = await aisBuild(bytes, name || 'Test model', { via: info.via || 'test file (not AI)', model: info.model || 'fixture', prompt: info.prompt || '', notes: [], jobId: info.jobId || '' }); return { ok: true, groupId: b.group.id, parts: b.parts, source: b.group.gen.source }; } catch (e) { return { ok: false, error: String(e.message || e) }; } }, assets: () => Object.values(project.assets || {}).map(a => ({ id: a.id, sha256: a.sha256, size: a.size, filename: a.filename, meta: a.meta })), bytes: async id => { const g = await ASSET.getSourceBytes(project, id); return g.ok ? { ok: true, b64: ASSET.toB64(g.bytes) } : g; }, show: async id => { const g = project.objects.find(o => o.id === id); select(id); const ok = await showOriginal(g); await renderOrigCard(); return ok; }, viewAO: () => { if (!orig.view) return null; let n = 0, s = 0, mn = 1, mats = 0; orig.view.traverse(x => { if (x.isMesh && x.geometry.attributes.nxAO) { const a = x.geometry.attributes.nxAO.array; for (const v of a) { s += v; n++; if (v < mn) mn = v; } [].concat(x.material).forEach(m => { if (m.userData.nxAOU) mats++; }); } }); return { n, mean: n ? +(s / n).toFixed(3) : null, min: +mn.toFixed(3), mats, ms: orig.aoMs || null, strength: (() => { let v = null; orig.view.traverse(x => { if (v == null && x.isMesh) { const m = [].concat(x.material)[0]; v = m.userData.nxAOU?.value ?? null; } }); return v; })() }; }, viewSuggest: id => { const g = project.objects.find(o => o.id === id); return g ? suggestViewMatFor(g, orig.view) : null; }, viewMat: () => { if (!orig.view) return null; let o = null; orig.view.traverse(n => { if (!o && n.isMesh) { const m = [].concat(n.material)[0]; o = { r: +m.roughness.toFixed(3), m: +m.metalness.toFixed(3), map: !!m.map, normal: !!m.normalMap }; } }); return o; }, viewTurn: id => { const n = nodes.get(id); if (!n || !orig.view) return null; const a = n.getWorldQuaternion(new THREE.Quaternion()), b = orig.view.getWorldQuaternion(new THREE.Quaternion()); return { diffDeg: +(a.angleTo(b) / DEG).toFixed(3) }; }, showing: () => ({ groupId: orig.groupId, view: !!orig.view, printableVisible: orig.groupId ? nodes.get(orig.groupId)?.visible : null, meshes: orig.view ? (() => { let n = 0, maps = 0; orig.view.traverse(x => { if (x.isMesh) { n++; const m = x.material; if (m.map) maps++; } }); return { n, maps }; })() : null }), printable: async () => { clearOrigView(); await renderOrigCard(); }, corrupt: id => { const a = project.assets[id]; a.data = a.data.slice(0, -8) + 'AAAAAAAA'; orig.info.delete(id); }, card: () => $('origCard')?.innerText || '', quality: id => { const o = project.objects.find(x => x.id === id); return o ? runQuality(o) : null; }, qualityCard: () => $('qcCard')?.innerText || '', exportFiles: async () => { await engineReady(); return tracked(() => { const { solid } = G.printSolid(project, printOpts()); const m = core.meshArrays(solid); const a = core.toSTL(m, 'm'), b = core.to3MF(m, 'm'); const u = x => x instanceof Uint8Array ? x : new TextEncoder().encode(x); return { stl: ASSET.toB64(u(a)), tmf: ASSET.toB64(u(b)), tris: m.idx.length / 3 }; }); }, autosaveNow: () => { dirty = true; scheduleAutosave(); }, lib: () => lib, core }, mem: () => memStats(), lai: { get state() { return lai.state; }, get job() { return lai.job; }, get providers() { return lai.providers.map(p => ({ id: p.info.id, kind: p.info.kind, health: p.health })); }, run: (id, kind) => laiRun(id, kind), cancel: () => lai.job && lai.mgr.cancel(lai.job.id), get built() { return lai.built; } }, bench: { measure: benchMeasure, reset: benchReset, generate: t => generate(t), exportOnce: benchExport, ai: t => generateAI(t, false, true), undo: () => undo(), redo: () => redo(), get canUndo() { return hist.undoStack.length; }, get canRedo() { return hist.redoStack.length; }, msg: () => $('genMsg')?.textContent || '' }, get project() { return project; }, get wasm() { return wasm; }, PS, geoW, pwa, setupPWA, get printState() { return printState; }, engine: { tracked: f => tracked(f), get restarting() { return engineRestarting; }, isTrap, get mb() { return engineMB(); }, recycleMB: RECYCLE_MB }, printOpts, setRealSize3, standUpright, aisAfterNotes, qa: { check: () => productionCheck(), report: () => { const r = productionCheck(); return r ? QA.qaReportText(r) : ''; }, card: () => $('prodQA')?.innerText || '', depthFromSide: (id, blob) => fitDepthFromSide(project.objects.find(o => o.id === id), blob), depthLabel: () => $('depthSrc')?.textContent || '', record: r => recordPrint(r), render: () => renderLadder(), sliced: (r, n) => { renderLadder(); renderProdQA.slRec(r, n); }, pkg: o => buildPackage(o), slicerReport: t => loadSlicerReport(t), sig: () => designSig(), profile: () => PRF.profileOf(project.settings), lastQualityProfile: () => lastQuality?.profileKey || '' }, generate, runEdit, select, runPrintCheck, hist, nodes, saveLocal, loadProject,
+window.NEXORA = { p1: { outline: (url, id) => outlineCheck(url, project.objects.find(o => o.id === id)), noGL: () => noGL, wasmSource: () => wasmSource(), engineUp: () => !!G, loadScript: (l, m) => AI.loadScript(l, m).then(s => ({ ok: true, s }), e => ({ ok: false, e: String(e.message || e) })), serialize: () => S.serialize(project), parse: t => S.parseProject(t), crashLog: () => crash.log.slice(), crashText: () => $('crashBanner')?.innerText || '', storeText: () => $('storeInfo')?.textContent || '', fetchBytes: (u, ms) => aisFetchBytes(u, ms).then(b => ({ ok: true, n: b.length }), e => ({ ok: false, error: String(e.message || e) })), setFetch: f => { ais.fetch = f; } }, g1: { build: async (b64, name, info = {}) => { const bytes = ASSET.fromB64(b64); try { const b = await aisBuild(bytes, name || 'Test model', { via: info.via || 'test file (not AI)', model: info.model || 'fixture', prompt: info.prompt || '', notes: [], jobId: info.jobId || '' }); return { ok: true, groupId: b.group.id, parts: b.parts, source: b.group.gen.source }; } catch (e) { return { ok: false, error: String(e.message || e) }; } }, assets: () => Object.values(project.assets || {}).map(a => ({ id: a.id, sha256: a.sha256, size: a.size, filename: a.filename, meta: a.meta })), bytes: async id => { const g = await ASSET.getSourceBytes(project, id); return g.ok ? { ok: true, b64: ASSET.toB64(g.bytes) } : g; }, show: async id => { const g = project.objects.find(o => o.id === id); select(id); const ok = await showOriginal(g); await renderOrigCard(); return ok; }, viewAO: () => { if (!orig.view) return null; let n = 0, s = 0, mn = 1, mats = 0; orig.view.traverse(x => { if (x.isMesh && x.geometry.attributes.nxAO) { const a = x.geometry.attributes.nxAO.array; for (const v of a) { s += v; n++; if (v < mn) mn = v; } [].concat(x.material).forEach(m => { if (m.userData.nxAOU) mats++; }); } }); return { n, mean: n ? +(s / n).toFixed(3) : null, min: +mn.toFixed(3), mats, ms: orig.aoMs || null, strength: (() => { let v = null; orig.view.traverse(x => { if (v == null && x.isMesh) { const m = [].concat(x.material)[0]; v = m.userData.nxAOU?.value ?? null; } }); return v; })() }; }, viewSuggest: id => { const g = project.objects.find(o => o.id === id); return g ? suggestViewMatFor(g, orig.view) : null; }, viewMat: () => { if (!orig.view) return null; let o = null; orig.view.traverse(n => { if (!o && n.isMesh) { const m = [].concat(n.material)[0]; o = { r: +m.roughness.toFixed(3), m: +m.metalness.toFixed(3), map: !!m.map, normal: !!m.normalMap }; } }); return o; }, viewTurn: id => { const n = nodes.get(id); if (!n || !orig.view) return null; const a = n.getWorldQuaternion(new THREE.Quaternion()), b = orig.view.getWorldQuaternion(new THREE.Quaternion()); return { diffDeg: +(a.angleTo(b) / DEG).toFixed(3) }; }, showing: () => ({ groupId: orig.groupId, view: !!orig.view, printableVisible: orig.groupId ? nodes.get(orig.groupId)?.visible : null, meshes: orig.view ? (() => { let n = 0, maps = 0; orig.view.traverse(x => { if (x.isMesh) { n++; const m = x.material; if (m.map) maps++; } }); return { n, maps }; })() : null }), printable: async () => { clearOrigView(); await renderOrigCard(); }, corrupt: id => { const a = project.assets[id]; a.data = a.data.slice(0, -8) + 'AAAAAAAA'; orig.info.delete(id); }, card: () => $('origCard')?.innerText || '', quality: id => { const o = project.objects.find(x => x.id === id); return o ? runQuality(o) : null; }, qualityCard: () => $('qcCard')?.innerText || '', exportFiles: async () => { await engineReady(); return tracked(() => { const { solid } = G.printSolid(project, printOpts()); const m = core.meshArrays(solid); const a = core.toSTL(m, 'm'), b = core.to3MF(m, 'm'); const u = x => x instanceof Uint8Array ? x : new TextEncoder().encode(x); return { stl: ASSET.toB64(u(a)), tmf: ASSET.toB64(u(b)), tris: m.idx.length / 3 }; }); }, autosaveNow: () => { dirty = true; scheduleAutosave(); }, lib: () => lib, core }, mem: () => memStats(), lai: { get state() { return lai.state; }, get job() { return lai.job; }, get providers() { return lai.providers.map(p => ({ id: p.info.id, kind: p.info.kind, health: p.health })); }, run: (id, kind) => laiRun(id, kind), cancel: () => lai.job && lai.mgr.cancel(lai.job.id), get built() { return lai.built; } }, bench: { measure: benchMeasure, reset: benchReset, generate: t => generate(t), exportOnce: benchExport, ai: t => generateAI(t, false, true), undo: () => undo(), redo: () => redo(), get canUndo() { return hist.undoStack.length; }, get canRedo() { return hist.redoStack.length; }, msg: () => $('genMsg')?.textContent || '' }, get project() { return project; }, get wasm() { return wasm; }, PS, geoW, pwa, setupPWA, get printState() { return printState; }, engine: { tracked: f => tracked(f), get restarting() { return engineRestarting; }, isTrap, get mb() { return engineMB(); }, recycleMB: RECYCLE_MB }, printOpts, setRealSize3, standUpright, aisAfterNotes, qa: { check: () => productionCheck(), report: () => { const r = productionCheck(); return r ? QA.qaReportText(r) : ''; }, card: () => $('prodQA')?.innerText || '', depthFromSide: (id, blob) => fitDepthFromSide(project.objects.find(o => o.id === id), blob), depthLabel: () => $('depthSrc')?.textContent || '', record: r => recordPrint(r), render: () => renderLadder(), sliced: (r, n) => { renderLadder(); renderProdQA.slRec(r, n); }, pkg: o => buildPackage(o), fit: r => recordFit(r), assembly: () => { const x = prodInput(); return x ? x.assembly : null; }, slicerReport: t => loadSlicerReport(t), sig: () => designSig(), profile: () => PRF.profileOf(project.settings), lastQualityProfile: () => lastQuality?.profileKey || '' }, generate, runEdit, select, runPrintCheck, hist, nodes, saveLocal, loadProject,
     v2: { setMode, get mode() { return mode; }, get em() { return em; }, editSelect, setSelMode, editOp, addCurve, addMod, bakeMods, toEditable, repairObject, repairAllMeshes, curvePointOp, get curveEdit() { return curveEdit; }, set curveEdit(v) { curveEdit = v; drawCurveHandles(); }, pickAt, sculptBegin, sculptDabAt, sculptEnd, get stroke() { return stroke; }, bk, setTexture, exportParts, overlay, pivot, pivotDrag, pivotMove, gizmo, camera, frame, geometryFor, buildErrors, addDetail },
     v14: { ais: hideKeys(ais, ['hfToken', 'falKey']), GEN, aisMake, aisPaint, aisBuild, glbTriangles, renderAIStudio, selectionGLB }, v15: { ag: hideKeys(ag, ['key']), AG, agTalk, agBuild, agWire, renderAgent, agCodeSafe, planPrompt, scriptPrompt }, v17h: { DS, TRUSTED_CODE }, v17: { viewer, stageSet, stageHide, setViewMode, renderAssets, vpStatsShow, hybridAdd, HYBRID, aiCleanup, etsyPack, packPhotos, validateListing, acc, accRun, accOne, accReport, ACC },
     v13: { mc, MC, AI, motionFromVideo, motionRigOf, skinCharacter, skinKids, skinBonesFor, quickTheme, claudeTheme, themeParts, svc: hideKeys(svc, ['key']), svcCall, renderSvc, svcHost },

@@ -56,13 +56,18 @@ def main():
                     want = r['size_mm'][2] / layer; r['layers_expected'] = round(want)
                     if abs(layers - want) > max(2, 0.05 * want): r['problems'].append(f'{layers} layers but about {round(want)} expected: parts may be missing')
                 if layers == 0: r['problems'].append('no layers were made')
-                for w in re.findall(r'(?im)^.*(empty layer|detected print stability|object.+outside).*$', log): r['problems'].append(w.strip()[:200])
+                warn = []; m = re.search(r'Detected print stability issues:(.*?)(Consider enabling supports\.|Slicing result|$)', log, re.S)
+                if m:
+                    stem = os.path.splitext(os.path.basename(n))[0]; kinds = [ln.strip() for ln in m.group(1).splitlines() if ln.strip() and ln.strip() != stem and not re.search(r'\.(stl|3mf|obj)$', ln.strip(), re.I)]
+                    warn.append('print stability: ' + ', '.join(kinds) + ('. Supports needed.' if m.group(2).startswith('Consider') else ''))
+                r['warnings'] = warn; r['supports_needed'] = any('Supports needed' in w for w in warn)
+                for w in re.findall(r'(?im)^.*(empty layer|object.+outside).*$', log): r['problems'].append(w.strip()[:200])
             r['ok'] = not r['problems']; results.append(r)
     finally: shutil.rmtree(tmp, ignore_errors=True)
     rep = {'tool': 'NEXORA slice-check 1', 'slicer': version, 'zip': os.path.basename(o.zip), 'zip_sha256': zsha, 'at': datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds'),
-           'profile': {'nozzle': o.nozzle, 'layer': layer, 'material': o.material, 'bed': o.bed}, 'files': results, 'ok': bool(results) and all(r['ok'] for r in results)}
+           'profile': {'nozzle': o.nozzle, 'layer': layer, 'material': o.material, 'bed': o.bed}, 'files': results, 'ok': bool(results) and all(r['ok'] for r in results), 'supports_needed': any(r.get('supports_needed') for r in results)}
     out = o.out or os.path.splitext(o.zip)[0] + '-SLICER-REPORT.json'; json.dump(rep, open(out, 'w'), indent=1)
-    for r in results: print(('OK   ' if r['ok'] else 'FAIL ') + r['file'] + f": {r.get('layers')} layers, {r.get('filament_mm')} mm filament, {r.get('time')}" + ('' if r['ok'] else ' - ' + '; '.join(r['problems'])))
+    for r in results: print(('OK   ' if r['ok'] else 'FAIL ') + r['file'] + f": {r.get('layers')} layers, {r.get('filament_mm')} mm filament, {r.get('time')}" + ('' if r['ok'] else ' - ' + '; '.join(r['problems'])) + (' WARNING ' + '; '.join(r['warnings']) if r.get('warnings') else ''))
     print(('ALL SLICED OK' if rep['ok'] else 'PROBLEMS FOUND') + ' -> ' + out); sys.exit(0 if rep['ok'] else 1)
 
 if __name__ == '__main__': main()

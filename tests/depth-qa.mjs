@@ -48,7 +48,7 @@ t('depth source: new AI model = AI guess; side photo kept; non-AI = design', dep
 
 // production check
 const ok = { ok: true, detail: 'ok' };
-const base = { name: 'Heart keychain', isAI: true, hasOriginal: true, depth: 'side-photo', water: ok, bed: ok, quality: 'PASS', flat: false, exported: true, printed: null };
+const base = { name: 'Heart keychain', isAI: true, hasOriginal: true, depth: 'side-photo', water: ok, bed: ok, quality: 'PASS', flat: false, exported: true, printed: null, slicer: { result: 'ok', at: '2026-12-30', slicer: 'PrusaSlicer' }, pkg: { ok: true, version: 1, mb: '0.40' } };
 { const r = productionQA({ name: 'x', isAI: true, water: null, bed: null, quality: null, exported: false });
   t('nothing checked: HOLD, never PASS', r.digital === 'HOLD' && r.listing === 'HOLD' && !r.items.some(i => i.status === 'PASS' && i.id !== 'original')); }
 { const r = productionQA(base);

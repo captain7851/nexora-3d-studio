@@ -1,0 +1,145 @@
+{
+ "tool": "NEXORA slice-check 1",
+ "slicer": "PrusaSlicer-2.7.2+UNKNOWN based on Slic3r (with GUI support)",
+ "zip": "assembly-package-sample.zip",
+ "zip_sha256": "6f6ae33f84932ae115cfa9e2d96d72baf1e7bf8d3546bf9fd8b537062733383a",
+ "at": "2026-12-30T16:38:39+00:00",
+ "profile": {
+  "nozzle": 0.4,
+  "layer": 0.2,
+  "material": "PLA",
+  "bed": "256,256,256"
+ },
+ "files": [
+  {
+   "file": "STL/wall-plaque-in-2-pieces-01-piece-1-of-2.stl",
+   "ok": true,
+   "problems": [],
+   "size_mm": [
+    186.0,
+    119.990173,
+    40.0
+   ],
+   "facets": 7190.0,
+   "manifold": true,
+   "parts": null,
+   "fits_bed": true,
+   "fit_note": "checked as placed and turned 90 degrees on the bed",
+   "layers": 200,
+   "filament_mm": 41282.95,
+   "time": "6h 56m 3s",
+   "gcode_bytes": 7840845,
+   "estimates": "filament and time are slicer estimates, not measured",
+   "empty_layers": 0,
+   "layers_expected": 200,
+   "warnings": [
+    "print stability: Collapsing overhang. Supports needed."
+   ],
+   "supports_needed": true
+  },
+  {
+   "file": "3MF/wall-plaque-in-2-pieces-01-piece-1-of-2.3mf",
+   "ok": true,
+   "problems": [],
+   "size_mm": [
+    186.0,
+    119.990196,
+    40.0
+   ],
+   "facets": 7190.0,
+   "manifold": true,
+   "parts": null,
+   "fits_bed": true,
+   "fit_note": "checked as placed and turned 90 degrees on the bed",
+   "layers": 200,
+   "filament_mm": 41280.77,
+   "time": "6h 55m 56s",
+   "gcode_bytes": 7839235,
+   "estimates": "filament and time are slicer estimates, not measured",
+   "empty_layers": 0,
+   "layers_expected": 200,
+   "warnings": [
+    "print stability: wall-plaque-in-2-pieces-01-piece-1-of-2, Collapsing overhang. Supports needed."
+   ],
+   "supports_needed": true
+  },
+  {
+   "file": "STL/wall-plaque-in-2-pieces-02-piece-2-of-2.stl",
+   "ok": true,
+   "problems": [],
+   "size_mm": [
+    180.0,
+    120.0,
+    40.0
+   ],
+   "facets": 6718.0,
+   "manifold": true,
+   "parts": null,
+   "fits_bed": true,
+   "fit_note": "checked as placed and turned 90 degrees on the bed",
+   "layers": 200,
+   "filament_mm": 41369.04,
+   "time": "7h 0m 3s",
+   "gcode_bytes": 8088275,
+   "estimates": "filament and time are slicer estimates, not measured",
+   "empty_layers": 0,
+   "layers_expected": 200,
+   "warnings": [
+    "print stability: Collapsing overhang. Supports needed."
+   ],
+   "supports_needed": true
+  },
+  {
+   "file": "3MF/wall-plaque-in-2-pieces-02-piece-2-of-2.3mf",
+   "ok": true,
+   "problems": [],
+   "size_mm": [
+    180.0,
+    120.0,
+    40.0
+   ],
+   "facets": 6718.0,
+   "manifold": true,
+   "parts": null,
+   "fits_bed": true,
+   "fit_note": "checked as placed and turned 90 degrees on the bed",
+   "layers": 200,
+   "filament_mm": 41367.62,
+   "time": "7h 0m 0s",
+   "gcode_bytes": 8086572,
+   "estimates": "filament and time are slicer estimates, not measured",
+   "empty_layers": 0,
+   "layers_expected": 200,
+   "warnings": [
+    "print stability: wall-plaque-in-2-pieces-02-piece-2-of-2, Collapsing overhang. Supports needed."
+   ],
+   "supports_needed": true
+  },
+  {
+   "file": "FIT-TEST/fit-test-peg-and-hole.stl",
+   "ok": true,
+   "problems": [],
+   "size_mm": [
+    35.799999,
+    15.4,
+    9.0
+   ],
+   "facets": 408.0,
+   "manifold": true,
+   "parts": null,
+   "fits_bed": true,
+   "fit_note": "checked as placed and turned 90 degrees on the bed",
+   "layers": 45,
+   "filament_mm": 691.4,
+   "time": "14m 19s",
+   "gcode_bytes": 360444,
+   "estimates": "filament and time are slicer estimates, not measured",
+   "empty_layers": 0,
+   "layers_expected": 45,
+   "warnings": [],
+   "supports_needed": false
+  }
+ ],
+ "ok": true,
+ "supports_needed": true
+}

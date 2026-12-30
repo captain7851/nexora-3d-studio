@@ -1,0 +1,49 @@
+// NEXORA: assembly and clearance check (nx-assembly.js) on meshes with known gaps. node tests/assembly.mjs
+import { gapBetween, assemblyQA, pointTri, assemblyText } from '../nx-assembly.js';
+import { profileOf } from '../nx-profile.js';
+let pass = 0, fail = 0; const t = (n, ok, d = '') => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + n + (d !== '' ? ': ' + d : '')); };
+function box(x0, y0, z0, w, h, d) {
+  const v = [[0,0,0],[w,0,0],[w,h,0],[0,h,0],[0,0,d],[w,0,d],[w,h,d],[0,h,d]].map(([a,b,c]) => [x0 + a, y0 + b, z0 + c]);
+  const f = [0,2,1, 0,3,2, 4,5,6, 4,6,7, 0,1,5, 0,5,4, 1,2,6, 1,6,5, 2,3,7, 2,7,6, 3,0,4, 3,4,7];
+  return { pos: Float32Array.from(v.flat()), idx: Uint32Array.from(f) };
+}
+// a peg (square, 4 x 4 x 6 mm) standing in a hole of a block; the hole is a box with an inner cavity: model the hole
+// walls as four boxes around the peg so the gap is exact
+function pegInHole(gap) {
+  const peg = box(0, 0, 0, 4, 6, 4); const g = gap, wall = 3;
+  const walls = [box(-g - wall, 0, -g - wall, wall, 6, 4 + 2 * g + 2 * wall), box(4 + g, 0, -g - wall, wall, 6, 4 + 2 * g + 2 * wall), box(-g, 0, -g - wall, 4 + 2 * g, 6, wall), box(-g, 0, 4 + g, 4 + 2 * g, 6, wall)];
+  const pos = [], idx = []; for (const w of walls) { const b = pos.length / 3; pos.push(...w.pos); idx.push(...w.idx.map(i => i + b)); }
+  return { peg, hole: { pos: Float32Array.from(pos), idx: Uint32Array.from(idx) } };
+}
+const pla = profileOf({ material: 'PLA' }), tpu = profileOf({ material: 'TPU' });
+t('point-triangle distance: centre above a triangle = height', Math.abs(pointTri(0.3, 0.3, 2, 0, 0, 0, 1, 0, 0, 0, 1, 0) - 2) < 1e-9);
+t('point-triangle distance: beyond a corner = distance to that corner', Math.abs(pointTri(2, 2, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0) - Math.hypot(1.5, 1.5)) < 1e-9 && Math.abs(pointTri(-1, -1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0) - Math.SQRT2) < 1e-9);
+for (const g of [0.1, 0.2, 0.35]) {
+  const { peg, hole } = pegInHole(g); const r = gapBetween(peg, hole);
+  t(`peg in a hole with a ${g} mm gap: measured ${r.minGap?.toFixed(3)} mm`, r.near && Math.abs(r.minGap - g) < 0.01);
+}
+{ const { peg, hole } = pegInHole(0.1); const r = assemblyQA([{ name: 'Peg', mesh: peg }, { name: 'Block', mesh: hole }], { profile: pla });
+  t('0.1 mm gap for PLA (needs about 0.2): FIX, too tight', r.status === 'FIX' && /tighter/.test(r.items[0].detail), r.items[0]?.detail); }
+{ const { peg, hole } = pegInHole(0.2); const r = assemblyQA([{ name: 'Peg', mesh: peg }, { name: 'Block', mesh: hole }], { profile: pla });
+  t('0.2 mm gap for PLA: HOLD, never PASS from numbers alone', r.status === 'HOLD' && /Only a real print proves/.test(r.items[0].detail));
+  const r2 = assemblyQA([{ name: 'Peg', mesh: peg }, { name: 'Block', mesh: hole }], { profile: pla, test: { result: 'fits', at: '2026-12-30T10:00:00Z', note: 'snug' } });
+  t('same with a recorded real fit test "fits": PASS', r2.status === 'PASS' && /it fits/.test(r2.detail));
+  const r3 = assemblyQA([{ name: 'Peg', mesh: peg }, { name: 'Block', mesh: hole }], { profile: pla, test: { result: 'tight', at: '2026-12-30T10:00:00Z' } });
+  t('recorded fit test "too tight": FIX', r3.status === 'FIX' && /too tight/.test(r3.detail));
+  const r4 = assemblyQA([{ name: 'Peg', mesh: peg }, { name: 'Block', mesh: hole }], { profile: tpu });
+  t('0.2 mm gap is too tight for TPU (needs 0.4): FIX', r4.status === 'FIX'); }
+{ const a = box(0, 0, 0, 10, 10, 10), b = box(5, 0, 0, 10, 10, 10);
+  const r = assemblyQA([{ name: 'A', mesh: a }, { name: 'B', mesh: b }], { profile: pla, overlaps: [{ a: 0, b: 1, volume: 500 }] });
+  t('overlapping pieces (500 mm³): FAIL, cannot go together', r.status === 'FAIL' && /overlap/.test(r.items[0].detail)); }
+{ const a = box(0, 0, 0, 10, 10, 10), b = box(10, 0, 0, 10, 10, 10); const r = assemblyQA([{ name: 'Left', mesh: a }, { name: 'Right', mesh: b }], { profile: pla });
+  t('two halves meeting flat (split cut): flat joint, HOLD', r.status === 'HOLD' && r.pairs[0].touching > 0 && /flat/.test(r.items[0].detail), r.items[0]?.detail); }
+{ const a = box(0, 0, 0, 10, 10, 10), b = box(30, 0, 0, 10, 10, 10); const r = assemblyQA([{ name: 'A', mesh: a }, { name: 'B', mesh: b }], { profile: pla });
+  t('pieces far apart: HOLD with "check they are placed as assembled"', r.status === 'HOLD' && /placed as assembled/.test(r.detail)); }
+{ const r = assemblyQA([{ name: 'Only', mesh: box(0, 0, 0, 5, 5, 5) }], { profile: pla }); t('one piece: nothing to assemble, PASS', r.status === 'PASS' && /One piece/.test(r.detail)); }
+{ const r = assemblyQA([{ name: 'Lid', mesh: box(0, 20, 0, 10, 2, 10) }, { name: 'Base', mesh: box(0, 0, 0, 10, 20, 10) }], { profile: pla });
+  const txt = assemblyText(r); t('assembly order starts at the bottom; text lists pieces with sizes', r.order[0] === 'Base' && /1\. Lid - 10\.0 x 2\.0 x 10\.0 mm/.test(txt) && /start with Base/.test(txt)); }
+{ // split halves whose cut faces sit 0.05 mm apart, with a peg: the seam must not be read as a 0.05 mm fit gap
+  const L = box(0, 0, 0, 10, 10, 10), R = box(10.05, 0, 0, 10, 10, 10);
+  const r0 = gapBetween(L, R), r1 = gapBetween(L, R, { planes: [{ axis: 0, at: 10 }] });
+  t('cut faces 0.05 mm apart: read as a 0.05 mm gap without the cut plane, as a touching seam with it', Math.abs(r0.minGap - 0.05) < 0.005 && r1.minGap === null && r1.touching > 0, `${r0.minGap} / ${r1.minGap}`); }
+console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

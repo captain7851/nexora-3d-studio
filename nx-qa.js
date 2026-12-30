@@ -31,19 +31,22 @@ export function productionQA(x) {
     d === 'ai' ? 'Add a side photo (Real size → Depth from side photo) or type the real width, height and depth.' : '');
   if (x.isAI) add('original', x.hasOriginal ? 'PASS' : 'HOLD', 'Original AI file kept', x.hasOriginal ? 'The untouched AI file is stored beside the printable copy.' : 'No original AI file is stored with this model.', '');
   add('export', x.exported ? 'PASS' : 'HOLD', 'Print file verified', x.exported ? 'The exported STL or 3MF was read back and matched.' : 'Not exported since the last change.', x.exported ? '' : 'Print tab: export STL or 3MF (NEXORA reads it back).');
+  if (x.assembly) add('assembly', x.assembly.status, 'Pieces fit together', x.assembly.detail + (x.assembly.items.length ? ' ' + x.assembly.items.map(i => `[${i.status}] ${i.title}: ${i.detail}`).join(' ') : ''),
+    x.assembly.status === 'PASS' ? '' : (x.assembly.items.find(i => i.status !== 'PASS')?.fix || 'Print the fit test and record the result.'));
   const sl = x.slicer;
   add('slicer', !sl ? 'HOLD' : sl.result === 'ok' ? 'PASS' : 'FIX', 'Slices in a real slicer',
-    !sl ? 'Not sliced yet for this version. NEXORA cannot run a slicer in the browser.' : sl.result === 'ok' ? (sl.evidence ? `Sliced by ${sl.slicer} on ${String(sl.at).slice(0, 10)} (slicer report for package v${sl.evidence.version}): ${sl.note}` : `You sliced it in ${sl.slicer || 'a slicer'} on ${String(sl.at).slice(0, 10)} and said the layer preview looked right.`) : `Slicing showed a problem on ${String(sl.at).slice(0, 10)}${sl.note ? ': ' + sl.note : ''}.`,
+    !sl ? 'Not sliced yet for this version. NEXORA cannot run a slicer in the browser.' : sl.result === 'ok' ? (sl.evidence ? `Sliced by ${sl.slicer} on ${String(sl.at).slice(0, 10)} (slicer report for package v${sl.evidence.version}): ${sl.note}${sl.supports ? ' Supports needed: ' + (sl.warnings || []).join('; ') : ''}` : `You sliced it in ${sl.slicer || 'a slicer'} on ${String(sl.at).slice(0, 10)} and said the layer preview looked right.`) : `Slicing showed a problem on ${String(sl.at).slice(0, 10)}${sl.note ? ': ' + sl.note : ''}.`,
     !sl ? 'Open the 3MF in a free slicer (PrusaSlicer, OrcaSlicer or Bambu Studio), slice, check the layer preview, then press "Sliced OK".' : sl.result === 'ok' ? '' : 'Fix what the slicer showed, export again and slice again.');
   const pk = x.pkg;
-  add('package', !pk ? 'HOLD' : pk.ok ? 'PASS' : 'FAIL', 'Buyer package (files, README, checksums)',
+  if (pk && pk.ok && pk.needsRebuild) add('package', 'FIX', 'Buyer package (files, README, checksums)', `Version ${pk.version} was built before the slicer found that supports are needed, so its README does not tell buyers.`, 'Build the Etsy package again (the README will say supports are needed).');
+  else add('package', !pk ? 'HOLD' : pk.ok ? 'PASS' : 'FAIL', 'Buyer package (files, README, checksums)',
     !pk ? 'No Etsy package built for this version.' : pk.ok ? `Version ${pk.version} built and every file read back from the ZIP (${pk.mb} MB).` : 'The package check failed: ' + (pk.why || ''),
     !pk ? 'Press "Build Etsy package".' : pk.ok ? '' : 'Build the package again; do not upload this one.');
   const digital = worst(items.map(i => i.status));
   const p = x.printed;
   const print = !p ? { status: 'HOLD', detail: 'Not print-tested. Only a real print proves it prints.' } : p.result === 'worked' ? { status: 'PASS', detail: `You recorded a good print on ${String(p.at).slice(0, 10)}${p.note ? ' (' + p.note + ')' : ''}.` } : { status: 'FAIL', detail: `You recorded a failed print on ${String(p.at).slice(0, 10)}${p.note ? ' (' + p.note + ')' : ''}.` };
   const listing = worst([digital, print.status]);
-  const TECH = ['solid', 'bed', 'walls', 'method', 'slicer'], BUY = ['size', 'export', 'package', 'original'];
+  const TECH = ['solid', 'bed', 'walls', 'method', 'slicer', 'assembly'], BUY = ['size', 'export', 'package', 'original'];
   const risk = { technical: riskOf([...items.filter(i => TECH.includes(i.id)).map(i => i.status), print.status]), buyer: riskOf(items.filter(i => BUY.includes(i.id)).map(i => i.status)) };
   return { name: x.name || 'model', items, digital, print, listing, risk, summary: summaryText(digital, print.status) };
 }

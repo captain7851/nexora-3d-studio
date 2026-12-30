@@ -1,0 +1,96 @@
+{
+ "pass": 18,
+ "fail": 0,
+ "rows": [
+  {
+   "name": "AI model built and sized 360 x 40 x 120 mm",
+   "ok": true,
+   "detail": "Fitted \u201cWall plaque\u201d: width 360.0 mm, height 40.0 mm, depth 120.0 mm. Undo puts "
+  },
+  {
+   "name": "split into pieces for the bed",
+   "ok": true,
+   "detail": "2"
+  },
+  {
+   "name": "assembly check runs on the pieces in the assembled position",
+   "ok": true,
+   "detail": "2 pieces, 1 joint measured at sample points. Pegs were made with a 0.2 mm gap."
+  },
+  {
+   "name": "measured peg gap is about the 0.2 mm the pegs were made with",
+   "ok": true,
+   "detail": "[0.16197188722435385]"
+  },
+  {
+   "name": "no overlap between pieces",
+   "ok": true,
+   "detail": "[0]"
+  },
+  {
+   "name": "0.2 mm in PLA: HOLD (needs a real fit test), never PASS from numbers",
+   "ok": true,
+   "detail": "HOLD"
+  },
+  {
+   "name": "production check has the assembly item, and the printer check is per piece",
+   "ok": true,
+   "detail": "{'assembly': 'HOLD', 'bed': 'PASS'}"
+  },
+  {
+   "name": "recorded real fit test \"It fits\": assembly PASS",
+   "ok": true,
+   "detail": " points. Pegs were made with a 0.2 mm gap. Real fit test on 2026-12-30: it fits."
+  },
+  {
+   "name": "Etsy package builds and passes its own checks",
+   "ok": true,
+   "detail": "Wall_plaque_in_2_pieces_v1.zip (1.52 MB): 17 checks passed, every file read back. Upload this one ZIP to the Etsy listing. The QA passport s"
+  },
+  {
+   "name": "one STL and one 3MF per piece, plus the fit-test print",
+   "ok": true,
+   "detail": "['STL/wall-plaque-in-2-pieces-01-piece-1-of-2.stl', '3MF/wall-plaque-in-2-pieces-01-piece-1-of-2.3mf', 'STL/wall-plaque-in-2-pieces-02-piece-2-of-2.stl', '3MF/wall-plaque-in-2-pieces-02-piece-2-of-2.3mf', 'FIT-TEST/fit-test-peg-and-hole.stl', 'README.txt', 'SHA256SUMS.txt']"
+  },
+  {
+   "name": "README has the assembly section: pieces with sizes, order, fit-test advice",
+   "ok": true,
+   "detail": "ASSEMBLY\nPieces (2):\n  1. Piece 1 of 2 - 186.0 x 40.0 x 120.0 mm\n  2. Piece 2 of 2 - 180.0 x 40.0 x 120.0 mm\nOrder: start with Piece 2 of 2, then Piece 1 of 2.\nPush pegs straight into their holes. If "
+  },
+  {
+   "name": "PrusaSlicer slices every piece and the fit test",
+   "ok": true,
+   "detail": "nt, 7h 0m 0s WARNING print stability: wall-plaque-in-2-pieces-02-piece-2-of-2, Collapsing overhang. Supports needed.\nOK   FIT-TEST/fit-test-peg-and-hole.stl: 45 layers, 691.4 mm filament, 14m 19s\nALL SLICED OK -> /home/claude/nexora-3d-studio/tests/evidence/assembly-package-sample-SLICER-REPORT.json"
+  },
+  {
+   "name": "slicer warning (overhang needs supports) is recorded as a warning, not hidden",
+   "ok": true,
+   "detail": "[['print stability: Collapsing overhang. Supports needed.'], ['print stability: wall-plaque-in-2-pieces-01-piece-1-of-2, Collapsing overhang. Supports needed.']]"
+  },
+  {
+   "name": "package built before that warning: FIX, rebuild so the README tells buyers",
+   "ok": true,
+   "detail": "Version 1 was built before the slicer found that supports are needed, so its README does not tell buyers."
+  },
+  {
+   "name": "rebuilt v2: README says supports are needed and why; package PASS",
+   "ok": true,
+   "detail": "Supports: needed. PrusaSlicer-2.7.2+UNKNOWN warned: print stability: Collapsing overhang. Supports needed.; print stability: wall-plaque-in-"
+  },
+  {
+   "name": "re-split with a 0.1 mm peg gap: FIX, too tight for PLA",
+   "ok": true,
+   "detail": "FIX [0.0995157630460824]"
+  },
+  {
+   "name": "the fit test recorded for the 0.2 mm version does not count for this one",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}

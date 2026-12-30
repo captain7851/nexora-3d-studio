@@ -47,10 +47,13 @@ export function readmeText(m) {
   for (const f of m.files) L.push(`- ${f.name} (${(f.bytes / 1024).toFixed(0)} KB)${/\.stl$/i.test(f.name) ? ': opens in every slicer' : /\.3mf$/i.test(f.name) ? ': same model, for PrusaSlicer, Bambu Studio, OrcaSlicer, Cura' : ''}`);
   L.push('If the download is a ZIP, unzip it first (right-click > Extract All on Windows, double-click on Mac). Download from a web browser, not the Etsy app.', '');
   if (m.size) L.push('SIZE', `${mm(m.size[0])} x ${mm(m.size[1])} x ${mm(m.size[2])} mm (width x height x depth), units: millimetres.`, `Depth: ${m.depthLabel}.`, ...(m.cut > 0 ? [`Measured from the print file itself. The bottom ${m.cut} mm was cut flat so it sits on the bed without supports.`] : ['Measured from the print file itself.']), 'If it looks tiny in your slicer, the slicer is set to inches: set units to mm or scale by 2540 %.', '');
+  if (m.assembly) L.push(m.assembly, '');
   L.push('HOW TO PRINT');
   L.push(`Checked for: ${m.profile.label}. Suggested layer height ${m.profile.layer} mm, walls ${m.profile.minWall} mm or more.`);
   const p = m.printed && m.printed.result === 'worked' ? m.printed : null;
   L.push(p ? `Test print: printed successfully on ${String(p.at).slice(0, 10)}${p.printer ? ' on ' + p.printer : ''}${p.material ? ' in ' + p.material : ''}${p.measured ? ', measured ' + p.measured : ''}.` : 'Test print: these settings are recommendations; this version has not been test-printed by the seller.');
+  if (m.supports) L.push(m.supports.needed ? `Supports: needed. ${m.supports.slicer || 'The slicer'} warned: ${(m.supports.warnings || []).join('; ') || 'overhangs'}. Turn on supports (tree supports leave fewer marks).` : `Supports: not needed in ${m.supports.slicer || 'the slicer'} test.`);
+  else L.push('Supports: not checked yet; the slicer preview shows whether your printer needs them.');
   L.push('Check the slicer preview before printing. Results depend on your printer, filament and calibration.', '');
   const lim = (m.qa?.items || []).filter(i => i.status !== 'PASS').map(i => `- ${i.title}: ${i.detail}`);
   if (lim.length) L.push('KNOWN LIMITS', ...lim, '');
