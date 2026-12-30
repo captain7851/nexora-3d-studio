@@ -1,0 +1,54 @@
+{
+ "tool": "NEXORA slice-check 1",
+ "slicer": "PrusaSlicer-2.7.2+UNKNOWN based on Slic3r (with GUI support)",
+ "zip": "etsy-package-sample.zip",
+ "zip_sha256": "c177e2b2492b768154c6c79193c13f1d0ad8c66e4eff1f966554db5e48b0f4b2",
+ "at": "2026-12-30T12:23:19+00:00",
+ "profile": {
+  "nozzle": 0.4,
+  "layer": 0.2,
+  "material": "PLA",
+  "bed": "256,256,256"
+ },
+ "files": [
+  {
+   "file": "STL/Heart_tag.stl",
+   "ok": true,
+   "problems": [],
+   "size_mm": [
+    60.0,
+    40.0,
+    10.5
+   ],
+   "facets": 10796.0,
+   "manifold": true,
+   "parts": null,
+   "fits_bed": true,
+   "layers": 52,
+   "filament_mm": 2208.82,
+   "time": "29m 40s",
+   "gcode_bytes": 1292637,
+   "layers_expected": 52
+  },
+  {
+   "file": "3MF/Heart_tag.3mf",
+   "ok": true,
+   "problems": [],
+   "size_mm": [
+    60.0,
+    40.0,
+    10.5
+   ],
+   "facets": 10796.0,
+   "manifold": true,
+   "parts": null,
+   "fits_bed": true,
+   "layers": 52,
+   "filament_mm": 2208.66,
+   "time": "29m 40s",
+   "gcode_bytes": 1292646,
+   "layers_expected": 52
+  }
+ ],
+ "ok": true
+}

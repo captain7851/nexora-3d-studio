@@ -5,12 +5,12 @@
   {
    "name": "textured AI file built a printable version",
    "ok": true,
-   "detail": "{'ok': True, 'groupId': 'gmy9yk1sn288vm', 'parts': 6, 'source': {'assetId': 'src-6daf0641c392598cbe141ac3', 'sha256': '6daf0641c392598cbe141ac38602d7e6bdd03954452e7c254694b7540e96b5b6', 'derived': 'printable copy (welded, cleaned, resized, rebuilt as solids)'}}"
+   "detail": "{'ok': True, 'groupId': 'gmya41iso2yh4b', 'parts': 6, 'source': {'assetId': 'src-6daf0641c392598cbe141ac3', 'sha256': '6daf0641c392598cbe141ac38602d7e6bdd03954452e7c254694b7540e96b5b6', 'derived': 'printable copy (welded, cleaned, resized, rebuilt as solids)'}}"
   },
   {
    "name": "original AI model on show with its texture, printable version hidden",
    "ok": true,
-   "detail": "{'groupId': 'gmy9yk1sn288vm', 'view': True, 'printableVisible': False, 'meshes': {'n': 2, 'maps': 2}}"
+   "detail": "{'groupId': 'gmya41iso2yh4b', 'view': True, 'printableVisible': False, 'meshes': {'n': 2, 'maps': 2}}"
   },
   {
    "name": "real size still measures the printable version while the original is shown",
@@ -25,7 +25,7 @@
   {
    "name": "Stand upright works and the textured original stays on show, turned with the model",
    "ok": true,
-   "detail": "{'groupId': 'gmy9yk1sn288vm', 'view': True, 'printableVisible': False, 'meshes': {'n': 2, 'maps': 2}}"
+   "detail": "{'groupId': 'gmya41iso2yh4b', 'view': True, 'printableVisible': False, 'meshes': {'n': 2, 'maps': 2}}"
   },
   {
    "name": "the original view has the same turn as the printable version",
@@ -65,7 +65,7 @@
   {
    "name": "corner shading (ambient occlusion) is baked for the original view",
    "ok": true,
-   "detail": "{'n': 1128, 'mean': 0.972, 'min': 0.427, 'mats': 2, 'ms': 88, 'strength': 0.9}"
+   "detail": "{'n': 1128, 'mean': 0.972, 'min': 0.427, 'mats': 2, 'ms': 112, 'strength': 0.9}"
   },
   {
    "name": "the corner shading can be switched off",

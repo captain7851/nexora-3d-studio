@@ -503,6 +503,9 @@ kbd{background:#1f2440;border:1px solid #3a4170;border-bottom-width:3px;border-r
             <option value="220,220,250">Creality Ender 3 (220 mm)</option>
             <option value="350,350,350">Large format (350 mm)</option>
           </select></div>
+        <div class="row" style="gap:6px"><div class="field" style="flex:1"><div class="lab"><span>Nozzle</span></div><select id="nozzle"><option value="0.2">0.2 mm</option><option value="0.4" selected>0.4 mm</option><option value="0.6">0.6 mm</option><option value="0.8">0.8 mm</option></select></div>
+          <div class="field" style="flex:1"><div class="lab"><span>Material</span></div><select id="material"><option>PLA</option><option>PETG</option><option>ABS</option><option>TPU</option></select></div></div>
+        <p class="note" id="profNote" style="margin:0 0 6px"></p>
         <div class="field"><div class="lab"><span>Print height (0 keeps the modelled size)</span><output id="phOut">as modelled</output></div><input type="range" id="printHeight" min="0" max="250" step="1" value="0"></div>
         <div class="field"><div class="lab"><span>Flat base cut</span><output id="fcOut">1.5 mm</output></div><input type="range" id="flatCut" min="0" max="8" step="0.1" value="1.5"></div>
         <button class="btn" id="checkBtn" title="Join all parts into one solid and check that it can be printed" style="width:100%">Run print check</button>

@@ -5,7 +5,7 @@
   {
    "name": "AI file built a printable copy",
    "ok": true,
-   "detail": "{'ok': True, 'groupId': 'gmy9yjfyn27tv7', 'parts': 1, 'source': {'assetId': 'src-7d42d837c648692dfc26e4b8', 'sha256': '7d42d837c648692dfc26e4b8bccd022f4e67c6ac4eda907493aef55d0abb77cc', 'derived': 'printable copy (welded, cleaned, resized, rebuilt as solids)'}}"
+   "detail": "{'ok': True, 'groupId': 'gmya42a1o2yza8', 'parts': 1, 'source': {'assetId': 'src-7d42d837c648692dfc26e4b8', 'sha256': '7d42d837c648692dfc26e4b8bccd022f4e67c6ac4eda907493aef55d0abb77cc', 'derived': 'printable copy (welded, cleaned, resized, rebuilt as solids)'}}"
   },
   {
    "name": "new AI model: depth labelled as the AI guess",
@@ -60,12 +60,12 @@
   {
    "name": "after the checks ran, solid / printer / walls are measured (not HOLD)",
    "ok": true,
-   "detail": "{'solid': 'PASS', 'bed': 'FIX', 'walls': 'PASS', 'size': 'PASS', 'original': 'PASS', 'export': 'HOLD'}"
+   "detail": "{'solid': 'PASS', 'bed': 'FIX', 'walls': 'PASS', 'size': 'PASS', 'original': 'PASS', 'export': 'HOLD', 'slicer': 'HOLD', 'package': 'HOLD'}"
   },
   {
    "name": "depth from side photo counts as PASS for size",
    "ok": true,
-   "detail": "{'solid': 'PASS', 'bed': 'FIX', 'walls': 'PASS', 'size': 'PASS', 'original': 'PASS', 'export': 'HOLD'}"
+   "detail": "{'solid': 'PASS', 'bed': 'FIX', 'walls': 'PASS', 'size': 'PASS', 'original': 'PASS', 'export': 'HOLD', 'slicer': 'HOLD', 'package': 'HOLD'}"
   },
   {
    "name": "not print-tested: print HOLD, never \"ready\" without a real print",

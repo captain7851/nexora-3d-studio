@@ -1,0 +1,151 @@
+{
+ "pass": 29,
+ "fail": 0,
+ "rows": [
+  {
+   "name": "AI model built and fitted to 60 x 12 x 40 mm (depth typed)",
+   "ok": true,
+   "detail": "Fitted \u201cHeart tag\u201d: width 60.0 mm, height 12.0 mm, depth 40.0 mm. Undo puts it b"
+  },
+  {
+   "name": "default profile 0.4 mm PLA",
+   "ok": true,
+   "detail": "0.4 mm nozzle, PLA"
+  },
+  {
+   "name": "checks ran: solid, printer, walls measured; slicer and package HOLD",
+   "ok": true,
+   "detail": "{'solid': 'PASS', 'bed': 'PASS', 'walls': 'PASS', 'size': 'PASS', 'original': 'PASS', 'export': 'HOLD', 'slicer': 'HOLD', 'package': 'HOLD'}"
+  },
+  {
+   "name": "walls detail names the profile it was checked for",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "0.8 mm nozzle: wall check goes back to HOLD until re-run, rule text updated",
+   "ok": true,
+   "detail": "HOLD / 0.8 mm nozzle, PLA: walls under 1.6 mm fail (2 nozzle lines), 2.4 mm or more rec"
+  },
+  {
+   "name": "re-run for 0.8 mm: measured with the new profile",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "\"Sliced OK\" recorded for this version: slicer PASS",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Build Etsy package: all its own checks pass",
+   "ok": true,
+   "detail": "Heart_tag_v1.zip (1.16 MB): 12 checks passed, every file read back. Upload this one ZIP to the Etsy listing. Earlier ver"
+  },
+  {
+   "name": "real PrusaSlicer slices the STL and the 3MF of the package",
+   "ok": true,
+   "detail": "ayers, 2208.82 mm filament, 29m 40s\nOK   3MF/Heart_tag.3mf: 52 layers, 2208.66 mm filament, 29m 40s\nALL SLICED OK -> /home/claude/nexora-3d-studio/tests/evidence/etsy-package-sample-SLICER-REPORT.json"
+  },
+  {
+   "name": "slicer layers match the height (10.5 mm / 0.2 mm)",
+   "ok": true,
+   "detail": "[52, 52]"
+  },
+  {
+   "name": "slicer report loaded into NEXORA: slicer PASS with the real evidence",
+   "ok": true,
+   "detail": "Sliced by PrusaSlicer-2.7.2+UNKNOWN on 2026-12-30 (slicer report for package v1): STL/Heart_tag.stl: 52 layers, 2209 mm filament, 29m 40s \u00b7 3MF/Heart_"
+  },
+  {
+   "name": "a report for a ZIP this project did not build is refused",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Python opens the ZIP; test() finds no bad file",
+   "ok": true,
+   "detail": "['STL/Heart_tag.stl', '3MF/Heart_tag.3mf', 'README.txt', 'QA-PASSPORT.txt', 'SHA256SUMS.txt']"
+  },
+  {
+   "name": "ZIP holds STL, 3MF, README, QA passport, checksums",
+   "ok": true,
+   "detail": "['STL/Heart_tag.stl', '3MF/Heart_tag.3mf', 'README.txt', 'QA-PASSPORT.txt', 'SHA256SUMS.txt']"
+  },
+  {
+   "name": "every SHA-256 in SHA256SUMS.txt matches the file",
+   "ok": true,
+   "detail": "4"
+  },
+  {
+   "name": "STL is a valid binary STL (size matches triangle count)",
+   "ok": true,
+   "detail": "10796"
+  },
+  {
+   "name": "STL is in millimetres at the fitted size less the 1.5 mm flat base cut (10.5 / 40 / 60 mm)",
+   "ok": true,
+   "detail": "[10.5, 40.0, 60.0]"
+  },
+  {
+   "name": "3MF inside opens and is in millimetres",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "README size is the size of the STL in the ZIP (what the buyer really gets) and mentions the base cut",
+   "ok": true,
+   "detail": "[10.5, 40.0, 60.0] vs [10.5, 40.0, 60.0]"
+  },
+  {
+   "name": "README: digital only, size in mm, depth source, profile, not test-printed, licence",
+   "ok": true,
+   "detail": "Heart tag\nProduct NX-18CVX8C, version 1, 2026-12-30\n\nWHAT YOU BOUGHT\nThis is a digital file to 3D print yourself. No physical item is shipped.\n\nFILES "
+  },
+  {
+   "name": "package is under Etsy's 20 MB per file",
+   "ok": true,
+   "detail": "1.16 MB"
+  },
+  {
+   "name": "file name is versioned v1 and Etsy-safe",
+   "ok": true,
+   "detail": "Heart_tag_v1.zip"
+  },
+  {
+   "name": "after the package: package PASS, print still HOLD, not ready to list",
+   "ok": true,
+   "detail": "Digital checks PASS. Print test HOLD: not print-tested yet, so do not call it print-tested."
+  },
+  {
+   "name": "second build is v2; v1 record kept",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "recorded good print counts for this exact version",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "after resizing: print, slicer, package and walls go back to HOLD (old evidence is for another version)",
+   "ok": true,
+   "detail": "{'solid': 'HOLD', 'bed': 'HOLD', 'walls': 'HOLD', 'size': 'PASS', 'original': 'PASS', 'export': 'HOLD', 'slicer': 'HOLD', 'package': 'HOLD'}"
+  },
+  {
+   "name": "old slicer report after the change is refused (made before the model changed)",
+   "ok": true,
+   "detail": "This report is for package v1, made before the model changed. Build the package again and slice the "
+  },
+  {
+   "name": "print record stores printer, profile, material and package version",
+   "ok": true,
+   "detail": "{'at': '2026-12-30T12:23:19.960Z', 'result': 'worked', 'note': '', 'measured': '', 'printer': 'Bambu Lab A1 / P1S / X1C (256 mm)', 'profile': '0.4 mm nozzle, PLA', 'material': 'PLA', 'sig': '1ttkr71-64du', 'pkgVersion': 2}"
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}

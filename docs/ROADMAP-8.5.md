@@ -67,3 +67,20 @@ Done in this commit:
 - Tests: `tests/depth-qa.mjs` 19/19, `tests/depth-qa-e2e.py` 18/18. Regression: size-fit 7/7, original-view 16/16, upright 9/9, quality-browser 12/12, a11y 0 issues, all node suites green.
 
 Scores are NOT raised by this commit. The side-photo fix has been measured only on drawn test pictures. AI geometry stays 6.0 until it is measured on real side photos of the 12 benchmark objects. Production readiness stays 4.0 until there is hosted, real-user and physical-print evidence.
+
+## 30 Dec (evening): ChatGPT P0-P5, buyer protection
+
+ChatGPT's answer to "can we use NEXORA for Etsy product development now?": yes, as controlled development; not yet as an automatic product factory. Its plan: P0 real-photo depth validation, P1 real slicer validation, P2 printer profiles, P3 print evidence per version, P4 versioning and integrity, P5 Etsy package, plus Product Risk Score and a Buyer Protection system (Shahid: buyers of a $1,000/month shop must not have problems).
+
+| Requirement | Status | Evidence |
+|---|---|---|
+| P0 real-photo depth | **Blocked on photos** | Harness `tests/depth-real-photos.py` and `docs/REAL-PHOTO-DEPTH-GUIDE.md` ready; it refuses to report anything without real photos. Needs Shahid's ruler-measured photos. |
+| P1 real slicer | **Done** (for package files) | `tools/slice-check.py` runs free PrusaSlicer 2.7.2 on every STL/3MF in a package, checks manifold, bed fit, layer count against height, filament and time. On the sample package: STL and 3MF 52 layers for 10.5 mm at 0.2 mm, 29 min. `tests/slice-check-test.py` 3/3: catches an open surface and a 400 mm part on a 256 mm bed. "Load slicer report" in NEXORA links the report to the exact package by SHA-256; a report for another ZIP or an older design is refused. |
+| P2 printer profiles | **Done** | Nozzle 0.2/0.4/0.6/0.8 and PLA/PETG/ABS/TPU. Wall limits 2 and 3 nozzle lines (rule of thumb, labelled so). The wall check goes back to HOLD when the profile changes. |
+| P3 print evidence | **Done** (needs real prints) | Each print record stores printer, profile, material, measured size, design fingerprint and package version; it counts only for that exact version. |
+| P4 versions and integrity | **Done** | Product ID, package version v1, v2…, SHA-256 of every file and of the ZIP, all records kept in the project; a change to the design makes old package, slicer and print evidence HOLD. |
+| P5 Etsy package | **Done** (no mockups or listing text yet) | One ZIP: STL/, 3MF/ (3MF is not an Etsy file type), README.txt for the buyer, QA-PASSPORT.txt, SHA256SUMS.txt. Checked against Etsy's limits (5 files, 20 MB each). README sizes come from the exported file itself (the e2e test found the 1.5 mm flat base cut made the file 10.5 mm while the view said 12 mm; fixed). |
+| Risk scores | **Done** | Technical and buyer risk from status counts only; one FAIL is High, missing evidence is "Unknown", never Low. |
+| Mockups, listing text (EN/DE), assembly checks, support log, analytics | Not done yet | Next. |
+
+Tests: `tests/etsy-package.mjs` 22/22, `tests/etsy-package-e2e.py` 29/29, `tests/slice-check-test.py` 3/3; regression suites green. Scores unchanged: no real photos, real users or real prints yet.
