@@ -1,0 +1,96 @@
+{
+ "pass": 18,
+ "fail": 0,
+ "rows": [
+  {
+   "name": "AI file built a printable copy",
+   "ok": true,
+   "detail": "{'ok': True, 'groupId': 'gmy9yjfyn27tv7', 'parts': 1, 'source': {'assetId': 'src-7d42d837c648692dfc26e4b8', 'sha256': '7d42d837c648692dfc26e4b8bccd022f4e67c6ac4eda907493aef55d0abb77cc', 'derived': 'printable copy (welded, cleaned, resized, rebuilt as solids)'}}"
+  },
+  {
+   "name": "new AI model: depth labelled as the AI guess",
+   "ok": true,
+   "detail": "Depth: AI guess (not measured)"
+  },
+  {
+   "name": "side-photo button is in the Real size panel",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "production check before any check: HOLD, nothing PASSed by default",
+   "ok": true,
+   "detail": "HOLD: some checks are missing; run them before listing."
+  },
+  {
+   "name": "side photo sets the depth of the printable copy (3 x height)",
+   "ok": true,
+   "detail": "[499.6, 99.8, 499.6] -> [499.6, 99.8, 299.5], want depth 299.40; Depth set from your side photo: 499.6 mm \u2192 299.5 mm (-40 %), width and height kept. This assumes the"
+  },
+  {
+   "name": "width and height unchanged",
+   "ok": true,
+   "detail": "[499.6, 99.8, 299.5]"
+  },
+  {
+   "name": "depth now labelled \"measured from your side photo\"",
+   "ok": true,
+   "detail": "Depth: measured from your side photo \u00b7 side photo depth : height = 3.000"
+  },
+  {
+   "name": "message says the original AI file is not changed and states its assumption",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "original AI file still stored",
+   "ok": true,
+   "detail": "1"
+  },
+  {
+   "name": "Undo restores the old depth and the \"AI guess\" label",
+   "ok": true,
+   "detail": "[499.6, 99.8, 499.6] Depth: AI guess (not measured)"
+  },
+  {
+   "name": "side photo that fills the whole frame: refused, size unchanged",
+   "ok": true,
+   "detail": "The object touches the edge of the side photo, so part of it may be cut off. Step back so "
+  },
+  {
+   "name": "after the checks ran, solid / printer / walls are measured (not HOLD)",
+   "ok": true,
+   "detail": "{'solid': 'PASS', 'bed': 'FIX', 'walls': 'PASS', 'size': 'PASS', 'original': 'PASS', 'export': 'HOLD'}"
+  },
+  {
+   "name": "depth from side photo counts as PASS for size",
+   "ok": true,
+   "detail": "{'solid': 'PASS', 'bed': 'FIX', 'walls': 'PASS', 'size': 'PASS', 'original': 'PASS', 'export': 'HOLD'}"
+  },
+  {
+   "name": "not print-tested: print HOLD, never \"ready\" without a real print",
+   "ok": true,
+   "detail": "FIX: fix the items marked FIX, then check again."
+  },
+  {
+   "name": "recorded good print: print test PASS",
+   "ok": true,
+   "detail": "{'status': 'PASS', 'detail': 'You recorded a good print on 2026-12-30.'}"
+  },
+  {
+   "name": "Print tab shows the production card with statuses and the report button",
+   "ok": true,
+   "detail": "Production check \u00b7 AI tag\nFIX digital checks \u00b7 PASS print test \u00b7 ready to list: FIX\nFIX: fix the items marked FIX, then "
+  },
+  {
+   "name": "QA report text has every check and the limits",
+   "ok": true,
+   "detail": "NEXORA production check: AI tag\nDate: 2026-12-30\n\nResult: FIX: fix the items marked FIX, then check again.\nDigital checks: FIX\nPrint test: PASS - You recorded a"
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}

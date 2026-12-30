@@ -55,3 +55,15 @@ This is the agreed plan: ChatGPT's roadmap with Claude's checks of the facts. Bu
 6. **Production:** limited beta, real prints, monitoring and recovery. Each step needs Shahid's approval.
 
 Already scheduled: the live run on 27 Dec, 20:41 Pakistan time (cut-out A/B, Stand upright on real models, desk lamp and toy car).
+
+## 30 Dec: ChatGPT audit, Phase 1 and Phase 2 started
+
+ChatGPT audited the source ZIP (commit 7662ddb) and asked, in this order: AI geometry quality (side photo, real sizes, no guessed depth shown as measured), then a Production Mode with PASS / FIX / FAIL / HOLD per product.
+
+Done in this commit:
+- **Depth from a side photo** (`nx-depth.js`, Real size panel → "Depth from side photo"). NEXORA measures depth : height in a photo taken from the side and changes only the depth of the printable copy. The original AI file is not changed; Undo works. It refuses busy backgrounds, objects cut off at the edge, tiny objects and changes over 20 times. It always states its assumption (level camera, straight to the side) and warns when the thin side is only a few pixels.
+- **Depth label**: every AI model now says where its depth comes from: "AI guess (not measured)", "measured from your side photo" or "typed by you".
+- **Production check** (`nx-qa.js`, Print tab): one card per product with PASS / FIX / FAIL / HOLD for closed solid, fits printer, walls and thin parts, right method (flat AI → Precision Maker), real size and depth, original AI file kept, print file verified, and the real print. A check that did not run is HOLD, never PASS. "Ready to list" needs a recorded good print. "Download QA report" saves a text report to keep with the product files.
+- Tests: `tests/depth-qa.mjs` 19/19, `tests/depth-qa-e2e.py` 18/18. Regression: size-fit 7/7, original-view 16/16, upright 9/9, quality-browser 12/12, a11y 0 issues, all node suites green.
+
+Scores are NOT raised by this commit. The side-photo fix has been measured only on drawn test pictures. AI geometry stays 6.0 until it is measured on real side photos of the 12 benchmark objects. Production readiness stays 4.0 until there is hosted, real-user and physical-print evidence.

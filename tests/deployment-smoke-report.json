@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-29T11:55:45.781Z",
+  "when": "2026-12-30T10:00:51.720Z",
   "sub": "/nexora-3d-studio/",
   "pass": true,
   "rows": [
@@ -8,7 +8,7 @@
       "name": "no root-absolute paths",
       "ok": true,
       "warn": false,
-      "detail": "69 local references, all relative"
+      "detail": "72 local references, all relative"
     },
     {
       "group": "paths",
@@ -43,14 +43,14 @@
       "name": "site under 1 GB (GitHub Pages limit)",
       "ok": true,
       "warn": false,
-      "detail": "82 MB in 166 files"
+      "detail": "82 MB in 169 files"
     },
     {
       "group": "size",
       "name": "first-load download",
       "ok": true,
       "warn": false,
-      "detail": "about 2.3 MB before the app can start (AI models load only when used)"
+      "detail": "about 2.4 MB before the app can start (AI models load only when used)"
     },
     {
       "group": "security",
@@ -78,7 +78,7 @@
       "name": "app served from a sub-folder",
       "ok": true,
       "warn": false,
-      "detail": "index plus 69 referenced files load from /nexora-3d-studio/ with the right types"
+      "detail": "index plus 72 referenced files load from /nexora-3d-studio/ with the right types"
     }
   ]
 }
