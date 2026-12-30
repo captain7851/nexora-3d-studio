@@ -84,3 +84,5 @@ ChatGPT's answer to "can we use NEXORA for Etsy product development now?": yes, 
 | Mockups, listing text (EN/DE), assembly checks, support log, analytics | Not done yet | Next. |
 
 Tests: `tests/etsy-package.mjs` 22/22, `tests/etsy-package-e2e.py` 29/29, `tests/slice-check-test.py` 3/3; regression suites green. Scores unchanged: no real photos, real users or real prints yet.
+
+ChatGPT's review of 0d0a661 (same evening): P1-P5 complete; next priority Assembly and clearance QA, then real photos, mockups, EN/DE listing text, support log. Changes it asked for and that are now done: the risk is called "risk status" (counts of real checks, not a probability); the QA passport stays with the seller and is no longer in the buyer ZIP; the slicer check also fails on empty layers and on G-code without perimeters, checks bed fit turned 90 degrees, and labels filament and time as estimates.

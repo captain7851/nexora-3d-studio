@@ -36,7 +36,7 @@ def main():
             if None in r['size_mm']: r['problems'].append('the slicer could not read the model')
             else:
                 fits = all(x <= y + 1e-6 for x, y in zip(sorted(r['size_mm'][:2]), sorted([bw, bd]))) and r['size_mm'][2] <= bh + 1e-6
-                r['fits_bed'] = bool(fits)
+                r['fits_bed'] = bool(fits); r['fit_note'] = 'checked as placed and turned 90 degrees on the bed'
                 if not fits: r['problems'].append(f'does not fit a {o.bed} mm printer')
             g = os.path.join(tmp, re.sub(r'\W+', '_', n) + '.gcode')
             c, log = run([slicer, '--export-gcode', '--nozzle-diameter', str(o.nozzle), '--layer-height', str(layer), '--first-layer-height', str(layer),
@@ -47,7 +47,11 @@ def main():
             else:
                 gc = open(g, errors='replace').read(); layers = gc.count(';LAYER_CHANGE')
                 fil = re.search(r'^; filament used \[mm\] = ([\d.]+)', gc, re.M); tm = re.search(r'^; estimated printing time \(normal mode\) = (.+)$', gc, re.M)
-                r.update({'layers': layers, 'filament_mm': float(fil.group(1)) if fil else None, 'time': tm.group(1).strip() if tm else None, 'gcode_bytes': len(gc)})
+                r.update({'layers': layers, 'filament_mm': float(fil.group(1)) if fil else None, 'time': tm.group(1).strip() if tm else None, 'gcode_bytes': len(gc), 'estimates': 'filament and time are slicer estimates, not measured'})
+                moves = [ln for ln in gc.split(';LAYER_CHANGE')[1:]]; empty = sum(1 for ln in moves if not re.search(r'^G1 [^\n]*E[\d.]', ln, re.M))
+                r['empty_layers'] = empty
+                if empty: r['problems'].append(f'{empty} layer(s) print nothing (floating or missing parts)')
+                if not re.search(r';TYPE:(Perimeter|External perimeter)', gc): r['problems'].append('no perimeters (walls) in the G-code')
                 if r['size_mm'][2]:
                     want = r['size_mm'][2] / layer; r['layers_expected'] = round(want)
                     if abs(layers - want) > max(2, 0.05 * want): r['problems'].append(f'{layers} layers but about {round(want)} expected: parts may be missing')

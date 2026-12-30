@@ -40,7 +40,7 @@
   {
    "name": "Build Etsy package: all its own checks pass",
    "ok": true,
-   "detail": "Heart_tag_v1.zip (1.16 MB): 12 checks passed, every file read back. Upload this one ZIP to the Etsy listing. Earlier ver"
+   "detail": "Heart_tag_v1.zip (1.16 MB): 11 checks passed, every file read back. Upload this one ZIP to the Etsy listing. The QA pass"
   },
   {
    "name": "real PrusaSlicer slices the STL and the 3MF of the package",
@@ -65,17 +65,17 @@
   {
    "name": "Python opens the ZIP; test() finds no bad file",
    "ok": true,
-   "detail": "['STL/Heart_tag.stl', '3MF/Heart_tag.3mf', 'README.txt', 'QA-PASSPORT.txt', 'SHA256SUMS.txt']"
+   "detail": "['STL/Heart_tag.stl', '3MF/Heart_tag.3mf', 'README.txt', 'SHA256SUMS.txt']"
   },
   {
-   "name": "ZIP holds STL, 3MF, README, QA passport, checksums",
+   "name": "buyer ZIP holds STL, 3MF, README, checksums; the seller QA passport is kept out of it",
    "ok": true,
-   "detail": "['STL/Heart_tag.stl', '3MF/Heart_tag.3mf', 'README.txt', 'QA-PASSPORT.txt', 'SHA256SUMS.txt']"
+   "detail": "['STL/Heart_tag.stl', '3MF/Heart_tag.3mf', 'README.txt', 'SHA256SUMS.txt']"
   },
   {
    "name": "every SHA-256 in SHA256SUMS.txt matches the file",
    "ok": true,
-   "detail": "4"
+   "detail": "3"
   },
   {
    "name": "STL is a valid binary STL (size matches triangle count)",
@@ -100,7 +100,7 @@
   {
    "name": "README: digital only, size in mm, depth source, profile, not test-printed, licence",
    "ok": true,
-   "detail": "Heart tag\nProduct NX-18CVX8C, version 1, 2026-12-30\n\nWHAT YOU BOUGHT\nThis is a digital file to 3D print yourself. No physical item is shipped.\n\nFILES "
+   "detail": "Heart tag\nProduct NX-0IVGX3Z, version 1, 2026-12-30\n\nWHAT YOU BOUGHT\nThis is a digital file to 3D print yourself. No physical item is shipped.\n\nFILES "
   },
   {
    "name": "package is under Etsy's 20 MB per file",
@@ -140,7 +140,7 @@
   {
    "name": "print record stores printer, profile, material and package version",
    "ok": true,
-   "detail": "{'at': '2026-12-30T12:23:19.960Z', 'result': 'worked', 'note': '', 'measured': '', 'printer': 'Bambu Lab A1 / P1S / X1C (256 mm)', 'profile': '0.4 mm nozzle, PLA', 'material': 'PLA', 'sig': '1ttkr71-64du', 'pkgVersion': 2}"
+   "detail": "{'at': '2026-12-30T12:33:24.494Z', 'result': 'worked', 'note': '', 'measured': '', 'printer': 'Bambu Lab A1 / P1S / X1C (256 mm)', 'profile': '0.4 mm nozzle, PLA', 'material': 'PLA', 'sig': 'odwhp3-64du', 'pkgVersion': 2}"
   },
   {
    "name": "no page errors",

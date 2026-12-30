@@ -47,7 +47,7 @@ async def main():
         fake = json.dumps({**rj, 'zip_sha256': '0' * 64})
         fr = await pg.evaluate('t => NEXORA.qa.slicerReport(t)', fake); test('a report for a ZIP this project did not build is refused', not fr['ok'] and 'did not build' in fr['msg'])
         test('Python opens the ZIP; test() finds no bad file', zf.testzip() is None, names)
-        test('ZIP holds STL, 3MF, README, QA passport, checksums', any(n.startswith('STL/') and n.endswith('.stl') for n in names) and any(n.endswith('.3mf') for n in names) and {'README.txt', 'QA-PASSPORT.txt', 'SHA256SUMS.txt'} <= set(names), names)
+        test('buyer ZIP holds STL, 3MF, README, checksums; the seller QA passport is kept out of it', any(n.startswith('STL/') and n.endswith('.stl') for n in names) and any(n.endswith('.3mf') for n in names) and {'README.txt', 'SHA256SUMS.txt'} <= set(names) and 'QA-PASSPORT.txt' not in names and 'NEXORA production check' in p['rec']['passport'], names)
         sums = dict((l.split('  ')[1], l.split('  ')[0]) for l in zf.read('SHA256SUMS.txt').decode().strip().splitlines())
         test('every SHA-256 in SHA256SUMS.txt matches the file', all(hashlib.sha256(zf.read(n)).hexdigest() == h for n, h in sums.items()) and len(sums) == len(names) - 1, len(sums))
         stl = zf.read(next(n for n in names if n.endswith('.stl'))); ntri = struct.unpack('<I', stl[80:84])[0]

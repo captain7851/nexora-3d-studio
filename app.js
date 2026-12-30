@@ -1920,7 +1920,7 @@ function renderProdQA() {
   const b = st => `<b style="color:${col[st]};white-space:nowrap">${st}</b>`;
   el.innerHTML = `<b>Production check · ${esc(R.name)}</b><div style="margin:4px 0">${b(R.digital)} digital checks · ${b(R.print.status)} print test · ready to list: ${b(R.listing)}</div><div class="note" style="margin:0 0 4px">${esc(R.summary)}</div>
     <ul style="margin:0 0 0 18px;padding:0">${R.items.map(i => `<li style="margin:3px 0">${b(i.status)} <b>${esc(i.title)}</b><br><small class="note">${esc(i.detail)}${i.fix ? ' → ' + esc(i.fix) : ''}</small></li>`).join('')}<li style="margin:3px 0">${b(R.print.status)} <b>Real print</b><br><small class="note">${esc(R.print.detail)}</small></li></ul>
-    <div class="note" style="margin:4px 0">Technical risk: ${esc(R.risk.technical.text)}<br>Buyer experience risk: ${esc(R.risk.buyer.text)}</div>
+    <div class="note" style="margin:4px 0" title="Counts of what was really checked, not a probability. A number score needs real print and buyer data first.">Technical risk status: ${esc(R.risk.technical.text)}<br>Buyer experience risk status: ${esc(R.risk.buyer.text)}</div>
     <div class="row" style="margin-top:6px;flex-wrap:wrap"><span class="note" style="margin:0">After slicing:</span><select id="slicerName" aria-label="Slicer you used"><option>PrusaSlicer</option><option>OrcaSlicer</option><option>Bambu Studio</option><option>Cura</option></select><button class="btn ghost sm" id="slOk" title="You opened the file in the slicer, sliced it and the layer preview looked right">Sliced OK</button><button class="btn ghost sm" id="slBad">Slicer showed a problem</button><label class="btn ghost sm" title="Run tools/slice-check.py on the package ZIP (free PrusaSlicer on your PC), then load its SLICER-REPORT.json here: the slicer check then carries real evidence.">Load slicer report<input type="file" id="slRep" accept=".json,application/json" hidden></label></div>
     <div class="row" style="margin-top:6px;flex-wrap:wrap"><button class="btn sm" id="pkgBtn" title="One ZIP for the Etsy listing: STL, 3MF, README for the buyer, QA passport and checksums. Every file is read back before it is saved.">Build Etsy package</button><button class="btn ghost sm" id="qaDl" title="A text report to keep with the product files: every check, its status and what was measured.">Download QA report</button></div><div class="msg" id="pkgMsg"></div>`;
   $('qaDl').onclick = () => { const bx = m9Box(x.root); const size = bx.isEmpty() ? null : [bx.max.x - bx.min.x, bx.max.y - bx.min.y, bx.max.z - bx.min.z]; save(pname() + '-qa-report.txt', QA.qaReportText(R, { size, profile: PRF.profileOf(project.settings).label, id: PKG.productId(x.root.id) }), 'expMsg'); };
@@ -1963,17 +1963,16 @@ async function buildPackage({ download = true } = {}) {
   const readme = PKG.readmeText({ name: x.root.name, id, version, date: new Date().toISOString().slice(0, 10), size, depthLabel: DEP.DEPTH_SOURCES[x.depth] || x.depth, profile: pf, qa: qaIfOk, files: files.map(f => ({ name: f.name, bytes: f.data.length })), printed: x.printed, cut });
   files.push({ name: 'README.txt', data: asU8(readme) });
   const passport = QA.qaReportText(qaIfOk, { size, profile: pf.label, id, version });
-  files.push({ name: 'QA-PASSPORT.txt', data: asU8(passport) });
   const sums = []; for (const f of files) sums.push({ name: f.name, sha256: await sha256hex(f.data) });
   files.push({ name: 'SHA256SUMS.txt', data: asU8(PKG.sumsText(sums)) });
   const zipBytes = asU8(core.zip(files)); const back = core.readZip(zipBytes); const reread = Object.fromEntries(Object.entries(back).map(([k, v]) => [k, v.data]));
   const chk = PKG.checkPackage(files, reread, zipBytes);
   const zsha = await sha256hex(zipBytes); const name = PKG.packageName(x.root.name || project.name, version);
-  const rec = { id, version, at: new Date().toISOString(), sig, ok: chk.ok, bytes: zipBytes.length, sha256: zsha, name, files: sums, listing: qaIfOk.listing, why: chk.checks.filter(c => !c.ok).map(c => c.what).join('; ') };
+  const rec = { id, version, at: new Date().toISOString(), sig, ok: chk.ok, passport, bytes: zipBytes.length, sha256: zsha, name, files: sums, listing: qaIfOk.listing, passportSha: await sha256hex(asU8(passport)), why: chk.checks.filter(c => !c.ok).map(c => c.what).join('; ') };
   project.packages = [...(project.packages || []), rec].slice(-50); dirty = true; scheduleAutosave();
   if (!chk.ok) return { ok: false, msg: 'The package did not pass its own check, so it was not saved: ' + rec.why, rec, checks: chk.checks };
   if (download) await save(name, zipBytes, 'pkgMsg');
-  return { ok: true, rec, checks: chk.checks, readme, passport, ...(download ? {} : { b64: b64FromArray(zipBytes) }), msg: `${name} (${(zipBytes.length / 1048576).toFixed(2)} MB): ${chk.checks.length} checks passed, every file read back. Upload this one ZIP to the Etsy listing. Earlier versions stay listed in the project.` };
+  return { ok: true, rec, checks: chk.checks, readme, passport, ...(download ? {} : { b64: b64FromArray(zipBytes) }), msg: `${name} (${(zipBytes.length / 1048576).toFixed(2)} MB): ${chk.checks.length} checks passed, every file read back. Upload this one ZIP to the Etsy listing. The QA passport stays with you (Download QA report); it is not in the buyer ZIP. Earlier versions stay listed in the project.` };
 }
 function recordPrint(result) {
   const note = String($('logNote')?.value || '').trim().slice(0, 200);

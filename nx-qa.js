@@ -63,7 +63,7 @@ export function qaReportText(r, meta = {}) {
   if (meta.profile) L.push(`Print profile: ${meta.profile}`);
   if (meta.id) L.push(`Product: ${meta.id} version ${meta.version || '-'}`);
   L.push('', `Result: ${r.summary}`, `Digital checks: ${r.digital}`, `Print test: ${r.print.status} - ${r.print.detail}`);
-  if (r.risk) L.push(`Technical risk: ${r.risk.technical.text}`, `Buyer experience risk: ${r.risk.buyer.text}`);
+  if (r.risk) L.push(`Technical risk status: ${r.risk.technical.text}`, `Buyer experience risk status: ${r.risk.buyer.text}`, '(Counts of real checks, not a probability.)');
   L.push('');
   for (const i of r.items) L.push(`[${i.status}] ${i.title}: ${i.detail}${i.fix ? ' -> ' + i.fix : ''}`);
   L.push('', 'Statuses: PASS done and passed; FIX fixable problem; FAIL basic fault, do not sell as it is; HOLD not proven yet.', 'Limits: wall thickness is measured at sample points; slicing is not done in the browser; printing is proven only by a recorded real print.');
