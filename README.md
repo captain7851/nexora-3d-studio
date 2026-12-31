@@ -1,5 +1,9 @@
 NEXORA 3D STUDIO v17k.5 - complete source (all 88 files of the live artifact)
 
+Latest (31 Dec 2026): production checks for Etsy files (PASS / FIX / FAIL / HOLD), real PrusaSlicer check, Etsy package,
+assembly, moving parts, mockups, and a permanent quality system: see docs/ROADMAP-8.5.md and quality/. The version line
+above names the last numbered release; the newest code is the latest commit on main.
+
 Everything the live app uses is in this ZIP: NEXORA's own code, the vendor libraries (three.js, Manifold WASM,
 cannon-es, OCCT CAD reader, ONNX Runtime, TensorFlow.js) with their licences, the in-browser AI model weights
 (models/), and the gallery pictures. Each file matches the live artifact byte for byte (SHA-256 checked).

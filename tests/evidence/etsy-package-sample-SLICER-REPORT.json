@@ -2,8 +2,8 @@
  "tool": "NEXORA slice-check 1",
  "slicer": "PrusaSlicer-2.7.2+UNKNOWN based on Slic3r (with GUI support)",
  "zip": "etsy-package-sample.zip",
- "zip_sha256": "7ba41d032c336d9451340ee90c3245bbf4a7bf0687b66aab6f3dde333d994952",
- "at": "2026-12-31T04:42:42+00:00",
+ "zip_sha256": "53dfbd9c078654a1a36207a7d60b2b824a2178e402fdebba679e15a9f4f0154e",
+ "at": "2026-12-31T05:09:03+00:00",
  "profile": {
   "nozzle": 0.4,
   "layer": 0.2,
