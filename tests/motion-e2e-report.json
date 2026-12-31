@@ -1,5 +1,5 @@
 {
- "pass": 13,
+ "pass": 14,
  "fail": 0,
  "rows": [
   {
@@ -35,7 +35,7 @@
   {
    "name": "production check has the moving-parts item",
    "ok": true,
-   "detail": "['solid', 'bed', 'walls', 'size', 'export', 'assembly', 'motion', 'slicer', 'package', 'mockups']"
+   "detail": "['solid', 'bed', 'walls', 'size', 'export', 'motion', 'slicer', 'package', 'mockups']"
   },
   {
    "name": "hardware without a size: FIX",
@@ -55,12 +55,17 @@
   {
    "name": "package builds",
    "ok": true,
-   "detail": "Slider_toy_v1.zip (0.01 MB): 15 checks passed, every file read back. Upload this one ZIP to the Etsy listing. The QA pas"
+   "detail": "Slider_toy_v1.zip (0.01 MB): 11 checks passed, every file read back. Upload this one ZIP to the Etsy listing. The QA pas"
   },
   {
    "name": "README lists the hardware (not included, sizes, quantities) and the moving parts",
    "ok": true,
    "detail": "HARDWARE YOU NEED (not included)\n- 4 \u00d7 Magnet, 6 x 3 mm\n\nMOVING PARTS\nSlider moves. After printing, move it gently a few times to free it; if it sticks, check t"
+  },
+  {
+   "name": "opening the Print tab shows the production card by itself (no test hook)",
+   "ok": true,
+   "detail": "Production check \u00b7 Slider toy\nFIX digital checks \u00b7 HOLD print test \u00b7 ready to li"
   },
   {
    "name": "no page errors",

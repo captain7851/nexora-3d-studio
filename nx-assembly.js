@@ -56,13 +56,30 @@ function nearest(g, x, y, z, reach) {
 // sample points of a mesh near the other piece: vertices, and a grid on every nearby triangle with points no more than
 // `spacing` mm apart (a gap can sit in the middle of a big triangle, or where two edges cross). The result is a sampled
 // minimum: the true minimum can be smaller by at most about half the spacing for flat faces, so it is labelled as sampled.
-function samples(m, box, reach, spacing = 0.6) {
+export const MAX_SAMPLES = 60000; // per side of a pair; spacing grows if a big contact area would need more (NX-BUG-015)
+function samples(m, box, reach, spacing = 0.6, cap = MAX_SAMPLES) {
   const { pos, idx } = m; const out = []; const inBox = (x, y, z) => x >= box.lo[0] - reach && x <= box.hi[0] + reach && y >= box.lo[1] - reach && y <= box.hi[1] + reach && z >= box.lo[2] - reach && z <= box.hi[2] + reach;
   for (let i = 0; i < pos.length; i += 3) if (inBox(pos[i], pos[i + 1], pos[i + 2])) out.push(pos[i], pos[i + 1], pos[i + 2]);
+  if (out.length / 3 > cap / 2) { const k = Math.ceil(out.length / 3 / (cap / 2)); const kept = []; for (let i = 0; i < out.length; i += 3 * k) kept.push(out[i], out[i + 1], out[i + 2]); out.length = 0; out.push(...kept); }
+  const near = [], edge = [];
   for (let t = 0; t < idx.length; t += 3) {
     const a = idx[t] * 3, b = idx[t + 1] * 3, c = idx[t + 2] * 3;
     const lo = [0, 1, 2].map(k => Math.min(pos[a + k], pos[b + k], pos[c + k])), hi = [0, 1, 2].map(k => Math.max(pos[a + k], pos[b + k], pos[c + k]));
     if (![0, 1, 2].every(k => hi[k] >= box.lo[k] - reach && lo[k] <= box.hi[k] + reach)) continue;
+    near.push(t); edge.push(Math.max(Math.hypot(pos[a] - pos[b], pos[a + 1] - pos[b + 1], pos[a + 2] - pos[b + 2]), Math.hypot(pos[b] - pos[c], pos[b + 1] - pos[c + 1], pos[b + 2] - pos[c + 2]), Math.hypot(pos[c] - pos[a], pos[c + 1] - pos[a + 1], pos[c + 2] - pos[a + 2])));
+  }
+  const count = sp => near.reduce((s2, _, i) => { const n = Math.max(2, Math.min(40, Math.ceil(edge[i] / sp))); return s2 + (n + 1) * (n + 2) / 2 - 3; }, 0);
+  const room = Math.max(0, cap - out.length / 3); const maxEdge = near.length ? Math.max(...edge) : 0;
+  if (near.length * 3 > room) { // too many triangles even at the coarsest grid: centres of every k-th triangle
+    const k = Math.max(1, Math.ceil(near.length / Math.max(1, room)));
+    const med = near.length ? edge.slice().sort((u, v) => u - v)[edge.length >> 1] : 0; out.spacing = Math.max(spacing, med * Math.sqrt(k));
+    for (let i = 0; i < near.length; i += k) { const t = near[i], a = idx[t] * 3, b = idx[t + 1] * 3, c = idx[t + 2] * 3; out.push((pos[a] + pos[b] + pos[c]) / 3, (pos[a + 1] + pos[b + 1] + pos[c + 1]) / 3, (pos[a + 2] + pos[b + 2] + pos[c + 2]) / 3); }
+    return out;
+  }
+  while (count(spacing) > room && spacing < maxEdge) spacing *= 1.5;
+  out.spacing = spacing;
+  for (const t of near) {
+    const a = idx[t] * 3, b = idx[t + 1] * 3, c = idx[t + 2] * 3;
     const e = Math.max(Math.hypot(pos[a] - pos[b], pos[a + 1] - pos[b + 1], pos[a + 2] - pos[b + 2]), Math.hypot(pos[b] - pos[c], pos[b + 1] - pos[c + 1], pos[b + 2] - pos[c + 2]), Math.hypot(pos[c] - pos[a], pos[c + 1] - pos[a + 1], pos[c + 2] - pos[a + 2]));
     const n = Math.max(2, Math.min(40, Math.ceil(e / spacing)));
     for (let i = 0; i <= n; i++) for (let j = 0; j <= n - i; j++) {
@@ -81,7 +98,7 @@ function samples(m, box, reach, spacing = 0.6) {
 export function gapBetween(A, B, { reach = 2, cell = 1.5, planes = [], seamTol = 0.15, spacing = 0.6 } = {}) {
   const ba = bbox(A.pos), bb = bbox(B.pos);
   if (!boxesNear(ba, bb, reach)) return { near: false };
-  const gB = grid(B, cell), gA = grid(A, cell); let touch = 0, minGap = Infinity, n = 0;
+  const gB = grid(B, cell), gA = grid(A, cell); let touch = 0, minGap = Infinity, n = 0; let used = spacing;
   const planeDist = (x, y, z) => planes.reduce((m, p) => Math.min(m, Math.abs([x, y, z][p.axis] - p.at)), Infinity);
   const run = (pts, g) => { for (let i = 0; i < pts.length; i += 3) {
     const d = nearest(g, pts[i], pts[i + 1], pts[i + 2], reach); if (d > reach) continue; n++;
@@ -90,8 +107,8 @@ export function gapBetween(A, B, { reach = 2, cell = 1.5, planes = [], seamTol =
     // an outer wall next to a cut: the nearest thing is the other piece just across the cut, not a fit
     if (dp <= reach && d >= dp - 0.02) continue;
     if (d < minGap) minGap = d; } };
-  run(samples(A, bb, reach, spacing), gB); run(samples(B, ba, reach, spacing), gA);
-  return { near: n > 0, touching: touch, minGap: isFinite(minGap) ? minGap : null, samples: n };
+  const sA = samples(A, bb, reach, spacing), sB = samples(B, ba, reach, spacing); used = Math.max(sA.spacing, sB.spacing); run(sA, gB); run(sB, gA);
+  return { near: n > 0, touching: touch, minGap: isFinite(minGap) ? minGap : null, samples: n, spacing: used };
 }
 
 // parts: [{ name, mesh, overlap?: {with: index, volume} }]; profile: profileOf(); test: recorded fit test or null.
@@ -113,7 +130,7 @@ export function assemblyQA(parts, { profile, overlaps = [], test = null, pegGap 
   }
   const worst = ['PASS', 'HOLD', 'FIX', 'FAIL'][items.reduce((m, i) => Math.max(m, ['PASS', 'HOLD', 'FIX', 'FAIL'].indexOf(i.status)), 0)];
   let status = items.length ? worst : (parts.length > 1 ? 'HOLD' : 'PASS');
-  let detail = parts.length < 2 ? 'One piece: nothing to assemble.' : !pairs.length ? `${parts.length} pieces, but none come within ${reach} mm of each other in the assembled position: check they are placed as assembled.` : `${parts.length} pieces, ${pairs.length} joint${pairs.length > 1 ? 's' : ''} measured. Gaps are sampled minimums (points at most 0.6 mm apart), not a guaranteed exact minimum.`;
+  let detail = parts.length < 2 ? 'One piece: nothing to assemble.' : !pairs.length ? `${parts.length} pieces, but none come within ${reach} mm of each other in the assembled position: check they are placed as assembled.` : `${parts.length} pieces, ${pairs.length} joint${pairs.length > 1 ? 's' : ''} measured. Gaps are sampled minimums (points at most ${Math.max(0.6, ...pairs.map(p => p.spacing || 0.6)).toFixed(1)} mm apart), not a guaranteed exact minimum.`;
   if (pegGap !== null) detail += ` Pegs were made with a ${pegGap} mm gap.`;
   if (test && (status === 'HOLD') && items.every(i => i.status !== 'FIX' && i.status !== 'FAIL')) {
     if (test.result === 'fits') { status = 'PASS'; detail += ` Real fit test on ${String(test.at).slice(0, 10)}: it fits${test.note ? ' (' + test.note + ')' : ''}.`; }
@@ -190,3 +207,7 @@ export function unkeyedMotionQA(words, hasKeys) {
   if (hasKeys) return null; const m = String(words || '').match(MOVE_WORDS); if (!m) return null;
   return { status: 'HOLD', detail: `This sounds like it has moving parts ("${m[0]}"), but it has no motion keys, so movement was not checked.`, fix: 'Add animation keys for the moving part (Animate tab) so NEXORA can sweep its path, or test the real print by hand and record it.', hits: [], tight: null, steps: 0, moving: [] };
 }
+
+// which products are printed as separate pieces that must go together (NX-BUG-015): pieces made by "Split to fit the bed",
+// or a product marked as several pieces. A model made of several meshes that is printed as one solid is NOT an assembly.
+export function printsAsPieces(gen) { return !!gen && (/Split to fit the bed/.test(gen.method || '') || gen.pieces === true); }

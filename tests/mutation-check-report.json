@@ -1,5 +1,5 @@
 {
- "pass": 12,
+ "pass": 14,
  "fail": 0,
  "rows": [
   {
@@ -33,6 +33,22 @@
    "caughtBy": [
     "flat keychain 20 mm thick by AI: side photo gives the real 4 mm: The object is too small in the side photo to measure. Move closer or crop the picture.",
     "result states its assumption (level camera, straight side)"
+   ]
+  },
+  {
+   "bug": "NX-BUG-015",
+   "what": "a two-mesh AI model treated as separate pieces (slow, false overlap FAIL)",
+   "ok": true,
+   "caughtBy": [
+    "NX-BUG-015: only split or marked products are assemblies; a two-mesh AI model is not"
+   ]
+  },
+  {
+   "bug": "NX-BUG-015b",
+   "what": "no cap on sample points for big contact areas",
+   "ok": true,
+   "caughtBy": [
+    "NX-BUG-015: a 200 x 200 mm contact stays within the sample cap and still measures the 0.3 mm gap: 720482 samples, spacing 0.60 mm, 13989 ms"
    ]
   },
   {

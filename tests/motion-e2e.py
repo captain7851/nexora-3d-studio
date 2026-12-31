@@ -42,6 +42,10 @@ async def main():
         if p['ok']:
             rd = zipfile.ZipFile(io.BytesIO(base64.b64decode(p['b64']))).read('README.txt').decode()
             test('README lists the hardware (not included, sizes, quantities) and the moving parts', 'HARDWARE YOU NEED (not included)' in rd and '4 × Magnet, 6 x 3 mm' in rd and 'MOVING PARTS' in rd and 'Slider' in rd, rd[rd.find('HARDWARE'):rd.find('HARDWARE') + 160])
+        await pg.evaluate('() => document.querySelector("[data-tab=model]")?.click()'); await pg.evaluate('id => NEXORA.select(id)', (await pg.evaluate('() => NEXORA.project.objects[1].id')))
+        await pg.evaluate('() => document.querySelector("[data-tab=print]").click()'); await pg.wait_for_timeout(1200)
+        vis = await pg.evaluate('() => document.getElementById("prodQA").innerText')
+        test('opening the Print tab shows the production card by itself (no test hook)', 'Production check' in vis, vis[:80])
         test('no page errors', not errs, errs[:3])
         await b.close()
     p = sum(x['ok'] for x in rows); json.dump({'pass': p, 'fail': len(rows) - p, 'rows': rows}, open(os.path.join(HERE, 'motion-e2e-report.json'), 'w'), indent=1)

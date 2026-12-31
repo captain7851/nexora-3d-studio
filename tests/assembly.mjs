@@ -1,5 +1,5 @@
 // NEXORA: assembly and clearance check (nx-assembly.js) on meshes with known gaps. node tests/assembly.mjs
-import { gapBetween, assemblyQA, pointTri, assemblyText, motionQA, hardwareQA, hardwareText, unkeyedMotionQA } from '../nx-assembly.js';
+import { gapBetween, assemblyQA, pointTri, assemblyText, motionQA, hardwareQA, hardwareText, unkeyedMotionQA, printsAsPieces, MAX_SAMPLES } from '../nx-assembly.js';
 import { profileOf } from '../nx-profile.js';
 let pass = 0, fail = 0; const t = (n, ok, d = '') => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + n + (d !== '' ? ': ' + d : '')); };
 function box(x0, y0, z0, w, h, d) {
@@ -81,4 +81,11 @@ t('hardware size without a unit ("6") is FIX', hardwareQA([{ name: 'Magnet', siz
 t('screw without length ("M3") is FIX; "M3 x 10 mm" is fine', hardwareQA([{ name: 'Screw', size: 'M3', qty: 2 }], '').status === 'FIX' && hardwareQA([{ name: 'Screw', size: 'M3 x 10 mm', qty: 2 }], '').status === 'HOLD');
 t('608 bearing is accepted as a standard', hardwareQA([{ name: 'Bearing', size: '608', qty: 1 }], '').status === 'HOLD');
 t('gear toy with no motion keys: HOLD "not checked", never PASS', unkeyedMotionQA('Fidget gear spinner', false)?.status === 'HOLD' && /not checked/.test(unkeyedMotionQA('gear', false).detail) && unkeyedMotionQA('Heart tag', false) === null);
+// NX-BUG-015: an AI model made of two meshes is printed as one solid, so it is not an assembly; and a big contact area
+// must not explode the number of sample points (CI timed out on the AI source test).
+t('NX-BUG-015: only split or marked products are assemblies; a two-mesh AI model is not', printsAsPieces({ method: 'Split to fit the bed' }) && printsAsPieces({ pieces: true }) && !printsAsPieces({ method: 'AI Studio' }) && !printsAsPieces(null));
+function sheet(y, size, n, up) { const pos = [], idx = []; for (let i = 0; i <= n; i++) for (let j = 0; j <= n; j++) pos.push(size * i / n, y, size * j / n);
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const a = i * (n + 1) + j, b = a + 1, c = a + n + 1, d = c + 1; up ? idx.push(a, b, c, b, d, c) : idx.push(a, c, b, b, c, d); } return { pos: Float32Array.from(pos), idx: Uint32Array.from(idx) }; }
+{ const A = sheet(10, 200, 120, true), B = sheet(10.3, 200, 120, false); const t0 = Date.now(); const r = gapBetween(A, B);
+  t('NX-BUG-015: a 200 x 200 mm contact stays within the sample cap and still measures the 0.3 mm gap', r.samples <= 120100 /* fixed here on purpose, not read from the code under test (rule 3) */ && Math.abs(r.minGap - 0.3) < 0.02, `${r.samples} samples, spacing ${r.spacing.toFixed(2)} mm, ${Date.now() - t0} ms`); }
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
