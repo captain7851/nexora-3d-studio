@@ -1,5 +1,5 @@
 // NEXORA: assembly and clearance check (nx-assembly.js) on meshes with known gaps. node tests/assembly.mjs
-import { gapBetween, assemblyQA, pointTri, assemblyText, motionQA, hardwareQA, hardwareText } from '../nx-assembly.js';
+import { gapBetween, assemblyQA, pointTri, assemblyText, motionQA, hardwareQA, hardwareText, unkeyedMotionQA } from '../nx-assembly.js';
 import { profileOf } from '../nx-profile.js';
 let pass = 0, fail = 0; const t = (n, ok, d = '') => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + n + (d !== '' ? ': ' + d : '')); };
 function box(x0, y0, z0, w, h, d) {
@@ -76,4 +76,9 @@ t('no hardware words and none listed: no item', hardwareQA([], 'Heart keychain t
 t('hardware without size: FIX', hardwareQA([{ name: 'Magnet', qty: 4 }], '')?.status === 'FIX');
 t('hardware with sizes: HOLD until fitted for real; fit recorded: PASS', hardwareQA([{ name: 'Magnet', size: '6 x 3 mm', qty: 4 }], '').status === 'HOLD' && hardwareQA([{ name: 'Magnet', size: '6 x 3 mm', qty: 4 }], '', { result: 'fits', at: '2026-12-31' }).status === 'PASS');
 t('README hardware list says "not included" with sizes and quantities', /not included/.test(hardwareText([{ name: 'Magnet', size: '6 x 3 mm', qty: 4 }])) && /4 × Magnet, 6 x 3 mm/.test(hardwareText([{ name: 'Magnet', size: '6 x 3 mm', qty: 4 }])));
+t('motion detail says it is a sampled check, not a guarantee', /sampled check/.test(motionQA(['A', 'B'], [{ t: 0, collisions: [], gaps: [] }], { profile: pla }).detail));
+t('hardware size without a unit ("6") is FIX', hardwareQA([{ name: 'Magnet', size: '6', qty: 2 }], '').status === 'FIX');
+t('screw without length ("M3") is FIX; "M3 x 10 mm" is fine', hardwareQA([{ name: 'Screw', size: 'M3', qty: 2 }], '').status === 'FIX' && hardwareQA([{ name: 'Screw', size: 'M3 x 10 mm', qty: 2 }], '').status === 'HOLD');
+t('608 bearing is accepted as a standard', hardwareQA([{ name: 'Bearing', size: '608', qty: 1 }], '').status === 'HOLD');
+t('gear toy with no motion keys: HOLD "not checked", never PASS', unkeyedMotionQA('Fidget gear spinner', false)?.status === 'HOLD' && /not checked/.test(unkeyedMotionQA('gear', false).detail) && unkeyedMotionQA('Heart tag', false) === null);
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

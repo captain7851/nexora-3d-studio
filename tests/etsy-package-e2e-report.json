@@ -100,7 +100,7 @@
   {
    "name": "README: digital only, size in mm, depth source, profile, not test-printed, licence",
    "ok": true,
-   "detail": "Heart tag\nProduct NX-1482U0Y, version 1, 2026-12-31\n\nWHAT YOU BOUGHT\nThis is a digital file to 3D print yourself. No physical item is shipped.\n\nFILES "
+   "detail": "Heart tag\nProduct NX-18YQ566, version 1, 2026-12-31\n\nWHAT YOU BOUGHT\nThis is a digital file to 3D print yourself. No physical item is shipped.\n\nFILES "
   },
   {
    "name": "package is under Etsy's 20 MB per file",
@@ -140,7 +140,7 @@
   {
    "name": "print record stores printer, profile, material and package version",
    "ok": true,
-   "detail": "{'at': '2026-12-31T04:42:42.781Z', 'result': 'worked', 'note': '', 'measured': '', 'printer': 'Bambu Lab A1 / P1S / X1C (256 mm)', 'profile': '0.4 mm nozzle, PLA', 'material': 'PLA', 'sig': '1hwk3dp-64du', 'pkgVersion': 2}"
+   "detail": "{'at': '2026-12-31T05:01:07.625Z', 'result': 'worked', 'note': '', 'measured': '', 'printer': 'Bambu Lab A1 / P1S / X1C (256 mm)', 'profile': '0.4 mm nozzle, PLA', 'material': 'PLA', 'sig': '16zt3is-64du', 'pkgVersion': 2}"
   },
   {
    "name": "no page errors",

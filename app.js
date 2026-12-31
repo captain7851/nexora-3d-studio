@@ -1911,7 +1911,7 @@ function prodInput() {
   const ai = isAIRoot(root); const words = String(root.gen?.prompt || '') + ' ' + root.name;
   const asm = assemblyState(root, pf, sig);
   return { name: root.name, isAI: ai, hasOriginal: !!root.gen?.source, depth: DEP.depthSource(root.gen, ai), depthNote: root.gen?.depth?.note || '',
-    motion: (() => { try { const m = motionState(root, pf, sig); return m ? m.qa : null; } catch (e) { console.warn('motion check', e); return null; } })(),
+    motion: (() => { try { const m = motionState(root, pf, sig); return m ? m.qa : ASM.unkeyedMotionQA(words + ' ' + m9Shapes(root).map(o => o.name).join(' '), false); } catch (e) { console.warn('motion check', e); return null; } })(),
     hardware: ASM.hardwareQA(project.hardware, words, (project.fitLog || []).filter(k => k.sig === sig).slice(-1)[0] || null),
     water: water ? { ok: !!water.ok, detail: water.detail || '' } : null, bed: asm && asm.pieceFit ? asm.pieceFit : bed ? { ok: !!bed.ok, detail: bed.detail || '' } : null, assembly: asm ? asm.qa : null,
     quality: q === 'NOT CHECKED' ? null : q, flat: FLAT_RE.test(words), exported: ladder.exportRev === projRev || !!pk, printed: pr, slicer: sl, pkg: pk ? { ok: pk.ok, version: pk.version, mb: (pk.bytes / 1048576).toFixed(2), needsRebuild: !!(sl && sl.supports && !pk.supportsNoted) } : null, profileLabel: pf.label, root, sig };

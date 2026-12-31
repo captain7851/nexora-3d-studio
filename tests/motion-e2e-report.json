@@ -5,7 +5,7 @@
   {
    "name": "slider passing through the post: FAIL with the time of the hit (start and end are clear)",
    "ok": true,
-   "detail": "Slider and Post hit each other at 1.50 s (worst 1000.0 mm\u00b3 at 1.92 s); checked 49 moments from 0.00 s to 4.00 s."
+   "detail": "Slider and Post hit each other at 1.50 s (worst 1000.0 mm\u00b3 at 1.92 s); checked 49 moments from 0.00 s to 4.00 s. This is a sampled check of those moments, not a guarantee against every possible collision (a very fast or very short contact can fall between them)."
   },
   {
    "name": "the whole path is sampled (at least 48 moments)",
@@ -15,17 +15,17 @@
   {
    "name": "slider 0.3 mm above the post: no collision, tightest about 0.30 mm, HOLD until moved for real",
    "ok": true,
-   "detail": "No collision over 49 moments from 0.00 s to 4.00 s; tightest 0.30 mm between Slider and Post at 1.67 s (sampled). Only moving the real print proves it moves freely."
+   "detail": "No collision over 49 moments from 0.00 s to 4.00 s; tightest 0.30 mm between Slider and Post at 1.67 s (sampled). Only moving the real print proves it moves freely. This is a sampled check of those moments, not a guarantee against every possible collision (a very fast or very short contact can fall "
   },
   {
    "name": "recorded \"Moves freely\" for this version: PASS",
    "ok": true,
-   "detail": "oves freely. Real movement test on 2026-12-31: moves freely."
+   "detail": "tween them). Real movement test on 2026-12-31: moves freely."
   },
   {
    "name": "slider 0.1 mm above the post: FIX (may rub or fuse in PLA)",
    "ok": true,
-   "detail": "No collision over 49 moments from 0.00 s to 4.00 s, but Slider and Post come within 0.10 mm at 1.67 s (about 0.2 mm needed for PLA): they may rub or fuse."
+   "detail": "No collision over 49 moments from 0.00 s to 4.00 s, but Slider and Post come within 0.10 mm at 1.67 s (about 0.2 mm needed for PLA): they may rub or fuse. This is a sampled check of those moments, not a guarantee against every possible collision (a very fast or very short contact can fall between th"
   },
   {
    "name": "the movement test of the other version does not count here",

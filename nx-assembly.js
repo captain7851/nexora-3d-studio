@@ -154,6 +154,7 @@ export function motionQA(names, steps, { profile, test = null, moving = [] } = {
     status = 'HOLD'; detail = `No collision over ${span}${tight ? `; tightest ${tight.minGap.toFixed(2)} mm between ${nm(tight.a, tight.b)} at ${T(tight.t)} (sampled)` : ''}. Only moving the real print proves it moves freely.`;
     fix = 'Print it, move it through its whole range, and record the result.';
   }
+  if (steps.length) detail += ' This is a sampled check of those moments, not a guarantee against every possible collision (a very fast or very short contact can fall between them).';
   if (test && status === 'HOLD') {
     if (test.result === 'free') { status = 'PASS'; detail += ` Real movement test on ${String(test.at).slice(0, 10)}: moves freely${test.note ? ' (' + test.note + ')' : ''}.`; fix = ''; }
     else { status = 'FIX'; detail += ` Real movement test on ${String(test.at).slice(0, 10)}: ${test.result === 'stuck' ? 'it sticks' : 'parts hit'}${test.note ? ' (' + test.note + ')' : ''}.`; fix = 'Add clearance where it sticks, then test again.'; }
@@ -170,10 +171,22 @@ export function hardwareQA(list, words, test = null) {
   const txt = L.map(h => `${h.qty || 1} × ${h.name}${h.size ? ' ' + h.size : ''}`).join(', ');
   const bad = L.filter(h => !h.size);
   if (bad.length) return { status: 'FIX', detail: `Hardware: ${txt}. No size given for ${bad.map(h => h.name).join(', ')}.`, fix: 'Give every item a size (for example M3 x 10 mm, or 6 x 3 mm magnet).' };
+  // a size needs a unit or a standard (M3 x 10, 6 x 3 mm, 1/4 in, 608 bearing); a bare number is not enough to buy the right part
+  const noUnit = L.filter(h => !/(mm|cm|in\b|inch|"|\bM\d|#\d|\b\d{3}(zz|rs|2rs)?\b|awg|gauge)/i.test(h.size));
+  if (noUnit.length) return { status: 'FIX', detail: `Hardware: ${txt}. The size of ${noUnit.map(h => h.name).join(', ')} has no unit or standard.`, fix: 'Write the unit or standard, for example "M3 x 10 mm", "6 x 3 mm", "608 bearing".' };
+  const screws = L.filter(h => /screw|bolt/i.test(h.name) && !/\bM\d+(\.\d+)?\s*[x×]\s*\d+/i.test(h.size) && !/\d+(\.\d+)?\s*mm\s*[x×]\s*\d+/i.test(h.size));
+  if (screws.length) return { status: 'FIX', detail: `Hardware: ${txt}. A screw needs diameter and length (for example M3 x 10 mm).`, fix: 'Give diameter and length for every screw or bolt.' };
   if (test && test.result === 'fits') return { status: 'PASS', detail: `Hardware: ${txt}. Real fit with the hardware recorded on ${String(test.at).slice(0, 10)}.`, fix: '' };
   return { status: 'HOLD', detail: `Hardware: ${txt}. Only a real print with the real hardware proves it fits.`, fix: 'Print the part, fit the hardware, and record it with "It fits".' };
 }
 export function hardwareText(list) {
   const L = (list || []).filter(h => h && h.name); if (!L.length) return '';
   return ['HARDWARE YOU NEED (not included)', ...L.map(h => `- ${h.qty || 1} × ${h.name}${h.size ? ', ' + h.size : ''}`)].join('\n');
+}
+
+// a product that sounds like it moves (gear, hinge, spinner…) but has no motion keys: say it was NOT checked, never PASS
+const MOVE_WORDS = /\b(gear|gears|hinge|hinged|spinner|fidget|rotat\w*|slid\w*|articulat\w*|flexi|joint(ed)?|crank|lever|wheel|box with lid)\b/i;
+export function unkeyedMotionQA(words, hasKeys) {
+  if (hasKeys) return null; const m = String(words || '').match(MOVE_WORDS); if (!m) return null;
+  return { status: 'HOLD', detail: `This sounds like it has moving parts ("${m[0]}"), but it has no motion keys, so movement was not checked.`, fix: 'Add animation keys for the moving part (Animate tab) so NEXORA can sweep its path, or test the real print by hand and record it.', hits: [], tight: null, steps: 0, moving: [] };
 }
