@@ -20,6 +20,8 @@ jobs:
       - run: npm ci || npm install
       - run: sudo apt-get update && sudo apt-get install -y prusa-slicer
       - run: node tests/run-all.mjs --quick
+      - name: mutation check (every registered mistake must still be caught)
+        run: node tests/mutation-check.mjs
   browsers:
     runs-on: ubuntu-24.04
     timeout-minutes: 120

@@ -1,0 +1,106 @@
+{
+ "pass": 12,
+ "fail": 0,
+ "rows": [
+  {
+   "bug": "NX-BUG-002",
+   "what": "print-file axes read as width, height, depth without the Z-up swap",
+   "ok": true,
+   "caughtBy": [
+    "NX-BUG-002: Z-up print file 60 wide, 40 deep, 10.5 high reads as width 60, height 10.5, depth 40 (each axis checked): 60 x 40 x 10.5"
+   ]
+  },
+  {
+   "bug": "NX-BUG-003",
+   "what": "cut faces of split pieces read as a fit gap (seam not recognised)",
+   "ok": true,
+   "caughtBy": [
+    "cut faces 0.05 mm apart: read as a 0.05 mm gap without the cut plane, as a touching seam with it: 0.050000190734861505 / null"
+   ]
+  },
+  {
+   "bug": "NX-BUG-005",
+   "what": "outer walls next to a cut read as a fit gap (the 0.16 mm sampling artefact)",
+   "ok": true,
+   "caughtBy": [
+    "cut faces 0.05 mm apart: read as a 0.05 mm gap without the cut plane, as a touching seam with it: 0.050000190734861505 / 0.4666668176651001"
+   ]
+  },
+  {
+   "bug": "NX-BUG-006",
+   "what": "a thin object seen from the side refused as \"too small\"",
+   "ok": true,
+   "caughtBy": [
+    "flat keychain 20 mm thick by AI: side photo gives the real 4 mm: The object is too small in the side photo to measure. Move closer or crop the picture.",
+    "result states its assumption (level camera, straight side)"
+   ]
+  },
+  {
+   "bug": "NX-BUG-004",
+   "what": "bed fit compared as lists, so a 400 mm part \"fits\" a 256 mm bed",
+   "ok": true,
+   "caughtBy": [
+    "a 400 mm part on a 256 mm printer is caught: []"
+   ]
+  },
+  {
+   "bug": "NX-RULE-001",
+   "what": "a check that did not run counted as PASS",
+   "ok": true,
+   "caughtBy": [
+    "nothing checked: HOLD, never PASS"
+   ]
+  },
+  {
+   "bug": "NX-RULE-002",
+   "what": "README claims a test print that was never recorded",
+   "ok": true,
+   "caughtBy": [
+    "README never claims a test print that was not recorded"
+   ]
+  },
+  {
+   "bug": "NX-RULE-003",
+   "what": "one FAIL averaged away by many PASS in the risk status",
+   "ok": true,
+   "caughtBy": [
+    "risk: one FAIL makes it High however many PASS (no averaging away)"
+   ]
+  },
+  {
+   "bug": "NX-RULE-004",
+   "what": "a fit called good from numbers alone (no real fit test)",
+   "ok": true,
+   "caughtBy": [
+    "0.2 mm gap for PLA: HOLD, never PASS from numbers alone",
+    "same with a recorded real fit test \"fits\": PASS",
+    "recorded fit test \"too tight\": FIX"
+   ]
+  },
+  {
+   "bug": "NX-RULE-005",
+   "what": "moving parts checked only at the start and end of the motion",
+   "ok": true,
+   "caughtBy": [
+    "a collision in the middle of the motion (not at start or end) is FAIL with its time: No collision over 30 moments from 0.00 s to 2.90 s; tightest 0.50 mm between Lid and Box at 0.00 s (sampled). ",
+    "rubbing: 0.08 mm at 2.00 s for PLA is FIX"
+   ]
+  },
+  {
+   "bug": "NX-RULE-006",
+   "what": "side photo allowed to change the depth more than 20 times",
+   "ok": true,
+   "caughtBy": [
+    "more than 20 times deeper: refused, not applied: accepted: target 700"
+   ]
+  },
+  {
+   "bug": "NX-RULE-007",
+   "what": "package files not compared byte for byte after zipping",
+   "ok": true,
+   "caughtBy": [
+    "a file that does not read back the same fails the package"
+   ]
+  }
+ ]
+}

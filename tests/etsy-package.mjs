@@ -1,6 +1,6 @@
 // NEXORA: print profiles (nx-profile.js), Etsy package checks, README and evidence-only risk (nx-package.js). node tests/etsy-package.mjs
 import { profileOf, profileText } from '../nx-profile.js';
-import { checkPackage, stlInfo, readmeText, riskOf, productId, packageName, safeName, ETSY } from '../nx-package.js';
+import { checkPackage, stlInfo, readmeText, riskOf, productId, packageName, safeName, ETSY, meshSize, zUpToWHD } from '../nx-package.js';
 import { productionQA } from '../nx-qa.js';
 import { zip, readZip, toSTL } from '../core.js';
 let pass = 0, fail = 0; const t = (n, ok, d = '') => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + n + (d !== '' ? ': ' + d : '')); };
@@ -45,4 +45,7 @@ t('production check: slicer and package are HOLD until recorded', ['slicer', 'pa
 t('production check has separate technical and buyer risk', !!qa.risk.technical && !!qa.risk.buyer && /HOLD/.test(qa.risk.buyer.text));
 t('product id is stable and package name is Etsy-safe and versioned', productId('abc') === productId('abc') && packageName('Heart key/chain "v"', 3) === 'Heart_keychain_v_v3.zip' && packageName('x'.repeat(200), 1).length <= ETSY.nameMax);
 t('safe names drop odd characters', safeName('Café & Co.!') === 'Cafe_Co');
+// NX-BUG-002: the print file is Z-up (x width, y depth, z height). Each axis checked on its own, never sorted.
+{ const zup = Float32Array.from([0, 0, 0, 60, 0, 0, 60, 40, 0, 0, 40, 10.5]); const whd = zUpToWHD(meshSize(zup));
+  t('NX-BUG-002: Z-up print file 60 wide, 40 deep, 10.5 high reads as width 60, height 10.5, depth 40 (each axis checked)', whd[0] === 60 && Math.abs(whd[1] - 10.5) < 1e-6 && whd[2] === 40, whd.join(' x ')); }
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

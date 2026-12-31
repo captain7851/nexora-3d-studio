@@ -114,3 +114,9 @@ ChatGPT's review of 0d0a661 (same evening): P1-P5 complete; next priority Assemb
 - Bug found by looking at the pictures: the print file is Z-up, and its axes were read as width, height, depth, so the dimensions picture said height 40 / depth 10.5 for a 10.5 mm high, 40 mm deep part. The README had the same mistake since 30 Dec (the earlier test compared sorted sizes, so it did not catch it). Fixed in both; the tests now check the order (60.0 x 10.5 x 40.0 mm, width x height x depth).
 - Tests: `tests/mockups-e2e.py` 16/16, `tests/etsy-package-e2e.py` 30/30; regression green. Samples: `tests/evidence/mockup-hero-sample.jpg`, `mockup-dimensions-sample.jpg`, `mockup-exploded-sample.jpg`.
 - Not done: real print photos (need prints), EN/DE listing text, support log.
+
+## 31 Dec: permanent quality system (ChatGPT guide, Shahid's decisions)
+- Shahid: English market only (no German listing text). Mistakes, once fixed, must never return.
+- `quality/` holds the permanent rules (ENGINEERING_RULES, BUG_REGISTRY, REGRESSION_INDEX, RELEASE_CHECKLIST, DATA_SAFETY_RULES, decisions/). `CLAUDE.md` makes every AI session read them first.
+- `tests/mutation-check.mjs` puts each registered mistake back into a throw-away copy of the code and requires the guarding test to report FAIL at the named assertion (a crash does not count): 12/12 caught (6 past bugs, 6 rule guards that had no incident). It runs in CI on every push. It already found one weak test (it crashed instead of failing, NX-BUG-014), now fixed.
+- Waiting on Shahid: branch protection on GitHub (require the CI checks before merging into main) is a repository setting he has to approve.

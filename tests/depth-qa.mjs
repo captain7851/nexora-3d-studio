@@ -36,7 +36,7 @@ const ell = (cx, cy, rx, ry) => (x, y) => ((x - cx) / rx) ** 2 + ((y - cy) / ry)
   t('object touching the photo edge: refused (part may be cut off)', !p.ok && /edge/.test(p.msg), p.msg.slice(0, 80)); }
 // 5. absurd change (a different object, or the wrong photo): refused
 { const p = depthPlan({ size: [50, 300, 1], side: analyseImage(photo(400, 300, rect(60, 60, 280, 120))) });
-  t('more than 20 times deeper: refused, not applied', !p.ok && /20 times/.test(p.msg), p.msg.slice(0, 80)); }
+  t('more than 20 times deeper: refused, not applied', !p.ok && /20 times/.test(p.msg || ''), String(p.msg || 'accepted: target ' + p.target).slice(0, 80)); }
 // 6. the front photo given again as the side photo: a warning note
 { const pic = photo(300, 300, rect(100, 60, 100, 160)); const an = analyseImage(pic);
   const p = depthPlan({ size: [62.5, 100, 40], side: an, front: an });
