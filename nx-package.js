@@ -48,6 +48,8 @@ export function readmeText(m) {
   L.push('If the download is a ZIP, unzip it first (right-click > Extract All on Windows, double-click on Mac). Download from a web browser, not the Etsy app.', '');
   if (m.size) L.push('SIZE', `${mm(m.size[0])} x ${mm(m.size[1])} x ${mm(m.size[2])} mm (width x height x depth), units: millimetres.`, `Depth: ${m.depthLabel}.`, ...(m.cut > 0 ? [`Measured from the print file itself. The bottom ${m.cut} mm was cut flat so it sits on the bed without supports.`] : ['Measured from the print file itself.']), 'If it looks tiny in your slicer, the slicer is set to inches: set units to mm or scale by 2540 %.', '');
   if (m.assembly) L.push(m.assembly, '');
+  if (m.hardware) L.push(m.hardware, '');
+  if (m.moving && m.moving.length) L.push('MOVING PARTS', `${m.moving.join(', ')} move${m.moving.length > 1 ? '' : 's'}. After printing, move ${m.moving.length > 1 ? 'them' : 'it'} gently a few times to free it; if it sticks, check the slicer did not fill the gap (use the 0.2 mm layer setting and no brim inside joints).`, '');
   L.push('HOW TO PRINT');
   L.push(`Checked for: ${m.profile.label}. Suggested layer height ${m.profile.layer} mm, walls ${m.profile.minWall} mm or more.`);
   const p = m.printed && m.printed.result === 'worked' ? m.printed : null;

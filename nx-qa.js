@@ -33,6 +33,8 @@ export function productionQA(x) {
   add('export', x.exported ? 'PASS' : 'HOLD', 'Print file verified', x.exported ? 'The exported STL or 3MF was read back and matched.' : 'Not exported since the last change.', x.exported ? '' : 'Print tab: export STL or 3MF (NEXORA reads it back).');
   if (x.assembly) add('assembly', x.assembly.status, 'Pieces fit together', x.assembly.detail + (x.assembly.items.length ? ' ' + x.assembly.items.map(i => `[${i.status}] ${i.title}: ${i.detail}`).join(' ') : ''),
     x.assembly.status === 'PASS' ? '' : (x.assembly.items.find(i => i.status !== 'PASS')?.fix || 'Print the fit test and record the result.'));
+  if (x.motion) add('motion', x.motion.status, 'Moving parts move freely', x.motion.detail, x.motion.fix || '');
+  if (x.hardware) add('hardware', x.hardware.status, 'Hardware listed with sizes', x.hardware.detail, x.hardware.fix || '');
   const sl = x.slicer;
   add('slicer', !sl ? 'HOLD' : sl.result === 'ok' ? 'PASS' : 'FIX', 'Slices in a real slicer',
     !sl ? 'Not sliced yet for this version. NEXORA cannot run a slicer in the browser.' : sl.result === 'ok' ? (sl.evidence ? `Sliced by ${sl.slicer} on ${String(sl.at).slice(0, 10)} (slicer report for package v${sl.evidence.version}): ${sl.note}${sl.supports ? ' Supports needed: ' + (sl.warnings || []).join('; ') : ''}` : `You sliced it in ${sl.slicer || 'a slicer'} on ${String(sl.at).slice(0, 10)} and said the layer preview looked right.`) : `Slicing showed a problem on ${String(sl.at).slice(0, 10)}${sl.note ? ': ' + sl.note : ''}.`,
@@ -46,7 +48,7 @@ export function productionQA(x) {
   const p = x.printed;
   const print = !p ? { status: 'HOLD', detail: 'Not print-tested. Only a real print proves it prints.' } : p.result === 'worked' ? { status: 'PASS', detail: `You recorded a good print on ${String(p.at).slice(0, 10)}${p.note ? ' (' + p.note + ')' : ''}.` } : { status: 'FAIL', detail: `You recorded a failed print on ${String(p.at).slice(0, 10)}${p.note ? ' (' + p.note + ')' : ''}.` };
   const listing = worst([digital, print.status]);
-  const TECH = ['solid', 'bed', 'walls', 'method', 'slicer', 'assembly'], BUY = ['size', 'export', 'package', 'original'];
+  const TECH = ['solid', 'bed', 'walls', 'method', 'slicer', 'assembly', 'motion'], BUY = ['size', 'export', 'package', 'original', 'hardware'];
   const risk = { technical: riskOf([...items.filter(i => TECH.includes(i.id)).map(i => i.status), print.status]), buyer: riskOf(items.filter(i => BUY.includes(i.id)).map(i => i.status)) };
   return { name: x.name || 'model', items, digital, print, listing, risk, summary: summaryText(digital, print.status) };
 }

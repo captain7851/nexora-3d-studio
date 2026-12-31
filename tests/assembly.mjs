@@ -1,5 +1,5 @@
 // NEXORA: assembly and clearance check (nx-assembly.js) on meshes with known gaps. node tests/assembly.mjs
-import { gapBetween, assemblyQA, pointTri, assemblyText } from '../nx-assembly.js';
+import { gapBetween, assemblyQA, pointTri, assemblyText, motionQA, hardwareQA, hardwareText } from '../nx-assembly.js';
 import { profileOf } from '../nx-profile.js';
 let pass = 0, fail = 0; const t = (n, ok, d = '') => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + n + (d !== '' ? ': ' + d : '')); };
 function box(x0, y0, z0, w, h, d) {
@@ -46,4 +46,34 @@ for (const g of [0.1, 0.2, 0.35]) {
   const L = box(0, 0, 0, 10, 10, 10), R = box(10.05, 0, 0, 10, 10, 10);
   const r0 = gapBetween(L, R), r1 = gapBetween(L, R, { planes: [{ axis: 0, at: 10 }] });
   t('cut faces 0.05 mm apart: read as a 0.05 mm gap without the cut plane, as a touching seam with it', Math.abs(r0.minGap - 0.05) < 0.005 && r1.minGap === null && r1.touching > 0, `${r0.minGap} / ${r1.minGap}`); }
+// ---- sampling review: curved surfaces, crossing edges, small contact spots ----
+function tube(r, len, seg, inward = false, x0 = 0) { // open-ended cylinder surface along y
+  const pos = [], idx = []; for (let i = 0; i < seg; i++) { const a = 2 * Math.PI * i / seg; pos.push(x0 + r * Math.cos(a), 0, r * Math.sin(a), x0 + r * Math.cos(a), len, r * Math.sin(a)); }
+  for (let i = 0; i < seg; i++) { const a = 2 * i, b = 2 * ((i + 1) % seg); inward ? idx.push(a, a + 1, b, b, a + 1, b + 1) : idx.push(a, b, a + 1, b, b + 1, a + 1); }
+  return { pos: Float32Array.from(pos), idx: Uint32Array.from(idx) };
+}
+{ const seg = 96, g = 0.25; const peg = tube(2.5, 8, seg), hole = tube(2.5 + g, 8, seg, true); const r = gapBetween(peg, hole);
+  const lo = (2.5 + g) * Math.cos(Math.PI / seg) - 2.5; // the true minimum for same-phase polygons is between vertex and flat
+  t('curved: round peg in a round hole (96 sides), 0.25 mm gap: sampled minimum within 0.01 mm of the true polygon minimum', Math.abs(r.minGap - lo) < 0.01, `${r.minGap.toFixed(4)} vs ${lo.toFixed(4)}`); }
+{ const A = box(0, 0, 0, 40, 2, 4), B = box(18, 2.3, -18, 4, 2, 40); // bars crossing at right angles, 0.3 mm apart, big triangles
+  const r = gapBetween(A, B); t('crossing bars with big triangles (gap 0.3 mm, closest points inside faces): found within 0.02 mm', Math.abs(r.minGap - 0.3) < 0.02, r.minGap.toFixed(4)); }
+{ const plate = box(0, 0, 0, 60, 2, 60), bump = box(30, 2.15, 30, 0.4, 0.4, 0.4); const r = gapBetween(plate, bump);
+  t('small contact spot: a 0.4 mm bump 0.15 mm above a 60 mm plate (2 triangles per face) is found', r.near && Math.abs(r.minGap - 0.15) < 0.02, r.minGap?.toFixed(4)); }
+{ const r = assemblyQA([{ name: 'A', mesh: box(0, 0, 0, 10, 10, 10) }, { name: 'B', mesh: box(10.5, 0, 0, 10, 10, 10) }], { profile: pla });
+  t('the card calls it a sampled minimum, not a guaranteed exact one', /sampled minimums/.test(r.detail) && /not a guaranteed exact minimum/.test(r.detail)); }
+// ---- moving parts ----
+const nms = ['Lid', 'Box'];
+{ const steps = Array.from({ length: 30 }, (_, i) => ({ t: i / 10, collisions: i === 14 ? [{ a: 0, b: 1, volume: 12 }] : [], gaps: [{ a: 0, b: 1, minGap: 0.5 }] }));
+  const r = motionQA(nms, steps, { profile: pla }); t('a collision in the middle of the motion (not at start or end) is FAIL with its time', r.status === 'FAIL' && /1\.40 s/.test(r.detail), r.detail); }
+{ const steps = Array.from({ length: 30 }, (_, i) => ({ t: i / 10, collisions: [], gaps: [{ a: 0, b: 1, minGap: i === 20 ? 0.08 : 0.6 }] }));
+  const r = motionQA(nms, steps, { profile: pla }); t('rubbing: 0.08 mm at 2.00 s for PLA is FIX', r.status === 'FIX' && /2\.00 s/.test(r.detail)); }
+{ const steps = Array.from({ length: 30 }, (_, i) => ({ t: i / 10, collisions: [], gaps: [{ a: 0, b: 1, minGap: 0.6 }] }));
+  const r = motionQA(nms, steps, { profile: pla }); const r2 = motionQA(nms, steps, { profile: pla, test: { result: 'free', at: '2026-12-31T08:00:00Z' } }); const r3 = motionQA(nms, steps, { profile: pla, test: { result: 'stuck', at: '2026-12-31T08:00:00Z' } });
+  t('clear path: HOLD until moved by hand; "moves freely" record: PASS; "sticks": FIX', r.status === 'HOLD' && r2.status === 'PASS' && r3.status === 'FIX'); }
+// ---- hardware ----
+t('name says magnet but no hardware listed: FIX', hardwareQA([], 'Magnetic fridge box')?.status === 'FIX');
+t('no hardware words and none listed: no item', hardwareQA([], 'Heart keychain tag') === null || hardwareQA([], 'Heart tag') === null);
+t('hardware without size: FIX', hardwareQA([{ name: 'Magnet', qty: 4 }], '')?.status === 'FIX');
+t('hardware with sizes: HOLD until fitted for real; fit recorded: PASS', hardwareQA([{ name: 'Magnet', size: '6 x 3 mm', qty: 4 }], '').status === 'HOLD' && hardwareQA([{ name: 'Magnet', size: '6 x 3 mm', qty: 4 }], '', { result: 'fits', at: '2026-12-31' }).status === 'PASS');
+t('README hardware list says "not included" with sizes and quantities', /not included/.test(hardwareText([{ name: 'Magnet', size: '6 x 3 mm', qty: 4 }])) && /4 × Magnet, 6 x 3 mm/.test(hardwareText([{ name: 'Magnet', size: '6 x 3 mm', qty: 4 }])));
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

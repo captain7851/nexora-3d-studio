@@ -1,0 +1,71 @@
+{
+ "pass": 13,
+ "fail": 0,
+ "rows": [
+  {
+   "name": "slider passing through the post: FAIL with the time of the hit (start and end are clear)",
+   "ok": true,
+   "detail": "Slider and Post hit each other at 1.50 s (worst 1000.0 mm\u00b3 at 1.92 s); checked 49 moments from 0.00 s to 4.00 s."
+  },
+  {
+   "name": "the whole path is sampled (at least 48 moments)",
+   "ok": true,
+   "detail": "49"
+  },
+  {
+   "name": "slider 0.3 mm above the post: no collision, tightest about 0.30 mm, HOLD until moved for real",
+   "ok": true,
+   "detail": "No collision over 49 moments from 0.00 s to 4.00 s; tightest 0.30 mm between Slider and Post at 1.67 s (sampled). Only moving the real print proves it moves freely."
+  },
+  {
+   "name": "recorded \"Moves freely\" for this version: PASS",
+   "ok": true,
+   "detail": "oves freely. Real movement test on 2026-12-31: moves freely."
+  },
+  {
+   "name": "slider 0.1 mm above the post: FIX (may rub or fuse in PLA)",
+   "ok": true,
+   "detail": "No collision over 49 moments from 0.00 s to 4.00 s, but Slider and Post come within 0.10 mm at 1.67 s (about 0.2 mm needed for PLA): they may rub or fuse."
+  },
+  {
+   "name": "the movement test of the other version does not count here",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "production check has the moving-parts item",
+   "ok": true,
+   "detail": "['solid', 'bed', 'walls', 'size', 'export', 'assembly', 'motion', 'slicer', 'package']"
+  },
+  {
+   "name": "hardware without a size: FIX",
+   "ok": true,
+   "detail": "{'id': 'hardware', 'status': 'FIX', 'title': 'Hardware listed with sizes', 'detail': 'Hardware: 4 \u00d7 Magnet. No size given for Magnet.', 'fix': 'Give every item a size (for example M3 x 10 mm, or 6 x 3 mm magnet).'}"
+  },
+  {
+   "name": "hardware with sizes: HOLD until fitted for real",
+   "ok": true,
+   "detail": "Hardware: 4 \u00d7 Magnet 6 x 3 mm. Only a real print with the real hardware proves it fits."
+  },
+  {
+   "name": "card shows the movement test buttons and the hardware list",
+   "ok": true,
+   "detail": "Production check \u00b7 Slider toyFIX digital checks \u00b7 HOLD print test \u00b7 ready to list: FIXFIX: fix the items marked FIX, then check again.\n    HOLD One closed solidPrint check not run for this version. \u2192 "
+  },
+  {
+   "name": "package builds",
+   "ok": true,
+   "detail": "Slider_toy_v1.zip (0.01 MB): 15 checks passed, every file read back. Upload this one ZIP to the Etsy listing. The QA pas"
+  },
+  {
+   "name": "README lists the hardware (not included, sizes, quantities) and the moving parts",
+   "ok": true,
+   "detail": "HARDWARE YOU NEED (not included)\n- 4 \u00d7 Magnet, 6 x 3 mm\n\nMOVING PARTS\nSlider moves. After printing, move it gently a few times to free it; if it sticks, check t"
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}

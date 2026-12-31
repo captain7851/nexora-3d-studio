@@ -5,7 +5,7 @@
   {
    "name": "AI file built a printable copy",
    "ok": true,
-   "detail": "{'ok': True, 'groupId': 'gmyad17bw24vrt', 'parts': 1, 'source': {'assetId': 'src-7d42d837c648692dfc26e4b8', 'sha256': '7d42d837c648692dfc26e4b8bccd022f4e67c6ac4eda907493aef55d0abb77cc', 'derived': 'printable copy (welded, cleaned, resized, rebuilt as solids)'}}"
+   "detail": "{'ok': True, 'groupId': 'gmyb2vki62nhzz', 'parts': 1, 'source': {'assetId': 'src-7d42d837c648692dfc26e4b8', 'sha256': '7d42d837c648692dfc26e4b8bccd022f4e67c6ac4eda907493aef55d0abb77cc', 'derived': 'printable copy (welded, cleaned, resized, rebuilt as solids)'}}"
   },
   {
    "name": "new AI model: depth labelled as the AI guess",
@@ -75,7 +75,7 @@
   {
    "name": "recorded good print: print test PASS",
    "ok": true,
-   "detail": "{'status': 'PASS', 'detail': 'You recorded a good print on 2026-12-30.'}"
+   "detail": "{'status': 'PASS', 'detail': 'You recorded a good print on 2026-12-31.'}"
   },
   {
    "name": "Print tab shows the production card with statuses and the report button",
@@ -85,7 +85,7 @@
   {
    "name": "QA report text has every check and the limits",
    "ok": true,
-   "detail": "NEXORA production check: AI tag\nDate: 2026-12-30\n\nResult: FIX: fix the items marked FIX, then check again.\nDigital checks: FIX\nPrint test: PASS - You recorded a"
+   "detail": "NEXORA production check: AI tag\nDate: 2026-12-31\n\nResult: FIX: fix the items marked FIX, then check again.\nDigital checks: FIX\nPrint test: PASS - You recorded a"
   },
   {
    "name": "no page errors",

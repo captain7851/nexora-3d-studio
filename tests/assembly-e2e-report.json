@@ -15,12 +15,12 @@
   {
    "name": "assembly check runs on the pieces in the assembled position",
    "ok": true,
-   "detail": "2 pieces, 1 joint measured at sample points. Pegs were made with a 0.2 mm gap."
+   "detail": "2 pieces, 1 joint measured. Gaps are sampled minimums (points at most 0.6 mm apart), not a guaranteed exact minimum. Pegs were made with a 0.2 mm gap."
   },
   {
    "name": "measured peg gap is about the 0.2 mm the pegs were made with",
    "ok": true,
-   "detail": "[0.16197188722435385]"
+   "detail": "[0.19903377174338802]"
   },
   {
    "name": "no overlap between pieces",
@@ -40,7 +40,7 @@
   {
    "name": "recorded real fit test \"It fits\": assembly PASS",
    "ok": true,
-   "detail": " points. Pegs were made with a 0.2 mm gap. Real fit test on 2026-12-30: it fits."
+   "detail": "minimum. Pegs were made with a 0.2 mm gap. Real fit test on 2026-12-31: it fits."
   },
   {
    "name": "Etsy package builds and passes its own checks",
@@ -60,12 +60,12 @@
   {
    "name": "PrusaSlicer slices every piece and the fit test",
    "ok": true,
-   "detail": "nt, 7h 0m 0s WARNING print stability: wall-plaque-in-2-pieces-02-piece-2-of-2, Collapsing overhang. Supports needed.\nOK   FIT-TEST/fit-test-peg-and-hole.stl: 45 layers, 691.4 mm filament, 14m 19s\nALL SLICED OK -> /home/claude/nexora-3d-studio/tests/evidence/assembly-package-sample-SLICER-REPORT.json"
+   "detail": "-of-2.3mf: 200 layers, 41367.62 mm filament, 7h 0m 0s WARNING print stability: Collapsing overhang. Supports needed.\nOK   FIT-TEST/fit-test-peg-and-hole.stl: 45 layers, 691.4 mm filament, 14m 19s\nALL SLICED OK -> /home/claude/nexora-3d-studio/tests/evidence/assembly-package-sample-SLICER-REPORT.json"
   },
   {
    "name": "slicer warning (overhang needs supports) is recorded as a warning, not hidden",
    "ok": true,
-   "detail": "[['print stability: Collapsing overhang. Supports needed.'], ['print stability: wall-plaque-in-2-pieces-01-piece-1-of-2, Collapsing overhang. Supports needed.']]"
+   "detail": "[['print stability: Collapsing overhang. Supports needed.'], ['print stability: Collapsing overhang. Supports needed.']]"
   },
   {
    "name": "package built before that warning: FIX, rebuild so the README tells buyers",
@@ -75,12 +75,12 @@
   {
    "name": "rebuilt v2: README says supports are needed and why; package PASS",
    "ok": true,
-   "detail": "Supports: needed. PrusaSlicer-2.7.2+UNKNOWN warned: print stability: Collapsing overhang. Supports needed.; print stability: wall-plaque-in-"
+   "detail": "Supports: needed. PrusaSlicer-2.7.2+UNKNOWN warned: print stability: Collapsing overhang. Supports needed.; print stability: Collapsing over"
   },
   {
    "name": "re-split with a 0.1 mm peg gap: FIX, too tight for PLA",
    "ok": true,
-   "detail": "FIX [0.0995157630460824]"
+   "detail": "FIX [0.0995157630460756]"
   },
   {
    "name": "the fit test recorded for the 0.2 mm version does not count for this one",

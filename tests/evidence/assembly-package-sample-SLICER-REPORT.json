@@ -2,8 +2,8 @@
  "tool": "NEXORA slice-check 1",
  "slicer": "PrusaSlicer-2.7.2+UNKNOWN based on Slic3r (with GUI support)",
  "zip": "assembly-package-sample.zip",
- "zip_sha256": "6f6ae33f84932ae115cfa9e2d96d72baf1e7bf8d3546bf9fd8b537062733383a",
- "at": "2026-12-30T16:38:39+00:00",
+ "zip_sha256": "1fefba63cfb886eaacc9a00e817c8edb4734cbc00d8f9c1eb244928cf214a4fa",
+ "at": "2026-12-31T04:42:16+00:00",
  "profile": {
   "nozzle": 0.4,
   "layer": 0.2,
@@ -59,7 +59,7 @@
    "empty_layers": 0,
    "layers_expected": 200,
    "warnings": [
-    "print stability: wall-plaque-in-2-pieces-01-piece-1-of-2, Collapsing overhang. Supports needed."
+    "print stability: Collapsing overhang. Supports needed."
    ],
    "supports_needed": true
   },
@@ -111,7 +111,7 @@
    "empty_layers": 0,
    "layers_expected": 200,
    "warnings": [
-    "print stability: wall-plaque-in-2-pieces-02-piece-2-of-2, Collapsing overhang. Supports needed."
+    "print stability: Collapsing overhang. Supports needed."
    ],
    "supports_needed": true
   },

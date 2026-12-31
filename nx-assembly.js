@@ -53,14 +53,23 @@ function nearest(g, x, y, z, reach) {
   }
   return best;
 }
-// sample points of a mesh: vertices, edge middles and triangle centres (a gap can sit in the middle of a big triangle)
-function samples(m, box, reach) {
+// sample points of a mesh near the other piece: vertices, and a grid on every nearby triangle with points no more than
+// `spacing` mm apart (a gap can sit in the middle of a big triangle, or where two edges cross). The result is a sampled
+// minimum: the true minimum can be smaller by at most about half the spacing for flat faces, so it is labelled as sampled.
+function samples(m, box, reach, spacing = 0.6) {
   const { pos, idx } = m; const out = []; const inBox = (x, y, z) => x >= box.lo[0] - reach && x <= box.hi[0] + reach && y >= box.lo[1] - reach && y <= box.hi[1] + reach && z >= box.lo[2] - reach && z <= box.hi[2] + reach;
   for (let i = 0; i < pos.length; i += 3) if (inBox(pos[i], pos[i + 1], pos[i + 2])) out.push(pos[i], pos[i + 1], pos[i + 2]);
   for (let t = 0; t < idx.length; t += 3) {
     const a = idx[t] * 3, b = idx[t + 1] * 3, c = idx[t + 2] * 3;
-    const P = [[a, b], [b, c], [c, a]].map(([u, v]) => [0, 1, 2].map(k => (pos[u + k] + pos[v + k]) / 2)); P.push([0, 1, 2].map(k => (pos[a + k] + pos[b + k] + pos[c + k]) / 3));
-    for (const p of P) if (inBox(p[0], p[1], p[2])) out.push(p[0], p[1], p[2]);
+    const lo = [0, 1, 2].map(k => Math.min(pos[a + k], pos[b + k], pos[c + k])), hi = [0, 1, 2].map(k => Math.max(pos[a + k], pos[b + k], pos[c + k]));
+    if (![0, 1, 2].every(k => hi[k] >= box.lo[k] - reach && lo[k] <= box.hi[k] + reach)) continue;
+    const e = Math.max(Math.hypot(pos[a] - pos[b], pos[a + 1] - pos[b + 1], pos[a + 2] - pos[b + 2]), Math.hypot(pos[b] - pos[c], pos[b + 1] - pos[c + 1], pos[b + 2] - pos[c + 2]), Math.hypot(pos[c] - pos[a], pos[c + 1] - pos[a + 1], pos[c + 2] - pos[a + 2]));
+    const n = Math.max(2, Math.min(40, Math.ceil(e / spacing)));
+    for (let i = 0; i <= n; i++) for (let j = 0; j <= n - i; j++) {
+      if ((i === 0 && j === 0) || (i === n && j === 0) || (i === 0 && j === n)) continue; // corners are the vertices
+      const u = i / n, v = j / n, w = 1 - u - v; const x = w * pos[a] + u * pos[b] + v * pos[c], y = w * pos[a + 1] + u * pos[b + 1] + v * pos[c + 1], z = w * pos[a + 2] + u * pos[b + 2] + v * pos[c + 2];
+      if (inBox(x, y, z)) out.push(x, y, z);
+    }
   }
   return out;
 }
@@ -69,13 +78,19 @@ function samples(m, box, reach) {
 // the smallest real gap above that. Each mesh: { pos: Float32Array, idx: Uint32Array } in assembled position, mm.
 // planes: known cut planes [{ axis: 0|1|2, at }] of split pieces. Points on a cut face are part of the flat seam (the two
 // cut faces touch, or sit a hair apart from the cut), so they count as touching, not as a fit gap.
-export function gapBetween(A, B, { reach = 2, cell = 1.5, planes = [], seamTol = 0.15 } = {}) {
+export function gapBetween(A, B, { reach = 2, cell = 1.5, planes = [], seamTol = 0.15, spacing = 0.6 } = {}) {
   const ba = bbox(A.pos), bb = bbox(B.pos);
   if (!boxesNear(ba, bb, reach)) return { near: false };
   const gB = grid(B, cell), gA = grid(A, cell); let touch = 0, minGap = Infinity, n = 0;
-  const onSeam = (x, y, z) => planes.some(p => Math.abs([x, y, z][p.axis] - p.at) <= seamTol);
-  const run = (pts, g) => { for (let i = 0; i < pts.length; i += 3) { const d = nearest(g, pts[i], pts[i + 1], pts[i + 2], reach); if (d > reach) continue; n++; if (d < 0.02 || (d < seamTol * 2 && onSeam(pts[i], pts[i + 1], pts[i + 2]))) touch++; else if (d < minGap) minGap = d; } };
-  run(samples(A, bb, reach), gB); run(samples(B, ba, reach), gA);
+  const planeDist = (x, y, z) => planes.reduce((m, p) => Math.min(m, Math.abs([x, y, z][p.axis] - p.at)), Infinity);
+  const run = (pts, g) => { for (let i = 0; i < pts.length; i += 3) {
+    const d = nearest(g, pts[i], pts[i + 1], pts[i + 2], reach); if (d > reach) continue; n++;
+    const dp = planes.length ? planeDist(pts[i], pts[i + 1], pts[i + 2]) : Infinity;
+    if (d < 0.02 || (dp <= seamTol && d < seamTol * 2)) { touch++; continue; }
+    // an outer wall next to a cut: the nearest thing is the other piece just across the cut, not a fit
+    if (dp <= reach && d >= dp - 0.02) continue;
+    if (d < minGap) minGap = d; } };
+  run(samples(A, bb, reach, spacing), gB); run(samples(B, ba, reach, spacing), gA);
   return { near: n > 0, touching: touch, minGap: isFinite(minGap) ? minGap : null, samples: n };
 }
 
@@ -98,7 +113,7 @@ export function assemblyQA(parts, { profile, overlaps = [], test = null, pegGap 
   }
   const worst = ['PASS', 'HOLD', 'FIX', 'FAIL'][items.reduce((m, i) => Math.max(m, ['PASS', 'HOLD', 'FIX', 'FAIL'].indexOf(i.status)), 0)];
   let status = items.length ? worst : (parts.length > 1 ? 'HOLD' : 'PASS');
-  let detail = parts.length < 2 ? 'One piece: nothing to assemble.' : !pairs.length ? `${parts.length} pieces, but none come within ${reach} mm of each other in the assembled position: check they are placed as assembled.` : `${parts.length} pieces, ${pairs.length} joint${pairs.length > 1 ? 's' : ''} measured at sample points.`;
+  let detail = parts.length < 2 ? 'One piece: nothing to assemble.' : !pairs.length ? `${parts.length} pieces, but none come within ${reach} mm of each other in the assembled position: check they are placed as assembled.` : `${parts.length} pieces, ${pairs.length} joint${pairs.length > 1 ? 's' : ''} measured. Gaps are sampled minimums (points at most 0.6 mm apart), not a guaranteed exact minimum.`;
   if (pegGap !== null) detail += ` Pegs were made with a ${pegGap} mm gap.`;
   if (test && (status === 'HOLD') && items.every(i => i.status !== 'FIX' && i.status !== 'FAIL')) {
     if (test.result === 'fits') { status = 'PASS'; detail += ` Real fit test on ${String(test.at).slice(0, 10)}: it fits${test.note ? ' (' + test.note + ')' : ''}.`; }
@@ -113,4 +128,52 @@ export function assemblyText(r) {
   const L = ['ASSEMBLY', `Pieces (${r.pieces.length}):`, ...r.pieces.map((p, i) => `  ${i + 1}. ${p.name} - ${p.size.map(v => v.toFixed(1)).join(' x ')} mm`)];
   if (r.pieces.length > 1) L.push('Order: start with ' + r.order[0] + ', then ' + r.order.slice(1).join(', then ') + '.', 'Push pegs straight into their holes. If a peg is tight, sand it lightly; if loose, add a drop of glue.');
   return L.join('\n');
+}
+
+// ---------- moving parts: judge a sweep along the whole motion path ----------
+// steps: [{ t, collisions: [{ a, b, volume }], gaps: [{ a, b, minGap }] }] measured by the caller at many moments of the
+// animation (not only the start and the end). test: a recorded real movement test or null.
+export function motionQA(names, steps, { profile, test = null, moving = [] } = {}) {
+  const hits = []; let tight = null;
+  for (const st of steps) {
+    for (const c of st.collisions) if (c.volume > 0.5) hits.push({ t: st.t, ...c });
+    for (const g of st.gaps) if (g.minGap !== null && (!tight || g.minGap < tight.minGap)) tight = { t: st.t, ...g };
+  }
+  const T = v => v.toFixed(2) + ' s'; const nm = (a, b) => `${names[a]} and ${names[b]}`;
+  const span = steps.length ? `${steps.length} moments from ${T(steps[0].t)} to ${T(steps[steps.length - 1].t)}` : 'no moments';
+  let status, detail, fix = '';
+  if (!steps.length) { status = 'HOLD'; detail = 'No motion to check.'; }
+  else if (hits.length) {
+    const first = hits[0], worst = hits.reduce((m, h) => (h.volume > m.volume ? h : m), hits[0]);
+    status = 'FAIL'; detail = `${nm(first.a, first.b)} hit each other at ${T(first.t)} (worst ${worst.volume.toFixed(1)} mm³ at ${T(worst.t)}); checked ${span}.`;
+    fix = 'Give the moving part more room along its path, or change the motion.';
+  } else if (tight && tight.minGap < profile.gap * 0.75) {
+    status = 'FIX'; detail = `No collision over ${span}, but ${nm(tight.a, tight.b)} come within ${tight.minGap.toFixed(2)} mm at ${T(tight.t)} (about ${profile.gap} mm needed for ${profile.material}): they may rub or fuse.`;
+    fix = `Make the gap along the path at least ${profile.gap} mm.`;
+  } else {
+    status = 'HOLD'; detail = `No collision over ${span}${tight ? `; tightest ${tight.minGap.toFixed(2)} mm between ${nm(tight.a, tight.b)} at ${T(tight.t)} (sampled)` : ''}. Only moving the real print proves it moves freely.`;
+    fix = 'Print it, move it through its whole range, and record the result.';
+  }
+  if (test && status === 'HOLD') {
+    if (test.result === 'free') { status = 'PASS'; detail += ` Real movement test on ${String(test.at).slice(0, 10)}: moves freely${test.note ? ' (' + test.note + ')' : ''}.`; fix = ''; }
+    else { status = 'FIX'; detail += ` Real movement test on ${String(test.at).slice(0, 10)}: ${test.result === 'stuck' ? 'it sticks' : 'parts hit'}${test.note ? ' (' + test.note + ')' : ''}.`; fix = 'Add clearance where it sticks, then test again.'; }
+  }
+  return { status, detail, fix, hits, tight, steps: steps.length, moving };
+}
+
+// ---------- hardware (screws, nuts, magnets, bearings…) the buyer must buy ----------
+const HW_WORDS = /\b(magnet|magnetic|screw|bolt|nut|bearing|hinge pin|spring|insert|led|battery|keyring|key ring|chain|cord|string|elastic)s?\b/i;
+export function hardwareQA(list, words, test = null) {
+  const L = (list || []).filter(h => h && h.name);
+  const hint = String(words || '').match(HW_WORDS);
+  if (!L.length) return hint ? { status: 'FIX', detail: `The product mentions "${hint[0]}" but no hardware is listed, so buyers would not know what to buy.`, fix: 'Add the hardware (name, size, how many) in the production check.' } : null;
+  const txt = L.map(h => `${h.qty || 1} × ${h.name}${h.size ? ' ' + h.size : ''}`).join(', ');
+  const bad = L.filter(h => !h.size);
+  if (bad.length) return { status: 'FIX', detail: `Hardware: ${txt}. No size given for ${bad.map(h => h.name).join(', ')}.`, fix: 'Give every item a size (for example M3 x 10 mm, or 6 x 3 mm magnet).' };
+  if (test && test.result === 'fits') return { status: 'PASS', detail: `Hardware: ${txt}. Real fit with the hardware recorded on ${String(test.at).slice(0, 10)}.`, fix: '' };
+  return { status: 'HOLD', detail: `Hardware: ${txt}. Only a real print with the real hardware proves it fits.`, fix: 'Print the part, fit the hardware, and record it with "It fits".' };
+}
+export function hardwareText(list) {
+  const L = (list || []).filter(h => h && h.name); if (!L.length) return '';
+  return ['HARDWARE YOU NEED (not included)', ...L.map(h => `- ${h.qty || 1} × ${h.name}${h.size ? ', ' + h.size : ''}`)].join('\n');
 }
