@@ -120,3 +120,8 @@ ChatGPT's review of 0d0a661 (same evening): P1-P5 complete; next priority Assemb
 - `quality/` holds the permanent rules (ENGINEERING_RULES, BUG_REGISTRY, REGRESSION_INDEX, RELEASE_CHECKLIST, DATA_SAFETY_RULES, decisions/). `CLAUDE.md` makes every AI session read them first.
 - `tests/mutation-check.mjs` puts each registered mistake back into a throw-away copy of the code and requires the guarding test to report FAIL at the named assertion (a crash does not count): 12/12 caught (6 past bugs, 6 rule guards that had no incident). It runs in CI on every push. It already found one weak test (it crashed instead of failing, NX-BUG-014), now fixed.
 - Waiting on Shahid: branch protection on GitHub (require the CI checks before merging into main) is a repository setting he has to approve.
+
+## 31 Dec: CI timeout found and fixed (NX-BUG-015, NX-BUG-016)
+- From commit 9fc1000 the browser CI job failed: `tests/ai-source-preservation-e2e.py` passed the 30-minute limit (before: about 28 minutes in CI, 6 locally). Cause: the assembly check treated a two-mesh AI model (printed as one solid) as separate pieces and, after the denser sampling, sampled its whole contact area with no limit, on every change, even while the card was hidden. That was also a logic error: it could report a false "overlap FAIL".
+- Fix: assembly applies only to split (or marked) multi-piece products; sample points capped per side (spacing grows, and the card states the spacing used); the card is built only when the Print tab is open. The suite now takes 368 s locally (36/36).
+- The mutation check caught a weak new test the same hour (its limit came from the code under test, NX-BUG-016); fixed with a fixed number. Mutation check 14/14.
