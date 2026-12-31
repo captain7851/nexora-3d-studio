@@ -1,0 +1,86 @@
+{
+ "pass": 16,
+ "fail": 0,
+ "rows": [
+  {
+   "name": "before mockups: listing pictures HOLD",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "mockups made",
+   "ok": true,
+   "detail": "7 listing pictures made from this exact version (Heart_tag_mockups_v1.zip). Each says it is a 3D render. Take real photo"
+  },
+  {
+   "name": "hero, front, side, back, top, close-up and dimensions pictures, plus MOCKUPS.txt",
+   "ok": true,
+   "detail": "['01-hero.jpg', '02-front.jpg', '03-side.jpg', '04-back.jpg', '05-top.jpg', '06-detail.jpg', '07-dimensions.jpg', 'MOCKUPS.txt']"
+  },
+  {
+   "name": "Etsy size: 2000 x 2000 px, every file under 1 MB",
+   "ok": true,
+   "detail": "((2000, 2000), 125882)"
+  },
+  {
+   "name": "pictures are not blank (the model is drawn)",
+   "ok": true,
+   "detail": "34.5"
+  },
+  {
+   "name": "every picture carries the render label at the bottom left",
+   "ok": true,
+   "detail": "[0.0363, 0.0363, 0.0363, 0.0363, 0.0363, 0.0363, 0.0363]"
+  },
+  {
+   "name": "dimensions picture adds arrows and sizes over the front view",
+   "ok": true,
+   "detail": "1.18"
+  },
+  {
+   "name": "dimensions use width 60, height 10.5 (after the base cut), depth 40 - not the Z-up print axes",
+   "ok": true,
+   "detail": "60.0 x 10.5 x 40.0"
+  },
+  {
+   "name": "MOCKUPS.txt: made from the print file of this version, package v1, says renders are not photos, size from the file",
+   "ok": true,
+   "detail": "Size from the print file: 60.0 x 10.5 x 40.0 mm.\n\n01-hero.jp"
+  },
+  {
+   "name": "the view-only AI original was shown before and is shown again after (mockups used the printable copy)",
+   "ok": true,
+   "detail": "{'groupId': None, 'view': False, 'printableVisible': None, 'meshes': None}"
+  },
+  {
+   "name": "after mockups: listing pictures PASS for this version",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "after changing the model: pictures HOLD again (they show the old version)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "split product: an exploded view is added",
+   "ok": true,
+   "detail": "['01-hero.jpg', '02-front.jpg', '03-side.jpg', '04-back.jpg', '05-top.jpg', '06-detail.jpg', '07-dimensions.jpg', '08-exploded.jpg', 'MOCKUPS.txt']"
+  },
+  {
+   "name": "exploded view shows each piece in its own colour, with the legend (order, hardware)",
+   "ok": true,
+   "detail": "(1610, 1882)"
+  },
+  {
+   "name": "the scene is put back after the exploded render (pieces still there)",
+   "ok": true,
+   "detail": "2"
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}

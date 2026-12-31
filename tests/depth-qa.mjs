@@ -48,7 +48,7 @@ t('depth source: new AI model = AI guess; side photo kept; non-AI = design', dep
 
 // production check
 const ok = { ok: true, detail: 'ok' };
-const base = { name: 'Heart keychain', isAI: true, hasOriginal: true, depth: 'side-photo', water: ok, bed: ok, quality: 'PASS', flat: false, exported: true, printed: null, slicer: { result: 'ok', at: '2026-12-30', slicer: 'PrusaSlicer' }, pkg: { ok: true, version: 1, mb: '0.40' } };
+const base = { name: 'Heart keychain', isAI: true, hasOriginal: true, depth: 'side-photo', water: ok, bed: ok, quality: 'PASS', flat: false, exported: true, printed: null, slicer: { result: 'ok', at: '2026-12-30', slicer: 'PrusaSlicer' }, pkg: { ok: true, version: 1, mb: '0.40' }, mockups: { at: '2026-12-31', files: [1, 2, 3, 4, 5, 6, 7], pkgVersion: 1 } };
 { const r = productionQA({ name: 'x', isAI: true, water: null, bed: null, quality: null, exported: false });
   t('nothing checked: HOLD, never PASS', r.digital === 'HOLD' && r.listing === 'HOLD' && !r.items.some(i => i.status === 'PASS' && i.id !== 'original')); }
 { const r = productionQA(base);
@@ -64,4 +64,5 @@ const base = { name: 'Heart keychain', isAI: true, hasOriginal: true, depth: 'si
 { const r = productionQA({ ...base, isAI: false, depth: 'design', hasOriginal: false }); t('non-AI design: no AI-only items, sizes from design pass', !r.items.some(i => i.id === 'original') && r.items.find(i => i.id === 'size').status === 'PASS'); }
 { const txt = qaReportText(productionQA(base), { size: [50, 30, 4], date: '2026-12-30' });
   t('report text lists every status, size and limits', /\[PASS\] One closed solid/.test(txt) && /50\.0 x 30\.0 x 4\.0 mm/.test(txt) && /Print test: HOLD/.test(txt) && /Limits:/.test(txt)); }
+{ const r = productionQA({ ...base, mockups: null }); t('no listing pictures from this version: HOLD (old pictures may show another model)', r.items.find(i => i.id === 'mockups').status === 'HOLD' && r.digital === 'HOLD'); }
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

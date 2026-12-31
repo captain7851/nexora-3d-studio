@@ -105,3 +105,12 @@ ChatGPT's review of 0d0a661 (same evening): P1-P5 complete; next priority Assemb
 - Not done: motion paths for physics, gears meshing over a turn without keys, exploded views and mockups, EN/DE listing text, support log.
 - Tests: `tests/assembly.mjs` 28/28, `tests/motion-e2e.py` 13/13; regression green. Scores unchanged.
 - ChatGPT's review of 9fc1000 (31 Dec): start P1 next; first four small corrections, now done: the motion card says it is a sampled check, not a guarantee against every collision; a hardware size needs a unit or standard (M3 x 10 mm, 6 x 3 mm, 608 bearing), and a screw needs diameter and length; a product whose name sounds like it moves (gear, hinge, spinner…) but has no motion keys gets HOLD "movement not checked", never PASS; physical movement results stay linked to the exact version. Tests: assembly 33/33.
+
+## 31 Dec: ChatGPT P1, model-based mockups and exploded view
+
+- "Make mockups" in the production check renders listing pictures from the print file of this exact design version: hero, front, side, back, top, close-up, and a dimensions picture (width and height arrows, depth line, sizes from the exported file, base cut noted). Multi-piece products also get an exploded view: the pieces in the assembled position pulled apart, one colour each, with a legend (pieces, order, hardware not included).
+- The printable copy is rendered, never the view-only AI original. Every picture says "3D render of the print file (package vN): not a photo of a printed item". Etsy size 2000 × 2000, JPG under 1 MB. MOCKUPS.txt records the design version, package version and SHA-256 of every picture.
+- Production check: "Listing pictures match the file" is HOLD until mockups are made for this version and goes back to HOLD when the model changes.
+- Bug found by looking at the pictures: the print file is Z-up, and its axes were read as width, height, depth, so the dimensions picture said height 40 / depth 10.5 for a 10.5 mm high, 40 mm deep part. The README had the same mistake since 30 Dec (the earlier test compared sorted sizes, so it did not catch it). Fixed in both; the tests now check the order (60.0 x 10.5 x 40.0 mm, width x height x depth).
+- Tests: `tests/mockups-e2e.py` 16/16, `tests/etsy-package-e2e.py` 30/30; regression green. Samples: `tests/evidence/mockup-hero-sample.jpg`, `mockup-dimensions-sample.jpg`, `mockup-exploded-sample.jpg`.
+- Not done: real print photos (need prints), EN/DE listing text, support log.

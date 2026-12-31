@@ -1,5 +1,5 @@
 {
- "pass": 29,
+ "pass": 30,
  "fail": 0,
  "rows": [
   {
@@ -15,7 +15,7 @@
   {
    "name": "checks ran: solid, printer, walls measured; slicer and package HOLD",
    "ok": true,
-   "detail": "{'solid': 'PASS', 'bed': 'PASS', 'walls': 'PASS', 'size': 'PASS', 'original': 'PASS', 'export': 'HOLD', 'slicer': 'HOLD', 'package': 'HOLD'}"
+   "detail": "{'solid': 'PASS', 'bed': 'PASS', 'walls': 'PASS', 'size': 'PASS', 'original': 'PASS', 'export': 'HOLD', 'slicer': 'HOLD', 'package': 'HOLD', 'mockups': 'HOLD'}"
   },
   {
    "name": "walls detail names the profile it was checked for",
@@ -93,6 +93,11 @@
    "detail": ""
   },
   {
+   "name": "README gives width x height x depth in that order (60 wide, 10.5 high after the base cut, 40 deep)",
+   "ok": true,
+   "detail": "SIZE\n60.0 x 10.5 x 40.0 mm (width x height x depth), units: millimetres.\nDepth: "
+  },
+  {
    "name": "README size is the size of the STL in the ZIP (what the buyer really gets) and mentions the base cut",
    "ok": true,
    "detail": "[10.5, 40.0, 60.0] vs [10.5, 40.0, 60.0]"
@@ -100,7 +105,7 @@
   {
    "name": "README: digital only, size in mm, depth source, profile, not test-printed, licence",
    "ok": true,
-   "detail": "Heart tag\nProduct NX-18YQ566, version 1, 2026-12-31\n\nWHAT YOU BOUGHT\nThis is a digital file to 3D print yourself. No physical item is shipped.\n\nFILES "
+   "detail": "Heart tag\nProduct NX-0CAYL71, version 1, 2026-12-31\n\nWHAT YOU BOUGHT\nThis is a digital file to 3D print yourself. No physical item is shipped.\n\nFILES "
   },
   {
    "name": "package is under Etsy's 20 MB per file",
@@ -115,7 +120,7 @@
   {
    "name": "after the package: package PASS, print still HOLD, not ready to list",
    "ok": true,
-   "detail": "Digital checks PASS. Print test HOLD: not print-tested yet, so do not call it print-tested."
+   "detail": "HOLD: some checks are missing; run them before listing."
   },
   {
    "name": "second build is v2; v1 record kept",
@@ -130,7 +135,7 @@
   {
    "name": "after resizing: print, slicer, package and walls go back to HOLD (old evidence is for another version)",
    "ok": true,
-   "detail": "{'solid': 'HOLD', 'bed': 'HOLD', 'walls': 'HOLD', 'size': 'PASS', 'original': 'PASS', 'export': 'HOLD', 'slicer': 'HOLD', 'package': 'HOLD'}"
+   "detail": "{'solid': 'HOLD', 'bed': 'HOLD', 'walls': 'HOLD', 'size': 'PASS', 'original': 'PASS', 'export': 'HOLD', 'slicer': 'HOLD', 'package': 'HOLD', 'mockups': 'HOLD'}"
   },
   {
    "name": "old slicer report after the change is refused (made before the model changed)",
@@ -140,7 +145,7 @@
   {
    "name": "print record stores printer, profile, material and package version",
    "ok": true,
-   "detail": "{'at': '2026-12-31T05:01:07.625Z', 'result': 'worked', 'note': '', 'measured': '', 'printer': 'Bambu Lab A1 / P1S / X1C (256 mm)', 'profile': '0.4 mm nozzle, PLA', 'material': 'PLA', 'sig': '16zt3is-64du', 'pkgVersion': 2}"
+   "detail": "{'at': '2026-12-31T05:09:03.940Z', 'result': 'worked', 'note': '', 'measured': '', 'printer': 'Bambu Lab A1 / P1S / X1C (256 mm)', 'profile': '0.4 mm nozzle, PLA', 'material': 'PLA', 'sig': 'bm45ap-64du', 'pkgVersion': 2}"
   },
   {
    "name": "no page errors",

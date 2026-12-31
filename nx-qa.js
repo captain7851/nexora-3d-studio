@@ -44,11 +44,13 @@ export function productionQA(x) {
   else add('package', !pk ? 'HOLD' : pk.ok ? 'PASS' : 'FAIL', 'Buyer package (files, README, checksums)',
     !pk ? 'No Etsy package built for this version.' : pk.ok ? `Version ${pk.version} built and every file read back from the ZIP (${pk.mb} MB).` : 'The package check failed: ' + (pk.why || ''),
     !pk ? 'Press "Build Etsy package".' : pk.ok ? '' : 'Build the package again; do not upload this one.');
+  const mk = x.mockups;
+  add('mockups', mk ? 'PASS' : 'HOLD', 'Listing pictures match the file', mk ? `${mk.files.length} pictures rendered from this exact version on ${String(mk.at).slice(0, 10)}${mk.pkgVersion ? ` (package v${mk.pkgVersion})` : ''}, each labelled as a 3D render, not a photo of a print.` : 'No pictures made from this version. Old pictures may show a different model.', mk ? '' : 'Press "Make mockups".');
   const digital = worst(items.map(i => i.status));
   const p = x.printed;
   const print = !p ? { status: 'HOLD', detail: 'Not print-tested. Only a real print proves it prints.' } : p.result === 'worked' ? { status: 'PASS', detail: `You recorded a good print on ${String(p.at).slice(0, 10)}${p.note ? ' (' + p.note + ')' : ''}.` } : { status: 'FAIL', detail: `You recorded a failed print on ${String(p.at).slice(0, 10)}${p.note ? ' (' + p.note + ')' : ''}.` };
   const listing = worst([digital, print.status]);
-  const TECH = ['solid', 'bed', 'walls', 'method', 'slicer', 'assembly', 'motion'], BUY = ['size', 'export', 'package', 'original', 'hardware'];
+  const TECH = ['solid', 'bed', 'walls', 'method', 'slicer', 'assembly', 'motion'], BUY = ['size', 'export', 'package', 'original', 'hardware', 'mockups'];
   const risk = { technical: riskOf([...items.filter(i => TECH.includes(i.id)).map(i => i.status), print.status]), buyer: riskOf(items.filter(i => BUY.includes(i.id)).map(i => i.status)) };
   return { name: x.name || 'model', items, digital, print, listing, risk, summary: summaryText(digital, print.status) };
 }

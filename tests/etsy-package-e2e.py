@@ -66,6 +66,7 @@ async def main():
         test('3MF inside opens and is in millimetres', 'unit="millimeter"' in model and '<triangle ' in model)
         rd = zf.read('README.txt').decode()
         import re as _re; m = _re.search(r'([\d.]+) x ([\d.]+) x ([\d.]+) mm', rd); rs = sorted(float(v) for v in m.groups()) if m else []
+        test('README gives width x height x depth in that order (60 wide, 10.5 high after the base cut, 40 deep)', '60.0 x 10.5 x 40.0 mm (width x height x depth)' in rd, rd[rd.find('SIZE'):rd.find('SIZE') + 80])
         test('README size is the size of the STL in the ZIP (what the buyer really gets) and mentions the base cut', rs and all(abs(a - e) < 0.15 for a, e in zip(rs, ext)) and '1.5 mm was cut flat' in rd, f'{rs} vs {ext}')
         test('README: digital only, size in mm, depth source, profile, not test-printed, licence', all(s in rd for s in ['No physical item is shipped', 'units: millimetres', 'typed by you', '0.4 mm nozzle, PLA', 'not been test-printed', 'LICENCE']), rd[:150])
         test('package is under Etsy\'s 20 MB per file', len(zb) <= 20 * 1024 * 1024, f'{len(zb) / 1048576:.2f} MB')

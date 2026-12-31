@@ -70,6 +70,8 @@ export function meshSize(pos) {
   for (let i = 0; i < pos.length; i += 3) for (let k = 0; k < 3; k++) { const v = pos[i + k]; if (v < lo[k]) lo[k] = v; if (v > hi[k]) hi[k] = v; }
   return pos.length ? [hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]] : null;
 }
+// the print file is Z-up (printer convention: x width, y depth, z height); buyers read width x height x depth
+export const zUpToWHD = sz => (sz ? [sz[0], sz[2], sz[1]] : null);
 export function sumsText(files) { return files.map(f => `${f.sha256}  ${f.name}`).join('\n') + '\n'; }
 
 // Risk, from evidence only: counts of statuses, no invented percentages. A FAIL can never be averaged away.

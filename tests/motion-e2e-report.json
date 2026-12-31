@@ -35,7 +35,7 @@
   {
    "name": "production check has the moving-parts item",
    "ok": true,
-   "detail": "['solid', 'bed', 'walls', 'size', 'export', 'assembly', 'motion', 'slicer', 'package']"
+   "detail": "['solid', 'bed', 'walls', 'size', 'export', 'assembly', 'motion', 'slicer', 'package', 'mockups']"
   },
   {
    "name": "hardware without a size: FIX",

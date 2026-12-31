@@ -1,0 +1,67 @@
+# NEXORA in the real app: listing mockups rendered from the exact print file, labelled as renders, under Etsy's 1 MB,
+# with a dimensions picture and an exploded view for several pieces. python tests/mockups-e2e.py [url]
+import asyncio, os, shutil, sys, json, base64, io, zipfile
+from PIL import Image, ImageStat
+from playwright.async_api import async_playwright
+URL = next((a for a in sys.argv[1:] if a.startswith('http')), 'http://127.0.0.1:8765/index.html')
+CHROME = shutil.which('google-chrome') or shutil.which('chromium'); HERE = os.path.dirname(os.path.abspath(__file__)); FX = os.path.join(HERE, 'fixtures', 'glb'); EV = os.path.join(HERE, 'evidence'); rows = []
+def test(n, ok, d=''): rows.append({'name': n, 'ok': bool(ok), 'detail': str(d)[:300]}); print(('PASS ' if ok else 'FAIL ') + n + (': ' + str(d)[:220] if d != '' else ''))
+def img(zf, n): return Image.open(io.BytesIO(zf.read(n))).convert('RGB')
+def ink(im, box):  # share of dark pixels in a region (text or arrows drawn there)
+    c = im.crop(box).convert('L'); h = c.histogram(); return sum(h[:110]) / max(1, sum(h))
+async def main():
+    async with async_playwright() as pw:
+        b = await pw.chromium.launch(executable_path=CHROME, args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
+        pg = await (await b.new_context(viewport={'width': 1280, 'height': 800})).new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
+        await pg.goto(URL); await pg.wait_for_function('() => window.NEXORA && window.NEXORA.wasm', timeout=180000); await pg.wait_for_timeout(800)
+        await pg.evaluate('() => NEXORA.bench.reset()'); await pg.evaluate('() => document.querySelector("[data-go=studio]")?.click()'); await pg.wait_for_timeout(800)
+        raw = open(os.path.join(FX, 'plain-shape.glb'), 'rb').read()
+        r = await pg.evaluate('b => NEXORA.g1.build(b, "Heart tag", {})', base64.b64encode(raw).decode()); gid = r.get('groupId')
+        await pg.evaluate('id => NEXORA.setRealSize3(NEXORA.project.objects.find(x => x.id === id), ["60 mm", "12 mm", "40 mm"])', gid)
+        showing = await pg.evaluate('() => NEXORA.g1.showing()')
+        await pg.evaluate('() => NEXORA.runPrintCheck()'); await pg.wait_for_timeout(1200)
+        await pg.evaluate('() => NEXORA.qa.pkg({ download: false })')
+        q0 = await pg.evaluate('() => NEXORA.qa.check()'); test('before mockups: listing pictures HOLD', next(i for i in q0['items'] if i['id'] == 'mockups')['status'] == 'HOLD')
+        m = await pg.evaluate('() => NEXORA.qa.mockups({ download: false, passes: 2 })')
+        test('mockups made', m['ok'], m['msg'][:120])
+        zf = zipfile.ZipFile(io.BytesIO(base64.b64decode(m['b64']))); names = zf.namelist()
+        want = ['01-hero.jpg', '02-front.jpg', '03-side.jpg', '04-back.jpg', '05-top.jpg', '06-detail.jpg', '07-dimensions.jpg', 'MOCKUPS.txt']
+        test('hero, front, side, back, top, close-up and dimensions pictures, plus MOCKUPS.txt', names == want, names)
+        sizes = [img(zf, n).size for n in names if n.endswith('.jpg')]; bytes_ = [len(zf.read(n)) for n in names if n.endswith('.jpg')]
+        test('Etsy size: 2000 x 2000 px, every file under 1 MB', all(s == (2000, 2000) for s in sizes) and all(x <= 1_000_000 for x in bytes_), (sizes[0], max(bytes_)))
+        hero = img(zf, '01-hero.jpg'); st = ImageStat.Stat(hero.convert('L'))
+        test('pictures are not blank (the model is drawn)', st.stddev[0] > 8, round(st.stddev[0], 1))
+        test('every picture carries the render label at the bottom left', all(ink(img(zf, n), (60, 1880, 1400, 1990)) > 0.003 for n in names if n.endswith('.jpg')), [round(ink(img(zf, n), (60, 1880, 1400, 1990)), 4) for n in names if n.endswith('.jpg')])
+        dims = img(zf, '07-dimensions.jpg'); front = img(zf, '02-front.jpg')
+        diff = sum(abs(a - b) for a, b in zip(dims.convert('L').resize((200, 200)).getdata(), front.convert('L').resize((200, 200)).getdata())) / 40000
+        test('dimensions picture adds arrows and sizes over the front view', diff > 1.0, round(diff, 2))
+        dtxt = await pg.evaluate('() => NEXORA.project.mockups.slice(-1)[0].size.map(v => v.toFixed(1)).join(" x ")')
+        test('dimensions use width 60, height 10.5 (after the base cut), depth 40 - not the Z-up print axes', dtxt == '60.0 x 10.5 x 40.0', dtxt)
+        txt = zf.read('MOCKUPS.txt').decode()
+        test('MOCKUPS.txt: made from the print file of this version, package v1, says renders are not photos, size from the file', 'package v1' in txt and 'not a photo of a real print' in txt.replace('None of them is a photo of a real print', 'not a photo of a real print') and '60.0 x 10.5 x 40.0 mm' in txt, txt[txt.find('Size'):txt.find('Size') + 60])
+        test('the view-only AI original was shown before and is shown again after (mockups used the printable copy)', showing == await pg.evaluate('() => NEXORA.g1.showing()'), showing)
+        hero.resize((800, 800)).save(os.path.join(EV, 'mockup-hero-sample.jpg'), quality=85); dims.resize((800, 800)).save(os.path.join(EV, 'mockup-dimensions-sample.jpg'), quality=85)
+        q1 = await pg.evaluate('() => NEXORA.qa.check()'); test('after mockups: listing pictures PASS for this version', next(i for i in q1['items'] if i['id'] == 'mockups')['status'] == 'PASS')
+        await pg.evaluate('id => NEXORA.setRealSize3(NEXORA.project.objects.find(x => x.id === id), ["70 mm", "", ""])', gid)
+        q2 = await pg.evaluate('() => NEXORA.qa.check()'); test('after changing the model: pictures HOLD again (they show the old version)', next(i for i in q2['items'] if i['id'] == 'mockups')['status'] == 'HOLD')
+        # exploded view for split pieces
+        await pg.evaluate('() => NEXORA.bench.reset()'); await pg.evaluate('() => document.querySelector("[data-go=studio]")?.click()'); await pg.wait_for_timeout(500)
+        r2 = await pg.evaluate('b => NEXORA.g1.build(b, "Wall plaque", {})', base64.b64encode(raw).decode()); g2 = r2.get('groupId')
+        await pg.evaluate('id => NEXORA.setRealSize3(NEXORA.project.objects.find(x => x.id === id), ["360 mm", "40 mm", "120 mm"])', g2)
+        await pg.evaluate('() => { NEXORA.project.settings.pegD = 5; NEXORA.project.settings.pegGap = 0.2; }'); await pg.evaluate('id => NEXORA.select(id)', g2)
+        await pg.evaluate('() => document.getElementById("splitBtn").click()'); await pg.wait_for_timeout(4000)
+        await pg.evaluate('() => NEXORA.qa.hardware([{ name: "Wall screw", size: "M4 x 30 mm", qty: 2 }])')
+        m2 = await pg.evaluate('() => NEXORA.qa.mockups({ download: false, passes: 2 })')
+        z2 = zipfile.ZipFile(io.BytesIO(base64.b64decode(m2['b64']))); n2 = z2.namelist()
+        test('split product: an exploded view is added', '08-exploded.jpg' in n2, n2)
+        ex = img(z2, '08-exploded.jpg'); cols = ex.resize((400, 400)).getcolors(160000)
+        blue = sum(c for c, (r_, g_, b_) in cols if b_ > 180 and r_ < 140); orange = sum(c for c, (r_, g_, b_) in cols if r_ > 200 and 110 < g_ < 190 and b_ < 120)
+        test('exploded view shows each piece in its own colour, with the legend (order, hardware)', blue > 200 and orange > 200 and ink(ex, (60, 50, 1500, 260)) > 0.01, (blue, orange))
+        ex.resize((800, 800)).save(os.path.join(EV, 'mockup-exploded-sample.jpg'), quality=85)
+        after = await pg.evaluate('() => NEXORA.project.objects.filter(o => /^Piece /.test(o.name) && o.visible !== false).length')
+        test('the scene is put back after the exploded render (pieces still there)', after == 2, after)
+        test('no page errors', not errs, errs[:3])
+        await b.close()
+    p = sum(x['ok'] for x in rows); json.dump({'pass': p, 'fail': len(rows) - p, 'rows': rows}, open(os.path.join(HERE, 'mockups-e2e-report.json'), 'w'), indent=1)
+    print(f'\n{p} passed, {len(rows) - p} failed'); sys.exit(0 if p == len(rows) else 1)
+asyncio.run(main())
